@@ -35,7 +35,7 @@ export default function CommunityForumPage() {
   ];
 
   const filteredQuestions = forumQuestions.filter((q) =>
-    q.title.toLowerCase().includes(searchQuery.toLowerCase())
+    q.title.toLowerCase().includes(searchQuery.toLowerCase()),
   );
 
   return (
@@ -79,7 +79,10 @@ export default function CommunityForumPage() {
                   : "bg-gradient-to-br from-amber-50 to-yellow-100 border border-amber-200/50"
               }`}
             >
-              <Search size={18} className={searchOpen ? "text-white" : "text-amber-600"} />
+              <Search
+                size={18}
+                className={searchOpen ? "text-white" : "text-amber-600"}
+              />
             </button>
           </div>
 
@@ -121,7 +124,10 @@ export default function CommunityForumPage() {
                   }`}
                   style={{ animationDelay: `${index * 0.1}s` }}
                 >
-                  <Icon size={14} className={isActive ? "animate-bounce-subtle" : ""} />
+                  <Icon
+                    size={14}
+                    className={isActive ? "animate-bounce-subtle" : ""}
+                  />
                   {tab.label}
                 </button>
               );
@@ -178,8 +184,10 @@ export default function CommunityForumPage() {
                       {question.author}
                     </span>
                     <span className="text-xs text-gray-400">-</span>
-                    <span className="text-xs text-gray-400">{question.time}</span>
-                    
+                    <span className="text-xs text-gray-400">
+                      {question.time}
+                    </span>
+
                     {question.isMentor && (
                       <span className="ml-auto px-2.5 py-1 bg-gradient-to-r from-amber-100 to-yellow-100 text-amber-700 text-xs font-bold rounded-full border border-amber-200/50 shadow-sm">
                         MENTOR QUESTION
@@ -238,22 +246,34 @@ export default function CommunityForumPage() {
                 </div>
 
                 {/* Grid Pattern Overlay */}
-                <div className="absolute inset-0 opacity-5" style={{
-                  backgroundImage: "linear-gradient(to right, white 1px, transparent 1px), linear-gradient(to bottom, white 1px, transparent 1px)",
-                  backgroundSize: "40px 40px"
-                }} />
+                <div
+                  className="absolute inset-0 opacity-5"
+                  style={{
+                    backgroundImage:
+                      "linear-gradient(to right, white 1px, transparent 1px), linear-gradient(to bottom, white 1px, transparent 1px)",
+                    backgroundSize: "40px 40px",
+                  }}
+                />
 
                 {/* Hand Gesture Visual */}
                 <div className="absolute inset-0 flex items-center justify-center">
                   <div className="relative">
                     <div className="w-28 h-28 rounded-full bg-gradient-to-br from-green-400/30 to-green-600/20 flex items-center justify-center animate-pulse-slow backdrop-blur-sm border border-white/10">
                       <div className="w-20 h-20 rounded-full bg-gradient-to-br from-yellow-400/40 to-amber-500/30 flex items-center justify-center">
-                        <span className="text-5xl animate-float">&#129311;</span>
+                        <span className="text-5xl animate-float">
+                          &#129311;
+                        </span>
                       </div>
                     </div>
                     {/* Ripple effects */}
-                    <div className="absolute inset-0 rounded-full border-2 border-green-400/30 animate-ping" style={{ animationDuration: "2s" }} />
-                    <div className="absolute -inset-4 rounded-full border border-yellow-400/20 animate-ping" style={{ animationDuration: "3s" }} />
+                    <div
+                      className="absolute inset-0 rounded-full border-2 border-green-400/30 animate-ping"
+                      style={{ animationDuration: "2s" }}
+                    />
+                    <div
+                      className="absolute -inset-4 rounded-full border border-yellow-400/20 animate-ping"
+                      style={{ animationDuration: "3s" }}
+                    />
                   </div>
                 </div>
 
@@ -334,7 +354,10 @@ export default function CommunityForumPage() {
                 </div>
                 <div className="flex items-center gap-1.5">
                   <Clock size={16} className="text-amber-500" />
-                  <span>Posted {selectedQuestion.postedDate || selectedQuestion.time}</span>
+                  <span>
+                    Posted{" "}
+                    {selectedQuestion.postedDate || selectedQuestion.time}
+                  </span>
                 </div>
               </div>
 
@@ -364,7 +387,10 @@ export default function CommunityForumPage() {
                 </button>
 
                 <button className="w-full py-3 text-gray-500 text-sm font-medium flex items-center justify-center gap-2 hover:text-green-600 transition-colors group">
-                  <Keyboard size={16} className="group-hover:scale-110 transition-transform" />
+                  <Keyboard
+                    size={16}
+                    className="group-hover:scale-110 transition-transform"
+                  />
                   Or reply with text
                 </button>
               </div>
