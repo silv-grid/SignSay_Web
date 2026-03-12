@@ -15,20 +15,20 @@ export default function CommunityPage() {
       <header className="px-5 pt-6 pb-4">
         <div className="flex items-center justify-between mb-2">
           <div>
-            <p className="text-xs text-[var(--primary)] font-medium uppercase tracking-wide">
+            <p className="text-xs text-primary font-medium uppercase tracking-wide">
               COMMUNITY
             </p>
-            <h1 className="text-2xl font-bold text-[var(--foreground)]">
+            <h1 className="text-2xl font-bold text-foreground">
               Mentorship Hub
             </h1>
           </div>
           <div className="flex items-center gap-2">
-            <button className="w-9 h-9 rounded-full bg-[var(--surface)] flex items-center justify-center relative">
-              <Bell size={18} className="text-[var(--muted)]" />
-              <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-[var(--error)] rounded-full border-2 border-white" />
+            <button className="w-9 h-9 rounded-full bg-surface flex items-center justify-center relative">
+              <Bell size={18} className="text-muted" />
+              <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-error rounded-full border-2 border-white" />
             </button>
-            <button className="w-9 h-9 rounded-full bg-[var(--surface)] flex items-center justify-center">
-              <Users size={18} className="text-[var(--muted)]" />
+            <button className="w-9 h-9 rounded-full bg-surface flex items-center justify-center">
+              <Users size={18} className="text-muted" />
             </button>
           </div>
         </div>
@@ -37,12 +37,12 @@ export default function CommunityPage() {
       {/* Live Practice Section */}
       <section className="px-5 mb-6">
         <div className="flex items-center justify-between mb-3">
-          <h2 className="font-semibold text-[var(--foreground)]">
+          <h2 className="font-semibold text-foreground">
             Live Practice
           </h2>
           <Link
             href="#"
-            className="text-sm text-[var(--primary)] hover:underline"
+            className="text-sm text-primary hover:underline"
           >
             See all
           </Link>
@@ -54,11 +54,11 @@ export default function CommunityPage() {
               key={session.id}
               variant="elevated"
               padding="none"
-              className="min-w-[200px] overflow-hidden"
+              className="min-w-50 overflow-hidden"
               hoverable
             >
               {/* Session Image */}
-              <div className="relative h-28 bg-gradient-to-br from-[var(--primary)] to-[var(--primary-dark)]">
+              <div className="relative h-28 bg-linear-to-br from-primary to-primary-dark">
                 {session.isLive && (
                   <Badge
                     variant="primary"
@@ -76,15 +76,15 @@ export default function CommunityPage() {
 
               {/* Session Info */}
               <div className="p-3">
-                <h3 className="font-medium text-[var(--foreground)] text-sm">
+                <h3 className="font-medium text-foreground text-sm">
                   {session.title}
                 </h3>
-                <p className="text-xs text-[var(--muted)]">
+                <p className="text-xs text-muted">
                   with {session.instructor}
                 </p>
 
                 <div className="flex items-center justify-between mt-3">
-                  <div className="flex items-center gap-1 text-xs text-[var(--muted)]">
+                  <div className="flex items-center gap-1 text-xs text-muted">
                     <Users size={12} />
                     <span>{session.participants} joined</span>
                     {session.endsIn && (
@@ -115,7 +115,7 @@ export default function CommunityPage() {
 
       {/* Book 1-on-1 Section */}
       <section className="px-5 mb-6">
-        <h2 className="font-semibold text-[var(--foreground)] mb-3">
+        <h2 className="font-semibold text-foreground mb-3">
           Book 1-on-1
         </h2>
 
@@ -127,17 +127,17 @@ export default function CommunityPage() {
 
                 <div className="flex-1">
                   <div className="flex items-center gap-2">
-                    <h3 className="font-semibold text-[var(--foreground)]">
+                    <h3 className="font-semibold text-foreground">
                       {mentor.name}
                     </h3>
-                    <div className="flex items-center gap-0.5 text-[var(--secondary)]">
+                    <div className="flex items-center gap-0.5 text-secondary">
                       <Star size={12} fill="currentColor" />
                       <span className="text-xs font-medium">
                         {mentor.rating}
                       </span>
                     </div>
                   </div>
-                  <p className="text-xs text-[var(--muted)]">
+                  <p className="text-xs text-muted">
                     {mentor.specialization}
                   </p>
 
@@ -161,7 +161,7 @@ export default function CommunityPage() {
 
       {/* Ask the Community Section */}
       <section className="px-5 pb-8">
-        <h2 className="font-semibold text-[var(--foreground)] mb-3">
+        <h2 className="font-semibold text-foreground mb-3">
           Ask the Community
         </h2>
 
@@ -170,17 +170,17 @@ export default function CommunityPage() {
             key={question.id}
             variant="elevated"
             padding="md"
-            className="bg-[var(--surface)]"
+            className="bg-surface"
           >
             <div className="flex items-start gap-3">
               <Avatar size="sm" fallback={question.author} />
 
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="text-sm font-semibold text-[var(--foreground)]">
+                  <span className="text-sm font-semibold text-foreground">
                     {question.author}
                   </span>
-                  <span className="text-xs text-[var(--muted)]">
+                  <span className="text-xs text-muted">
                     {question.time}
                   </span>
                   {question.authorRole && (
@@ -189,21 +189,21 @@ export default function CommunityPage() {
                     </Badge>
                   )}
                 </div>
-                <p className="text-sm text-[var(--foreground)] font-medium">
+                <p className="text-sm text-foreground font-medium">
                   {question.title}
                 </p>
-                <p className="text-xs text-[var(--muted)] mt-1 line-clamp-2">
+                <p className="text-xs text-muted mt-1 line-clamp-2">
                   {question.content}
                 </p>
 
                 <div className="flex items-center gap-4 mt-3">
-                  <div className="flex items-center gap-1 text-xs text-[var(--muted)]">
+                  <div className="flex items-center gap-1 text-xs text-muted">
                     <MessageCircle size={12} />
                     <span>{question.replies} Replies</span>
                   </div>
                   <Link
                     href="/learner/community/question"
-                    className="text-xs text-[var(--primary)] hover:underline flex items-center gap-0.5"
+                    className="text-xs text-primary hover:underline flex items-center gap-0.5"
                   >
                     View Discussion
                     <ChevronRight size={12} />

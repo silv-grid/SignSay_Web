@@ -92,19 +92,19 @@ export default function OrganizationLearnersPage() {
       <header className="px-5 pt-6 pb-4">
         <div className="flex items-center gap-3 mb-4">
           <Link href="/organization">
-            <button className="w-9 h-9 rounded-full bg-[var(--surface)] flex items-center justify-center hover:bg-[var(--surface-hover)] transition-colors">
-              <ChevronLeft size={20} className="text-[var(--foreground)]" />
+            <button className="w-9 h-9 rounded-full bg-surface flex items-center justify-center hover:bg-surface-hover transition-colors">
+              <ChevronLeft size={20} className="text-foreground" />
             </button>
           </Link>
-          <h1 className="text-lg font-semibold text-[var(--foreground)]">
+          <h1 className="text-lg font-semibold text-foreground">
             Learners
           </h1>
           <div className="ml-auto flex items-center gap-2">
-            <button className="w-9 h-9 rounded-full bg-[var(--surface)] flex items-center justify-center">
-              <Search size={18} className="text-[var(--muted)]" />
+            <button className="w-9 h-9 rounded-full bg-surface flex items-center justify-center">
+              <Search size={18} className="text-muted" />
             </button>
-            <button className="w-9 h-9 rounded-full bg-[var(--surface)] flex items-center justify-center">
-              <Filter size={18} className="text-[var(--muted)]" />
+            <button className="w-9 h-9 rounded-full bg-surface flex items-center justify-center">
+              <Filter size={18} className="text-muted" />
             </button>
           </div>
         </div>
@@ -126,7 +126,7 @@ export default function OrganizationLearnersPage() {
               </div>
               <div>
                 <p className="text-lg font-bold text-red-600">{atRiskCount}</p>
-                <p className="text-xs text-[var(--muted)]">At Risk</p>
+                <p className="text-xs text-muted">At Risk</p>
               </div>
             </div>
           </Card>
@@ -151,7 +151,7 @@ export default function OrganizationLearnersPage() {
                 <p className="text-lg font-bold text-amber-600">
                   {needsAttentionCount}
                 </p>
-                <p className="text-xs text-[var(--muted)]">Needs Attention</p>
+                <p className="text-xs text-muted">Needs Attention</p>
               </div>
             </div>
           </Card>
@@ -160,7 +160,7 @@ export default function OrganizationLearnersPage() {
 
       {/* Learners List */}
       <section className="px-5 pb-8">
-        <p className="text-xs text-[var(--muted)] uppercase tracking-wide mb-3">
+        <p className="text-xs text-muted uppercase tracking-wide mb-3">
           {activeFilter === "all"
             ? "ALL LEARNERS"
             : activeFilter === "at-risk"
@@ -175,27 +175,27 @@ export default function OrganizationLearnersPage() {
                 <Avatar size="md" fallback={learner.name} />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between">
-                    <h3 className="font-medium text-[var(--foreground)]">
+                    <h3 className="font-medium text-foreground">
                       {learner.name}
                     </h3>
                     <button className="p-1">
-                      <MoreVertical size={16} className="text-[var(--muted)]" />
+                      <MoreVertical size={16} className="text-muted" />
                     </button>
                   </div>
-                  <p className="text-xs text-[var(--muted)]">
+                  <p className="text-xs text-muted">
                     {learner.classroom}
                   </p>
 
                   <div className="mt-2">
                     <div className="flex justify-between text-xs mb-1">
-                      <span className="text-[var(--muted)]">
+                      <span className="text-muted">
                         {learner.currentModule}
                       </span>
                       <span
                         className={
                           learner.progress < 30
                             ? "text-red-500"
-                            : "text-[var(--muted)]"
+                            : "text-muted"
                         }
                       >
                         {learner.progress}%
@@ -211,7 +211,7 @@ export default function OrganizationLearnersPage() {
 
                   <div className="flex items-center justify-between mt-3">
                     <div className="flex items-center gap-1 text-xs">
-                      <Clock size={12} className="text-[var(--muted)]" />
+                      <Clock size={12} className="text-muted" />
                       <span
                         className={
                           learner.status === "at-risk"
@@ -239,7 +239,7 @@ export default function OrganizationLearnersPage() {
               </div>
 
               {/* Action Buttons */}
-              <div className="flex gap-2 mt-3 pt-3 border-t border-[var(--border)]">
+              <div className="flex gap-2 mt-3 pt-3 border-t border-border">
                 <Button variant="outline" size="sm" fullWidth>
                   <Mail size={14} className="mr-1" />
                   Send Reminder

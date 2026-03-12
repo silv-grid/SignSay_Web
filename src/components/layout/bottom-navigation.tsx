@@ -40,11 +40,11 @@ export function BottomNavigation({
   return (
     <nav
       className={cn(
-        "fixed bottom-0 left-0 right-0 bg-white border-t border-[var(--border)] z-50",
+        "fixed bottom-0 left-0 right-0 bg-white border-t border-border z-50",
         className,
       )}
     >
-      <div className="max-w-[430px] mx-auto">
+      <div className="max-w-107.5 mx-auto">
         <div className="flex items-center justify-around py-2 px-2">
           {items.map((item) => {
             const Icon = item.icon;
@@ -55,10 +55,10 @@ export function BottomNavigation({
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "flex flex-col items-center justify-center py-2 px-3 rounded-xl transition-all duration-200 min-w-[60px]",
+                  "flex flex-col items-center justify-center py-2 px-3 rounded-xl transition-all duration-200 min-w-15",
                   active
-                    ? "text-[var(--primary)] bg-[var(--primary)]/10"
-                    : "text-[var(--muted)] hover:text-[var(--foreground)]",
+                    ? "text-primary bg-primary/10"
+                    : "text-muted hover:text-foreground",
                 )}
               >
                 <Icon

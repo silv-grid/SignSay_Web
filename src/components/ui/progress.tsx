@@ -101,10 +101,10 @@ export function ProgressRing({
             labelClassName,
           )}
         >
-          <span className="text-3xl font-bold text-[var(--foreground)]">
+          <span className="text-3xl font-bold text-foreground">
             {progress}%
           </span>
-          <span className="text-xs text-[var(--muted)] font-medium">
+          <span className="text-xs text-muted font-medium">
             Complete
           </span>
         </div>
@@ -139,8 +139,8 @@ export function ProgressBar({
     value !== undefined ? (value / max) * 100 : (progress ?? 0);
 
   const colors = {
-    primary: "bg-[var(--primary)]",
-    secondary: "bg-[var(--secondary)]",
+    primary: "bg-primary",
+    secondary: "bg-secondary",
     success: "bg-[var(--success)]",
     warning: "bg-amber-500",
   };
@@ -158,15 +158,15 @@ export function ProgressBar({
     <div className={cn("w-full", className)}>
       {showLabel && (
         <div className="flex justify-between items-center mb-1">
-          <span className="text-xs text-[var(--muted)]">Progress</span>
-          <span className="text-xs font-medium text-[var(--foreground)]">
+          <span className="text-xs text-muted">Progress</span>
+          <span className="text-xs font-medium text-foreground">
             {Math.round(progressValue)}%
           </span>
         </div>
       )}
       <div
         className={cn(
-          "w-full bg-[var(--surface)] rounded-full overflow-hidden",
+          "w-full bg-surface rounded-full overflow-hidden",
           sizes[size],
         )}
       >

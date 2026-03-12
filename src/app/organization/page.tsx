@@ -26,14 +26,14 @@ export default function OrganizationDashboardPage() {
       <header className="px-5 pt-6 pb-4">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-[var(--primary)] flex items-center justify-center">
+            <div className="w-10 h-10 rounded-lg bg-primary flex items-center justify-center">
               <Building2 size={22} className="text-white" />
             </div>
             <div>
-              <h1 className="text-lg font-semibold text-[var(--foreground)]">
+              <h1 className="text-lg font-semibold text-foreground">
                 Metro Hospital
               </h1>
-              <p className="text-xs text-[var(--muted)]">Organization Admin</p>
+              <p className="text-xs text-muted">Organization Admin</p>
             </div>
           </div>
           <Button variant="primary" size="sm">
@@ -48,12 +48,12 @@ export default function OrganizationDashboardPage() {
         <div className="grid grid-cols-2 gap-3">
           <Card variant="filled" padding="md">
             <div className="flex items-center gap-2 mb-2">
-              <Users size={18} className="text-[var(--primary)]" />
-              <span className="text-sm text-[var(--muted)]">
+              <Users size={18} className="text-primary" />
+              <span className="text-sm text-muted">
                 Total Learners
               </span>
             </div>
-            <p className="text-2xl font-bold text-[var(--foreground)]">81</p>
+            <p className="text-2xl font-bold text-foreground">81</p>
             <div className="flex items-center gap-1 mt-1">
               <TrendingUp size={14} className="text-emerald-500" />
               <span className="text-xs text-emerald-500">+12 this month</span>
@@ -63,11 +63,11 @@ export default function OrganizationDashboardPage() {
             <div className="flex items-center gap-2 mb-2">
               <GraduationCap
                 size={18}
-                className="text-[var(--secondary-dark)]"
+                className="text-secondary-dark"
               />
-              <span className="text-sm text-[var(--muted)]">Completion</span>
+              <span className="text-sm text-muted">Completion</span>
             </div>
-            <p className="text-2xl font-bold text-[var(--foreground)]">78%</p>
+            <p className="text-2xl font-bold text-foreground">78%</p>
             <div className="flex items-center gap-1 mt-1">
               <TrendingUp size={14} className="text-emerald-500" />
               <span className="text-xs text-emerald-500">+5% this week</span>
@@ -79,12 +79,12 @@ export default function OrganizationDashboardPage() {
       {/* My Classrooms */}
       <section className="px-5 pb-4">
         <div className="flex items-center justify-between mb-3">
-          <h2 className="font-semibold text-[var(--foreground)]">
+          <h2 className="font-semibold text-foreground">
             My Classrooms
           </h2>
           <Link
             href="/organization/classrooms"
-            className="text-sm text-[var(--primary)] font-medium flex items-center gap-1"
+            className="text-sm text-primary font-medium flex items-center gap-1"
           >
             View All <ChevronRight size={16} />
           </Link>
@@ -99,18 +99,18 @@ export default function OrganizationDashboardPage() {
               <Card variant="outlined" padding="md" hoverable>
                 <div className="flex items-center justify-between mb-3">
                   <div>
-                    <h3 className="font-medium text-[var(--foreground)]">
+                    <h3 className="font-medium text-foreground">
                       {classroom.name}
                     </h3>
-                    <p className="text-xs text-[var(--muted)]">
+                    <p className="text-xs text-muted">
                       {classroom.learners} learners enrolled
                     </p>
                   </div>
                   <div className="text-right">
-                    <span className="text-lg font-bold text-[var(--primary)]">
+                    <span className="text-lg font-bold text-primary">
                       {classroom.avgProgress}%
                     </span>
-                    <p className="text-xs text-[var(--muted)]">avg progress</p>
+                    <p className="text-xs text-muted">avg progress</p>
                   </div>
                 </div>
                 <ProgressBar
@@ -121,7 +121,7 @@ export default function OrganizationDashboardPage() {
 
                 {/* Student Preview */}
                 {classroom.students && (
-                  <div className="mt-3 pt-3 border-t border-[var(--border)]">
+                  <div className="mt-3 pt-3 border-t border-border">
                     <div className="flex -space-x-2">
                       {classroom.students.slice(0, 3).map((student) => (
                         <Avatar
@@ -132,7 +132,7 @@ export default function OrganizationDashboardPage() {
                         />
                       ))}
                       {classroom.learners > 3 && (
-                        <div className="w-7 h-7 rounded-full bg-[var(--surface)] border-2 border-white flex items-center justify-center text-xs text-[var(--muted)]">
+                        <div className="w-7 h-7 rounded-full bg-surface border-2 border-white flex items-center justify-center text-xs text-muted">
                           +{classroom.learners - 3}
                         </div>
                       )}
@@ -177,7 +177,7 @@ export default function OrganizationDashboardPage() {
 
       {/* Progress & Compliance */}
       <section className="px-5 pb-8">
-        <h2 className="font-semibold text-[var(--foreground)] mb-3">
+        <h2 className="font-semibold text-foreground mb-3">
           Progress & Compliance
         </h2>
 
@@ -187,7 +187,7 @@ export default function OrganizationDashboardPage() {
           </div>
 
           <div className="text-center mb-4">
-            <p className="text-sm text-[var(--muted)]">
+            <p className="text-sm text-muted">
               Overall Completion Rate
             </p>
           </div>

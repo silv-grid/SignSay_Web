@@ -18,10 +18,10 @@ export function Card({
   const variants = {
     default: "bg-white",
     elevated: "bg-white shadow-md",
-    outlined: "bg-white border border-[var(--border)]",
+    outlined: "bg-white border border-border",
     highlighted:
-      "bg-[var(--secondary-light)]/30 border border-[var(--secondary)]/20",
-    filled: "bg-[var(--surface)]",
+      "bg-secondary-light/30 border border-secondary/20",
+    filled: "bg-surface",
   };
 
   const paddings = {
@@ -67,7 +67,7 @@ export function CardTitle({
   return (
     <h3
       className={cn(
-        "text-base font-semibold text-[var(--foreground)]",
+        "text-base font-semibold text-foreground",
         className,
       )}
       {...props}
@@ -83,7 +83,7 @@ export function CardDescription({
   ...props
 }: HTMLAttributes<HTMLParagraphElement>) {
   return (
-    <p className={cn("text-sm text-[var(--muted)]", className)} {...props}>
+    <p className={cn("text-sm text-muted", className)} {...props}>
       {children}
     </p>
   );

@@ -28,22 +28,22 @@ export default function MissionsPage() {
       <header className="px-5 pt-6 pb-4">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h1 className="text-2xl font-bold text-[var(--foreground)]">
+            <h1 className="text-2xl font-bold text-foreground">
               Practice Missions
             </h1>
-            <p className="text-sm text-[var(--muted)]">Daily Scenarios</p>
+            <p className="text-sm text-muted">Daily Scenarios</p>
           </div>
           <div className="flex items-center gap-2">
             {/* Streak Badge */}
-            <div className="flex items-center gap-1 bg-[var(--secondary)]/10 px-3 py-1.5 rounded-full">
-              <Flame size={16} className="text-[var(--secondary)]" />
-              <span className="text-sm font-semibold text-[var(--foreground)]">
+            <div className="flex items-center gap-1 bg-secondary/10 px-3 py-1.5 rounded-full">
+              <Flame size={16} className="text-secondary" />
+              <span className="text-sm font-semibold text-foreground">
                 {currentUser.streak}
               </span>
             </div>
             {/* Users */}
-            <button className="w-9 h-9 rounded-full bg-[var(--surface)] flex items-center justify-center">
-              <Users size={18} className="text-[var(--muted)]" />
+            <button className="w-9 h-9 rounded-full bg-surface flex items-center justify-center">
+              <Users size={18} className="text-muted" />
             </button>
           </div>
         </div>
@@ -52,12 +52,12 @@ export default function MissionsPage() {
         <div className="relative mb-4">
           <Search
             size={18}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]"
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-muted"
           />
           <input
             type="text"
             placeholder="Search missions..."
-            className="w-full pl-10 pr-4 py-2.5 bg-[var(--surface)] rounded-xl text-sm border-none outline-none focus:ring-2 focus:ring-[var(--primary)]/20"
+            className="w-full pl-10 pr-4 py-2.5 bg-surface rounded-xl text-sm border-none outline-none focus:ring-2 focus:ring-primary/20"
           />
         </div>
 
@@ -69,8 +69,8 @@ export default function MissionsPage() {
               onClick={() => setActiveCategory(category)}
               className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all ${
                 activeCategory === category
-                  ? "bg-[var(--foreground)] text-white"
-                  : "bg-[var(--surface)] text-[var(--muted)] hover:bg-[var(--surface-hover)]"
+                  ? "bg-foreground text-white"
+                  : "bg-surface text-muted hover:bg-surface-hover"
               }`}
             >
               {category}
@@ -82,10 +82,10 @@ export default function MissionsPage() {
       {/* Active Missions */}
       <section className="px-5 mb-6">
         <div className="flex items-center gap-2 mb-3">
-          <span className="text-lg font-semibold text-[var(--secondary)]">
+          <span className="text-lg font-semibold text-secondary">
             ●
           </span>
-          <h2 className="font-semibold text-[var(--foreground)]">
+          <h2 className="font-semibold text-foreground">
             Active Missions
           </h2>
         </div>
@@ -96,7 +96,7 @@ export default function MissionsPage() {
               <div className="flex items-start justify-between">
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">
-                    <h3 className="font-semibold text-[var(--foreground)]">
+                    <h3 className="font-semibold text-foreground">
                       {mission.title}
                     </h3>
                     {mission.isNew && (
@@ -105,12 +105,12 @@ export default function MissionsPage() {
                       </Badge>
                     )}
                   </div>
-                  <p className="text-sm text-[var(--muted)]">
+                  <p className="text-sm text-muted">
                     {mission.description}
                   </p>
 
                   {mission.status === "in-progress" && mission.progress && (
-                    <p className="text-xs text-[var(--primary)] mt-2">
+                    <p className="text-xs text-primary mt-2">
                       In Progress • {mission.progress}%
                     </p>
                   )}
@@ -134,8 +134,8 @@ export default function MissionsPage() {
               {mission.status === "active" && (
                 <div className="flex items-center mt-3">
                   <div className="flex -space-x-2">
-                    <div className="w-6 h-6 rounded-full bg-[var(--primary)] border-2 border-white" />
-                    <div className="w-6 h-6 rounded-full bg-[var(--secondary)] border-2 border-white" />
+                    <div className="w-6 h-6 rounded-full bg-primary border-2 border-white" />
+                    <div className="w-6 h-6 rounded-full bg-secondary border-2 border-white" />
                   </div>
                 </div>
               )}
@@ -148,8 +148,8 @@ export default function MissionsPage() {
       {completedMissions.length > 0 && (
         <section className="px-5 pb-8">
           <div className="flex items-center gap-2 mb-3">
-            <CheckCircle size={18} className="text-[var(--muted)]" />
-            <h2 className="font-semibold text-[var(--foreground)]">
+            <CheckCircle size={18} className="text-muted" />
+            <h2 className="font-semibold text-foreground">
               Completed
             </h2>
           </div>
@@ -160,18 +160,18 @@ export default function MissionsPage() {
                 key={mission.id}
                 variant="elevated"
                 padding="md"
-                className="bg-[var(--surface)]"
+                className="bg-surface"
               >
                 <div className="flex items-center justify-between">
                   <div>
-                    <h3 className="font-medium text-[var(--foreground)]">
+                    <h3 className="font-medium text-foreground">
                       {mission.title}
                     </h3>
-                    <p className="text-sm text-[var(--muted)]">
+                    <p className="text-sm text-muted">
                       {mission.description}
                     </p>
                   </div>
-                  <button className="flex items-center gap-1 text-sm text-[var(--primary)] hover:underline">
+                  <button className="flex items-center gap-1 text-sm text-primary hover:underline">
                     <RotateCcw size={14} />
                     Practice Again
                   </button>

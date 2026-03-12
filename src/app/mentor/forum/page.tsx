@@ -31,30 +31,30 @@ export default function MentorForumPage() {
       <header className="px-5 pt-6 pb-4">
         <div className="flex items-center gap-3 mb-4">
           <Link href="/mentor">
-            <button className="w-9 h-9 rounded-full bg-[var(--surface)] flex items-center justify-center hover:bg-[var(--surface-hover)] transition-colors">
-              <ChevronLeft size={20} className="text-[var(--foreground)]" />
+            <button className="w-9 h-9 rounded-full bg-surface flex items-center justify-center hover:bg-surface-hover transition-colors">
+              <ChevronLeft size={20} className="text-foreground" />
             </button>
           </Link>
-          <h1 className="text-lg font-semibold text-[var(--foreground)]">
+          <h1 className="text-lg font-semibold text-foreground">
             Community Forum
           </h1>
           <div className="ml-auto">
-            <button className="w-9 h-9 rounded-full bg-[var(--surface)] flex items-center justify-center">
-              <Search size={18} className="text-[var(--muted)]" />
+            <button className="w-9 h-9 rounded-full bg-surface flex items-center justify-center">
+              <Search size={18} className="text-muted" />
             </button>
           </div>
         </div>
 
         {/* Tabs */}
-        <div className="flex gap-2 border-b border-[var(--border)] -mx-5 px-5">
+        <div className="flex gap-2 border-b border-border -mx-5 px-5">
           {tabs.map((tab) => (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
               className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
                 activeTab === tab.id
-                  ? "border-[var(--primary)] text-[var(--primary)]"
-                  : "border-transparent text-[var(--muted)] hover:text-[var(--foreground)]"
+                  ? "border-primary text-primary"
+                  : "border-transparent text-muted hover:text-foreground"
               }`}
             >
               {tab.label}
@@ -65,7 +65,7 @@ export default function MentorForumPage() {
 
       {/* Recent Inquiries */}
       <section className="px-5 pb-4">
-        <p className="text-xs text-[var(--muted)] uppercase tracking-wide mb-3">
+        <p className="text-xs text-muted uppercase tracking-wide mb-3">
           RECENT INQUIRIES
         </p>
 
@@ -82,10 +82,10 @@ export default function MentorForumPage() {
                   <Avatar size="sm" fallback={question.author} />
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-medium text-[var(--foreground)]">
+                      <span className="text-xs font-medium text-foreground">
                         {question.author}
                       </span>
-                      <span className="text-xs text-[var(--muted)]">
+                      <span className="text-xs text-muted">
                         • {question.time}
                       </span>
                     </div>
@@ -98,10 +98,10 @@ export default function MentorForumPage() {
                 )}
               </div>
 
-              <h3 className="font-medium text-[var(--foreground)] mt-2">
+              <h3 className="font-medium text-foreground mt-2">
                 {question.title}
               </h3>
-              <p className="text-sm text-[var(--muted)] mt-1 line-clamp-2">
+              <p className="text-sm text-muted mt-1 line-clamp-2">
                 {question.content}
               </p>
             </Card>
@@ -111,13 +111,13 @@ export default function MentorForumPage() {
 
       {/* Selected Question - Detailed View */}
       <section className="px-5 pb-8">
-        <p className="text-xs text-[var(--muted)] uppercase tracking-wide mb-3">
+        <p className="text-xs text-muted uppercase tracking-wide mb-3">
           SELECTED QUESTION
         </p>
 
         <Card variant="outlined" padding="none" className="overflow-hidden">
           {/* Video Preview */}
-          <div className="relative aspect-video bg-gradient-to-br from-gray-700 to-gray-900">
+          <div className="relative aspect-video bg-linear-to-br from-gray-700 to-gray-900">
             <Badge
               variant="secondary"
               size="sm"
@@ -141,7 +141,7 @@ export default function MentorForumPage() {
             <div className="flex items-center gap-2 mb-3">
               <Avatar size="sm" fallback="L" />
               <div>
-                <span className="text-sm font-medium text-[var(--foreground)]">
+                <span className="text-sm font-medium text-foreground">
                   Learner123
                 </span>
                 <Badge variant="muted" size="sm" className="ml-2">
@@ -149,26 +149,26 @@ export default function MentorForumPage() {
                 </Badge>
               </div>
             </div>
-            <p className="text-xs text-[var(--muted)] mb-2">
+            <p className="text-xs text-muted mb-2">
               Medical Interpreting Student
             </p>
 
-            <h3 className="text-lg font-semibold text-[var(--foreground)]">
+            <h3 className="text-lg font-semibold text-foreground">
               Confused about facial expression for &ldquo;Emergency&rdquo;
             </h3>
-            <p className="text-sm text-[var(--muted)] mt-2">
+            <p className="text-sm text-muted mt-2">
               I am struggling with the proper facial expression when signing
               &ldquo;Emergency&rdquo; in a hospital context. Is it intense or
               neutral? I&apos;ve seen both used and I want to make sure I&apos;m
               conveying the urgency correctly without overdoing it.
             </p>
 
-            <div className="flex items-center gap-4 mt-4 pt-4 border-t border-[var(--border)]">
-              <div className="flex items-center gap-1 text-xs text-[var(--muted)]">
+            <div className="flex items-center gap-4 mt-4 pt-4 border-t border-border">
+              <div className="flex items-center gap-1 text-xs text-muted">
                 <Eye size={14} />
                 <span>24 Views</span>
               </div>
-              <div className="flex items-center gap-1 text-xs text-[var(--muted)]">
+              <div className="flex items-center gap-1 text-xs text-muted">
                 <Clock size={14} />
                 <span>Posted 2h ago</span>
               </div>
@@ -184,7 +184,7 @@ export default function MentorForumPage() {
                 variant="ghost"
                 size="md"
                 fullWidth
-                className="text-[var(--muted)]"
+                className="text-muted"
               >
                 Or reply with text
               </Button>

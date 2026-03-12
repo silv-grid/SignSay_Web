@@ -11,7 +11,7 @@ export default function PracticeFeedbackPage() {
   const [isPlaying, setIsPlaying] = useState(false);
 
   return (
-    <div className="min-h-screen bg-[var(--foreground)] animate-fade-in">
+    <div className="min-h-screen bg-foreground animate-fade-in">
       {/* Header */}
       <header className="px-4 pt-4 pb-2">
         <div className="flex items-center justify-between">
@@ -20,7 +20,7 @@ export default function PracticeFeedbackPage() {
               <X size={20} className="text-white" />
             </button>
           </Link>
-          <Badge variant="primary" size="md" className="bg-[var(--error)]">
+          <Badge variant="primary" size="md" className="bg-error">
             <span className="w-1.5 h-1.5 rounded-full bg-white mr-1.5 animate-pulse" />
             Video Feedback
           </Badge>
@@ -31,7 +31,7 @@ export default function PracticeFeedbackPage() {
       {/* Video Player with Feedback */}
       <section className="relative flex-1">
         {/* Video Background */}
-        <div className="aspect-[9/16] max-h-[60vh] mx-4 rounded-2xl overflow-hidden bg-gradient-to-br from-gray-700 to-gray-900 relative">
+        <div className="aspect-[9/16] max-h-[60vh] mx-4 rounded-2xl overflow-hidden bg-linear-to-br from-gray-700 to-gray-900 relative">
           {/* User Video Placeholder */}
           <div className="absolute inset-0 flex items-center justify-center">
             <div className="w-32 h-32 rounded-full bg-gray-600 flex items-center justify-center">
@@ -47,20 +47,20 @@ export default function PracticeFeedbackPage() {
               className="bg-white/95 backdrop-blur-sm"
             >
               <div className="flex items-start gap-3">
-                <div className="w-8 h-8 rounded-full bg-[var(--secondary)]/20 flex items-center justify-center flex-shrink-0">
+                <div className="w-8 h-8 rounded-full bg-secondary/20 flex items-center justify-center flex-shrink-0">
                   <RefreshCw
                     size={16}
-                    className="text-[var(--secondary-dark)]"
+                    className="text-secondary-dark"
                   />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-[var(--foreground)]">
+                  <h3 className="font-semibold text-foreground">
                     {aiFeedback.title}
                   </h3>
-                  <p className="text-sm font-medium text-[var(--foreground)] mt-1">
+                  <p className="text-sm font-medium text-foreground mt-1">
                     {aiFeedback.message}
                   </p>
-                  <p className="text-xs text-[var(--muted)] mt-0.5">
+                  <p className="text-xs text-muted mt-0.5">
                     {aiFeedback.detail}
                   </p>
                 </div>
@@ -73,9 +73,9 @@ export default function PracticeFeedbackPage() {
         <div className="px-4 py-6">
           {/* Progress Slider */}
           <div className="relative w-full h-1 bg-white/30 rounded-full mb-6">
-            <div className="absolute left-0 top-0 h-full w-1/3 bg-[var(--secondary)] rounded-full" />
+            <div className="absolute left-0 top-0 h-full w-1/3 bg-secondary rounded-full" />
             <div
-              className="absolute top-1/2 -translate-y-1/2 w-4 h-4 bg-[var(--secondary)] rounded-full shadow-lg"
+              className="absolute top-1/2 -translate-y-1/2 w-4 h-4 bg-secondary rounded-full shadow-lg"
               style={{ left: "33%" }}
             />
           </div>
@@ -88,18 +88,18 @@ export default function PracticeFeedbackPage() {
 
             <button
               onClick={() => setIsPlaying(!isPlaying)}
-              className="w-16 h-16 rounded-full bg-[var(--secondary)] flex items-center justify-center hover:scale-105 transition-transform"
+              className="w-16 h-16 rounded-full bg-secondary flex items-center justify-center hover:scale-105 transition-transform"
             >
               {isPlaying ? (
                 <Pause
                   size={28}
-                  className="text-[var(--foreground)]"
+                  className="text-foreground"
                   fill="currentColor"
                 />
               ) : (
                 <Play
                   size={28}
-                  className="text-[var(--foreground)] ml-1"
+                  className="text-foreground ml-1"
                   fill="currentColor"
                 />
               )}

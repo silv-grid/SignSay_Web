@@ -15,7 +15,7 @@ import Link from "next/link";
 
 export default function LessonPage() {
   return (
-    <div className="min-h-screen bg-[var(--foreground)] animate-fade-in">
+    <div className="min-h-screen bg-foreground animate-fade-in">
       {/* Header */}
       <header className="px-4 pt-4 pb-2">
         <div className="flex items-center justify-between">
@@ -42,7 +42,7 @@ export default function LessonPage() {
           {/* Instructor Badge */}
           <div className="absolute top-3 left-3 z-10">
             <div className="flex items-center gap-2 bg-black/50 backdrop-blur-sm rounded-full px-3 py-1.5">
-              <div className="w-6 h-6 rounded-full bg-[var(--primary)]" />
+              <div className="w-6 h-6 rounded-full bg-primary" />
               <span className="text-white text-xs">
                 {currentLesson.instructor}
               </span>
@@ -57,25 +57,25 @@ export default function LessonPage() {
           </div>
 
           {/* Video Placeholder */}
-          <div className="aspect-video bg-gradient-to-br from-gray-700 to-gray-900 flex items-center justify-center">
-            <button className="w-16 h-16 rounded-full bg-[var(--secondary)] flex items-center justify-center hover:scale-105 transition-transform">
+          <div className="aspect-video bg-linear-to-br from-gray-700 to-gray-900 flex items-center justify-center">
+            <button className="w-16 h-16 rounded-full bg-secondary flex items-center justify-center hover:scale-105 transition-transform">
               <Play
                 size={28}
-                className="text-[var(--foreground)] ml-1"
+                className="text-foreground ml-1"
                 fill="currentColor"
               />
             </button>
           </div>
 
           {/* Video Controls */}
-          <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-4">
+          <div className="absolute bottom-0 left-0 right-0 bg-linear-to-t from-black/80 to-transparent p-4">
             {/* Progress Bar */}
             <div className="flex items-center gap-3 mb-2">
               <span className="text-white/80 text-xs">
                 {currentLesson.videoProgress}
               </span>
               <div className="flex-1 h-1 bg-white/30 rounded-full overflow-hidden">
-                <div className="h-full w-1/3 bg-[var(--secondary)] rounded-full" />
+                <div className="h-full w-1/3 bg-secondary rounded-full" />
               </div>
               <span className="text-white/80 text-xs">
                 {currentLesson.videoDuration}
@@ -98,10 +98,10 @@ export default function LessonPage() {
       {/* Lesson Content Card */}
       <section className="bg-white rounded-t-3xl -mt-2 min-h-[40vh]">
         <div className="px-5 py-6">
-          <h2 className="text-xl font-bold text-[var(--foreground)] mb-2">
+          <h2 className="text-xl font-bold text-foreground mb-2">
             {currentLesson.signTitle}
           </h2>
-          <p className="text-[var(--muted)]">{currentLesson.signDescription}</p>
+          <p className="text-muted">{currentLesson.signDescription}</p>
 
           {/* Try it yourself CTA */}
           <Link href="/learner/learn/lesson/practice">
@@ -116,7 +116,7 @@ export default function LessonPage() {
                       fill="none"
                       stroke="currentColor"
                       strokeWidth="2"
-                      className="text-[var(--foreground)]"
+                      className="text-foreground"
                     >
                       <rect x="3" y="3" width="18" height="18" rx="2" />
                       <circle cx="12" cy="10" r="3" />
@@ -124,15 +124,15 @@ export default function LessonPage() {
                     </svg>
                   </div>
                   <div>
-                    <h3 className="font-semibold text-[var(--foreground)]">
+                    <h3 className="font-semibold text-foreground">
                       Try it yourself
                     </h3>
-                    <p className="text-xs text-[var(--muted)]">
+                    <p className="text-xs text-muted">
                       AI Feedback Mode
                     </p>
                   </div>
                 </div>
-                <ChevronRight size={20} className="text-[var(--foreground)]" />
+                <ChevronRight size={20} className="text-foreground" />
               </div>
             </Card>
           </Link>

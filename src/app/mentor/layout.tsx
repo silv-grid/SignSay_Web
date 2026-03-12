@@ -20,12 +20,12 @@ export default function MentorLayout({
   const pathname = usePathname();
 
   return (
-    <div className="min-h-screen bg-[var(--background)]">
+    <div className="min-h-screen bg-background">
       <div className="mobile-container relative pb-safe">
         {children}
 
         {/* Bottom Navigation */}
-        <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-[var(--border)] z-50">
+        <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-border z-50">
           <div className="mobile-container mx-auto">
             <div className="flex justify-around items-center py-2">
               {mentorNavItems.map((item) => {
@@ -40,8 +40,8 @@ export default function MentorLayout({
                     href={item.href}
                     className={`flex flex-col items-center py-2 px-3 transition-colors ${
                       isActive
-                        ? "text-[var(--primary)]"
-                        : "text-[var(--muted)] hover:text-[var(--foreground)]"
+                        ? "text-primary"
+                        : "text-muted hover:text-foreground"
                     }`}
                   >
                     <Icon size={22} strokeWidth={isActive ? 2.5 : 2} />

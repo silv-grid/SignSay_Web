@@ -34,7 +34,7 @@ export function Avatar({
     return (
       <div
         className={cn(
-          "rounded-full bg-gradient-to-br from-[var(--primary)] to-[var(--primary-light)] flex items-center justify-center shadow-soft",
+          "rounded-full bg-linear-to-br from-primary to-primary-light flex items-center justify-center shadow-soft",
           sizes[size],
           className,
         )}

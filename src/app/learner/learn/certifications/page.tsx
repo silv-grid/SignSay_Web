@@ -15,20 +15,20 @@ export default function CertificationsPage() {
       <header className="px-5 pt-6 pb-4">
         <div className="flex items-center gap-3 mb-6">
           <Link href="/learner/learn">
-            <button className="w-9 h-9 rounded-full bg-[var(--surface)] flex items-center justify-center hover:bg-[var(--surface-hover)] transition-colors">
-              <ChevronLeft size={20} className="text-[var(--foreground)]" />
+            <button className="w-9 h-9 rounded-full bg-surface flex items-center justify-center hover:bg-surface-hover transition-colors">
+              <ChevronLeft size={20} className="text-foreground" />
             </button>
           </Link>
-          <h1 className="text-lg font-semibold text-[var(--foreground)]">
+          <h1 className="text-lg font-semibold text-foreground">
             Certification Paths
           </h1>
         </div>
 
         <div>
-          <h2 className="text-2xl font-bold text-[var(--foreground)]">
+          <h2 className="text-2xl font-bold text-foreground">
             Your Progress
           </h2>
-          <p className="text-sm text-[var(--muted)] mt-1">
+          <p className="text-sm text-muted mt-1">
             Track your FSL mastery and earn certificates.
           </p>
         </div>
@@ -64,8 +64,8 @@ export default function CertificationsPage() {
               )}
 
               {cert.status === "locked" && (
-                <div className="w-8 h-8 rounded-lg bg-[var(--surface)] flex items-center justify-center">
-                  <Lock size={14} className="text-[var(--muted)]" />
+                <div className="w-8 h-8 rounded-lg bg-surface flex items-center justify-center">
+                  <Lock size={14} className="text-muted" />
                 </div>
               )}
             </div>
@@ -73,16 +73,16 @@ export default function CertificationsPage() {
             {/* Certificate Info */}
             <div className="flex items-start gap-4">
               {cert.status === "earned" && (
-                <div className="w-12 h-12 rounded-full bg-[var(--secondary)]/20 flex items-center justify-center flex-shrink-0">
-                  <Award size={24} className="text-[var(--secondary-dark)]" />
+                <div className="w-12 h-12 rounded-full bg-secondary/20 flex items-center justify-center flex-shrink-0">
+                  <Award size={24} className="text-secondary-dark" />
                 </div>
               )}
 
               <div className="flex-1">
-                <h3 className="text-lg font-bold text-[var(--foreground)]">
+                <h3 className="text-lg font-bold text-foreground">
                   {cert.title}
                 </h3>
-                <p className="text-sm text-[var(--muted)] mt-0.5">
+                <p className="text-sm text-muted mt-0.5">
                   {cert.completedModules}/{cert.totalModules} Modules
                   {cert.status === "in-progress" && " Completed"}
                   {cert.status === "earned" && " • 100% Completed"}
@@ -97,10 +97,10 @@ export default function CertificationsPage() {
                     />
                     {cert.status === "in-progress" && (
                       <div className="flex justify-between items-center mt-1">
-                        <span className="text-xs text-[var(--muted)]">
+                        <span className="text-xs text-muted">
                           Progress
                         </span>
-                        <span className="text-xs font-medium text-[var(--foreground)]">
+                        <span className="text-xs font-medium text-foreground">
                           {cert.progress}%
                         </span>
                       </div>
@@ -124,7 +124,7 @@ export default function CertificationsPage() {
                   )}
                   {cert.status === "locked" && (
                     <div>
-                      <p className="text-sm text-[var(--muted)] mb-2">
+                      <p className="text-sm text-muted mb-2">
                         {cert.requirement}
                       </p>
                       <Button variant="ghost" size="sm" disabled>

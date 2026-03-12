@@ -24,13 +24,13 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 
     const variants = {
       primary:
-        "bg-[var(--primary)] text-white hover:bg-[var(--primary-dark)] active:scale-95",
+        "bg-primary text-white hover:bg-primary-dark active:scale-95",
       secondary:
-        "bg-[var(--secondary)] text-[var(--foreground)] hover:bg-[var(--secondary-dark)] active:scale-95",
+        "bg-secondary text-foreground hover:bg-[var(--secondary-dark)] active:scale-95",
       outline:
-        "border-2 border-[var(--primary)] text-[var(--primary)] hover:bg-[var(--primary)] hover:text-white active:scale-95",
+        "border-2 border-primary text-primary hover:bg-primary hover:text-white active:scale-95",
       ghost:
-        "text-[var(--muted)] hover:bg-[var(--surface)] hover:text-[var(--foreground)]",
+        "text-muted hover:bg-surface hover:text-foreground",
       success:
         "bg-[var(--success)] text-white hover:opacity-90 active:scale-95",
     };

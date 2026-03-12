@@ -23,18 +23,18 @@ export default function ProfilePage() {
       <header className="px-5 pt-6 pb-4">
         <div className="flex items-center justify-between mb-6">
           <Link href="/learner">
-            <button className="w-9 h-9 rounded-full bg-[var(--surface)] flex items-center justify-center hover:bg-[var(--surface-hover)] transition-colors">
+            <button className="w-9 h-9 rounded-full bg-surface flex items-center justify-center hover:bg-surface-hover transition-colors">
               <ChevronRight
                 size={20}
-                className="text-[var(--foreground)] rotate-180"
+                className="text-foreground rotate-180"
               />
             </button>
           </Link>
-          <h1 className="text-lg font-semibold text-[var(--foreground)]">
+          <h1 className="text-lg font-semibold text-foreground">
             Profile
           </h1>
           <Link href="/learner/profile/edit">
-            <span className="text-sm text-[var(--primary)]">Edit</span>
+            <span className="text-sm text-primary">Edit</span>
           </Link>
         </div>
       </header>
@@ -43,13 +43,13 @@ export default function ProfilePage() {
       <section className="px-5 mb-6">
         <div className="flex flex-col items-center text-center">
           <Avatar size="xl" fallback={currentUser.name} className="mb-4" />
-          <h2 className="text-xl font-bold text-[var(--foreground)]">
+          <h2 className="text-xl font-bold text-foreground">
             {currentUser.fullName}
           </h2>
           <Badge variant="secondary" size="md" className="mt-2">
             {currentUser.role}
           </Badge>
-          <p className="text-sm text-[var(--muted)] mt-2">
+          <p className="text-sm text-muted mt-2">
             Member since {currentUser.memberSince}
           </p>
         </div>
@@ -57,22 +57,22 @@ export default function ProfilePage() {
         {/* Stats */}
         <div className="flex justify-center gap-12 mt-6">
           <div className="text-center">
-            <div className="w-14 h-14 rounded-full bg-[var(--surface)] flex items-center justify-center mx-auto mb-2">
-              <span className="text-lg font-bold text-[var(--foreground)]">
+            <div className="w-14 h-14 rounded-full bg-surface flex items-center justify-center mx-auto mb-2">
+              <span className="text-lg font-bold text-foreground">
                 {currentUser.lessonsCompleted}
               </span>
             </div>
-            <p className="text-xs text-[var(--muted)] uppercase">
+            <p className="text-xs text-muted uppercase">
               Lessons Done
             </p>
           </div>
           <div className="text-center">
-            <div className="w-14 h-14 rounded-full bg-[var(--surface)] flex items-center justify-center mx-auto mb-2">
-              <span className="text-lg font-bold text-[var(--foreground)]">
+            <div className="w-14 h-14 rounded-full bg-surface flex items-center justify-center mx-auto mb-2">
+              <span className="text-lg font-bold text-foreground">
                 {currentUser.daysActive}
               </span>
             </div>
-            <p className="text-xs text-[var(--muted)] uppercase">Days Active</p>
+            <p className="text-xs text-muted uppercase">Days Active</p>
           </div>
         </div>
       </section>
@@ -80,10 +80,10 @@ export default function ProfilePage() {
       {/* Certificates Section */}
       <section className="px-5 mb-6">
         <div className="flex items-center justify-between mb-3">
-          <h3 className="font-semibold text-[var(--foreground)]">
+          <h3 className="font-semibold text-foreground">
             Certificates
           </h3>
-          <span className="text-sm text-[var(--muted)]">
+          <span className="text-sm text-muted">
             {certificates.length} Available
           </span>
         </div>
@@ -91,8 +91,8 @@ export default function ProfilePage() {
         {certificates.map((cert) => (
           <Card key={cert.id} variant="outlined" padding="md" className="mb-3">
             <div className="flex items-center gap-4">
-              <div className="w-14 h-14 rounded-xl bg-[var(--secondary)]/20 flex items-center justify-center">
-                <Award size={28} className="text-[var(--secondary-dark)]" />
+              <div className="w-14 h-14 rounded-xl bg-secondary/20 flex items-center justify-center">
+                <Award size={28} className="text-secondary-dark" />
               </div>
 
               <div className="flex-1">
@@ -101,15 +101,15 @@ export default function ProfilePage() {
                 </Badge>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs text-[var(--muted)]">
+                    <span className="text-xs text-muted">
                       CERTIFIED
                     </span>
                   </div>
                 </div>
-                <h4 className="font-semibold text-[var(--foreground)]">
+                <h4 className="font-semibold text-foreground">
                   {cert.title}
                 </h4>
-                <p className="text-xs text-[var(--muted)]">
+                <p className="text-xs text-muted">
                   Completed on {cert.completedDate}
                 </p>
               </div>
@@ -125,54 +125,54 @@ export default function ProfilePage() {
 
       {/* Preferences Section */}
       <section className="px-5 pb-8">
-        <h3 className="font-semibold text-[var(--foreground)] mb-3">
+        <h3 className="font-semibold text-foreground mb-3">
           Preferences
         </h3>
 
         <Card variant="outlined" padding="none">
           {/* Offline Mode */}
-          <div className="flex items-center justify-between p-4 border-b border-[var(--border)]">
+          <div className="flex items-center justify-between p-4 border-b border-border">
             <div className="flex items-center gap-3">
-              <Wifi size={20} className="text-[var(--muted)]" />
-              <span className="text-[var(--foreground)]">Offline Mode</span>
+              <Wifi size={20} className="text-muted" />
+              <span className="text-foreground">Offline Mode</span>
             </div>
             <label className="relative inline-flex items-center cursor-pointer">
               <input type="checkbox" className="sr-only peer" />
-              <div className="w-11 h-6 bg-[var(--surface)] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-[var(--border)] after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[var(--primary)]"></div>
+              <div className="w-11 h-6 bg-surface peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-border after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
             </label>
           </div>
 
           {/* Accessibility */}
           <Link href="/learner/profile/accessibility">
-            <div className="flex items-center justify-between p-4 border-b border-[var(--border)] hover:bg-[var(--surface)] transition-colors">
+            <div className="flex items-center justify-between p-4 border-b border-border hover:bg-surface transition-colors">
               <div className="flex items-center gap-3">
-                <Accessibility size={20} className="text-[var(--muted)]" />
-                <span className="text-[var(--foreground)]">Accessibility</span>
+                <Accessibility size={20} className="text-muted" />
+                <span className="text-foreground">Accessibility</span>
               </div>
-              <ChevronRight size={20} className="text-[var(--muted)]" />
+              <ChevronRight size={20} className="text-muted" />
             </div>
           </Link>
 
           {/* Notifications */}
           <Link href="/learner/profile/notifications">
-            <div className="flex items-center justify-between p-4 hover:bg-[var(--surface)] transition-colors">
+            <div className="flex items-center justify-between p-4 hover:bg-surface transition-colors">
               <div className="flex items-center gap-3">
-                <Bell size={20} className="text-[var(--muted)]" />
-                <span className="text-[var(--foreground)]">Notifications</span>
+                <Bell size={20} className="text-muted" />
+                <span className="text-foreground">Notifications</span>
               </div>
-              <ChevronRight size={20} className="text-[var(--muted)]" />
+              <ChevronRight size={20} className="text-muted" />
             </div>
           </Link>
         </Card>
 
         {/* Logout Button */}
-        <button className="w-full mt-6 py-3 text-[var(--error)] font-medium flex items-center justify-center gap-2 hover:bg-[var(--error)]/10 rounded-xl transition-colors">
+        <button className="w-full mt-6 py-3 text-error font-medium flex items-center justify-center gap-2 hover:bg-error/10 rounded-xl transition-colors">
           <LogOut size={18} />
           Log Out
         </button>
 
         {/* Version */}
-        <p className="text-center text-xs text-[var(--muted)] mt-4">
+        <p className="text-center text-xs text-muted mt-4">
           Version 2.4.1 (Build 201)
         </p>
       </section>
