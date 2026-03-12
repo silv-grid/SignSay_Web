@@ -1,9 +1,5 @@
 "use client";
 
-import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Avatar } from "@/components/ui/avatar";
 import { currentUser, certificates } from "@/lib/constants";
 import {
   ChevronRight,
@@ -13,166 +9,293 @@ import {
   Bell,
   LogOut,
   Award,
+  Camera,
+  CheckCircle,
+  BookOpen,
+  Calendar,
 } from "lucide-react";
 import Link from "next/link";
+import { useState } from "react";
 
 export default function ProfilePage() {
+  const [offlineMode, setOfflineMode] = useState(false);
+
   return (
-    <div className="min-h-screen bg-white animate-fade-in">
+    <div className="min-h-screen bg-linear-to-b from-green-50/50 to-white animate-fade-in">
       {/* Header */}
       <header className="px-5 pt-6 pb-4">
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center justify-between mb-6 animate-slide-up">
           <Link href="/learner">
-            <button className="w-9 h-9 rounded-full bg-surface flex items-center justify-center hover:bg-surface-hover transition-colors">
-              <ChevronRight
-                size={20}
-                className="text-foreground rotate-180"
-              />
+            <button className="w-10 h-10 rounded-full bg-white shadow-sm border border-gray-100 flex items-center justify-center hover:bg-gray-50 transition-colors">
+              <ChevronRight size={20} className="text-gray-600 rotate-180" />
             </button>
           </Link>
-          <h1 className="text-lg font-semibold text-foreground">
-            Profile
-          </h1>
+          <h1 className="text-lg font-bold text-gray-900">Profile</h1>
           <Link href="/learner/profile/edit">
-            <span className="text-sm text-primary">Edit</span>
+            <span className="text-sm text-green-600 font-semibold hover:text-green-700">
+              Edit
+            </span>
           </Link>
         </div>
       </header>
 
       {/* Profile Info */}
-      <section className="px-5 mb-6">
+      <section className="px-5 mb-8 animate-slide-up stagger-1">
         <div className="flex flex-col items-center text-center">
-          <Avatar size="xl" fallback={currentUser.name} className="mb-4" />
-          <h2 className="text-xl font-bold text-foreground">
+          {/* Avatar with Edit Button */}
+          <div className="relative mb-4">
+            <div className="w-28 h-28 rounded-full bg-linear-to-br from-green-400 to-green-600 flex items-center justify-center text-white text-4xl font-bold shadow-lg shadow-green-200">
+              {currentUser.name.charAt(0)}
+            </div>
+            {/* Camera Edit Button */}
+            <button className="absolute bottom-0 right-0 w-9 h-9 rounded-full bg-white shadow-md border border-gray-100 flex items-center justify-center hover:bg-gray-50 transition-colors">
+              <Camera size={16} className="text-gray-600" />
+            </button>
+          </div>
+
+          <h2 className="text-2xl font-bold text-gray-900">
             {currentUser.fullName}
           </h2>
-          <Badge variant="secondary" size="md" className="mt-2">
+          <span className="mt-2 px-4 py-1.5 bg-linear-to-r from-amber-100 to-yellow-100 text-amber-700 text-sm font-semibold rounded-full border border-yellow-200">
             {currentUser.role}
-          </Badge>
-          <p className="text-sm text-muted mt-2">
+          </span>
+          <p className="text-sm text-gray-500 mt-3">
             Member since {currentUser.memberSince}
           </p>
         </div>
 
         {/* Stats */}
-        <div className="flex justify-center gap-12 mt-6">
+        <div className="flex justify-center gap-8 mt-8">
+          {/* Lessons Done */}
           <div className="text-center">
-            <div className="w-14 h-14 rounded-full bg-surface flex items-center justify-center mx-auto mb-2">
-              <span className="text-lg font-bold text-foreground">
-                {currentUser.lessonsCompleted}
-              </span>
+            <div className="relative w-20 h-20 mx-auto mb-3">
+              <svg className="w-20 h-20 transform -rotate-90">
+                <circle
+                  cx="40"
+                  cy="40"
+                  r="32"
+                  stroke="#e5e7eb"
+                  strokeWidth="6"
+                  fill="none"
+                />
+                <circle
+                  cx="40"
+                  cy="40"
+                  r="32"
+                  stroke="url(#greenGradient)"
+                  strokeWidth="6"
+                  fill="none"
+                  strokeLinecap="round"
+                  strokeDasharray={`${2 * Math.PI * 32}`}
+                  strokeDashoffset={`${2 * Math.PI * 32 * (1 - Math.min(currentUser.lessonsCompleted / 50, 1))}`}
+                  className="transition-all duration-1000"
+                />
+                <defs>
+                  <linearGradient
+                    id="greenGradient"
+                    x1="0%"
+                    y1="0%"
+                    x2="100%"
+                    y2="0%"
+                  >
+                    <stop offset="0%" stopColor="#166534" />
+                    <stop offset="100%" stopColor="#22c55e" />
+                  </linearGradient>
+                </defs>
+              </svg>
+              <div className="absolute inset-0 flex flex-col items-center justify-center">
+                <BookOpen size={16} className="text-green-600 mb-0.5" />
+                <span className="text-lg font-bold text-gray-900">
+                  {currentUser.lessonsCompleted}
+                </span>
+              </div>
             </div>
-            <p className="text-xs text-muted uppercase">
+            <p className="text-xs text-gray-500 font-medium uppercase tracking-wide">
               Lessons Done
             </p>
           </div>
+
+          {/* Days Active */}
           <div className="text-center">
-            <div className="w-14 h-14 rounded-full bg-surface flex items-center justify-center mx-auto mb-2">
-              <span className="text-lg font-bold text-foreground">
-                {currentUser.daysActive}
-              </span>
+            <div className="relative w-20 h-20 mx-auto mb-3">
+              <svg className="w-20 h-20 transform -rotate-90">
+                <circle
+                  cx="40"
+                  cy="40"
+                  r="32"
+                  stroke="#e5e7eb"
+                  strokeWidth="6"
+                  fill="none"
+                />
+                <circle
+                  cx="40"
+                  cy="40"
+                  r="32"
+                  stroke="url(#yellowGradient)"
+                  strokeWidth="6"
+                  fill="none"
+                  strokeLinecap="round"
+                  strokeDasharray={`${2 * Math.PI * 32}`}
+                  strokeDashoffset={`${2 * Math.PI * 32 * (1 - Math.min(currentUser.daysActive / 100, 1))}`}
+                  className="transition-all duration-1000"
+                />
+                <defs>
+                  <linearGradient
+                    id="yellowGradient"
+                    x1="0%"
+                    y1="0%"
+                    x2="100%"
+                    y2="0%"
+                  >
+                    <stop offset="0%" stopColor="#d97706" />
+                    <stop offset="100%" stopColor="#fbbf24" />
+                  </linearGradient>
+                </defs>
+              </svg>
+              <div className="absolute inset-0 flex flex-col items-center justify-center">
+                <Calendar size={16} className="text-amber-600 mb-0.5" />
+                <span className="text-lg font-bold text-gray-900">
+                  {currentUser.daysActive}
+                </span>
+              </div>
             </div>
-            <p className="text-xs text-muted uppercase">Days Active</p>
+            <p className="text-xs text-gray-500 font-medium uppercase tracking-wide">
+              Days Active
+            </p>
           </div>
         </div>
       </section>
 
       {/* Certificates Section */}
-      <section className="px-5 mb-6">
-        <div className="flex items-center justify-between mb-3">
-          <h3 className="font-semibold text-foreground">
-            Certificates
-          </h3>
-          <span className="text-sm text-muted">
+      <section className="px-5 mb-6 animate-slide-up stagger-2">
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="font-bold text-gray-900">Certificates</h3>
+          <span className="text-sm text-gray-500">
             {certificates.length} Available
           </span>
         </div>
 
-        {certificates.map((cert) => (
-          <Card key={cert.id} variant="outlined" padding="md" className="mb-3">
-            <div className="flex items-center gap-4">
-              <div className="w-14 h-14 rounded-xl bg-secondary/20 flex items-center justify-center">
-                <Award size={28} className="text-secondary-dark" />
+        {certificates.map((cert, index) => (
+          <div
+            key={cert.id}
+            className="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm mb-3"
+            style={{ animationDelay: `${index * 0.1}s` }}
+          >
+            <div className="flex items-start gap-4">
+              {/* Certificate Icon */}
+              <div className="w-16 h-16 rounded-xl bg-linear-to-br from-amber-100 to-yellow-200 flex items-center justify-center shadow-sm">
+                <Award size={32} className="text-amber-600" strokeWidth={1.5} />
               </div>
 
-              <div className="flex-1">
-                <Badge variant="success" size="sm" className="mb-1">
-                  Passed
-                </Badge>
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs text-muted">
-                      CERTIFIED
-                    </span>
-                  </div>
+              <div className="flex-1 min-w-0">
+                {/* Passed Badge */}
+                <div className="flex items-center gap-1.5 mb-1">
+                  <CheckCircle size={14} className="text-green-600" />
+                  <span className="text-xs text-green-600 font-semibold uppercase">
+                    Passed
+                  </span>
                 </div>
-                <h4 className="font-semibold text-foreground">
-                  {cert.title}
-                </h4>
-                <p className="text-xs text-muted">
+
+                <span className="text-xs text-gray-400 uppercase tracking-wider">
+                  CERTIFIED
+                </span>
+                <h4 className="font-bold text-gray-900 mt-0.5">{cert.title}</h4>
+                <p className="text-xs text-gray-500 mt-1">
                   Completed on {cert.completedDate}
                 </p>
               </div>
             </div>
 
-            <Button variant="outline" size="sm" fullWidth className="mt-4">
-              <Download size={14} className="mr-2" />
+            <button className="w-full mt-4 py-2.5 bg-white border-2 border-green-200 text-green-600 font-semibold rounded-xl flex items-center justify-center gap-2 hover:bg-green-50 hover:border-green-300 transition-all">
+              <Download size={16} />
               Download PDF
-            </Button>
-          </Card>
+            </button>
+          </div>
         ))}
       </section>
 
       {/* Preferences Section */}
-      <section className="px-5 pb-8">
-        <h3 className="font-semibold text-foreground mb-3">
-          Preferences
-        </h3>
+      <section className="px-5 pb-8 animate-slide-up stagger-3">
+        <h3 className="font-bold text-gray-900 mb-4">Preferences</h3>
 
-        <Card variant="outlined" padding="none">
+        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
           {/* Offline Mode */}
-          <div className="flex items-center justify-between p-4 border-b border-border">
+          <div className="flex items-center justify-between p-4 border-b border-gray-100">
             <div className="flex items-center gap-3">
-              <Wifi size={20} className="text-muted" />
-              <span className="text-foreground">Offline Mode</span>
+              <div className="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center">
+                <Wifi size={20} className="text-blue-600" />
+              </div>
+              <div>
+                <span className="font-medium text-gray-900">Offline Mode</span>
+                <p className="text-xs text-gray-500">
+                  Download lessons for offline use
+                </p>
+              </div>
             </div>
-            <label className="relative inline-flex items-center cursor-pointer">
-              <input type="checkbox" className="sr-only peer" />
-              <div className="w-11 h-6 bg-surface peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-border after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
-            </label>
+            {/* Toggle Switch */}
+            <button
+              onClick={() => setOfflineMode(!offlineMode)}
+              className={`relative w-12 h-7 rounded-full transition-colors duration-300 ${
+                offlineMode ? "bg-green-500" : "bg-gray-200"
+              }`}
+            >
+              <span
+                className={`absolute top-1 w-5 h-5 rounded-full bg-white shadow-md transition-transform duration-300 ${
+                  offlineMode ? "translate-x-6" : "translate-x-1"
+                }`}
+              />
+            </button>
           </div>
 
           {/* Accessibility */}
           <Link href="/learner/profile/accessibility">
-            <div className="flex items-center justify-between p-4 border-b border-border hover:bg-surface transition-colors">
+            <div className="flex items-center justify-between p-4 border-b border-gray-100 hover:bg-gray-50 transition-colors">
               <div className="flex items-center gap-3">
-                <Accessibility size={20} className="text-muted" />
-                <span className="text-foreground">Accessibility</span>
+                <div className="w-10 h-10 rounded-xl bg-purple-100 flex items-center justify-center">
+                  <Accessibility size={20} className="text-purple-600" />
+                </div>
+                <div>
+                  <span className="font-medium text-gray-900">
+                    Accessibility
+                  </span>
+                  <p className="text-xs text-gray-500">
+                    Adjust display settings
+                  </p>
+                </div>
               </div>
-              <ChevronRight size={20} className="text-muted" />
+              <ChevronRight size={20} className="text-gray-400" />
             </div>
           </Link>
 
           {/* Notifications */}
           <Link href="/learner/profile/notifications">
-            <div className="flex items-center justify-between p-4 hover:bg-surface transition-colors">
+            <div className="flex items-center justify-between p-4 hover:bg-gray-50 transition-colors">
               <div className="flex items-center gap-3">
-                <Bell size={20} className="text-muted" />
-                <span className="text-foreground">Notifications</span>
+                <div className="w-10 h-10 rounded-xl bg-amber-100 flex items-center justify-center">
+                  <Bell size={20} className="text-amber-600" />
+                </div>
+                <div>
+                  <span className="font-medium text-gray-900">
+                    Notifications
+                  </span>
+                  <p className="text-xs text-gray-500">
+                    Manage push notifications
+                  </p>
+                </div>
               </div>
-              <ChevronRight size={20} className="text-muted" />
+              <ChevronRight size={20} className="text-gray-400" />
             </div>
           </Link>
-        </Card>
+        </div>
 
         {/* Logout Button */}
-        <button className="w-full mt-6 py-3 text-error font-medium flex items-center justify-center gap-2 hover:bg-error/10 rounded-xl transition-colors">
+        <button className="w-full mt-6 py-3.5 bg-red-50 text-red-600 font-semibold rounded-xl flex items-center justify-center gap-2 hover:bg-red-100 transition-colors border border-red-100">
           <LogOut size={18} />
           Log Out
         </button>
 
         {/* Version */}
-        <p className="text-center text-xs text-muted mt-4">
+        <p className="text-center text-xs text-gray-400 mt-4">
           Version 2.4.1 (Build 201)
         </p>
       </section>

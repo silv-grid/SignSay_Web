@@ -1,11 +1,17 @@
 "use client";
 
-import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { ProgressBar } from "@/components/ui/progress";
-import { Button } from "@/components/ui/button";
 import { currentUser, currentModule, learningModules } from "@/lib/constants";
-import { Flame, ChevronRight, Check, Lock, Hand } from "lucide-react";
+import {
+  Flame,
+  ChevronRight,
+  Check,
+  Lock,
+  Hand,
+  Award,
+  BookOpen,
+  Settings,
+  Users,
+} from "lucide-react";
 import Link from "next/link";
 
 export default function LearnPage() {
@@ -15,158 +21,250 @@ export default function LearnPage() {
     day: "numeric",
   });
 
+  const progressPercent = currentModule.certificateProgress;
+  const circumference = 2 * Math.PI * 36;
+  const strokeDashoffset =
+    circumference - (progressPercent / 100) * circumference;
+
   return (
-    <div className="min-h-screen bg-white animate-fade-in">
+    <div className="min-h-screen bg-gradient-to-b from-green-50/50 to-white animate-fade-in">
       {/* Header */}
       <header className="px-5 pt-6 pb-4">
         <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-bold text-foreground">
-              Learn FSL
-            </h1>
-            <p className="text-sm text-muted">{today}</p>
+          <div className="animate-slide-up">
+            <h1 className="text-2xl font-bold text-gray-900">Learn FSL</h1>
+            <p className="text-sm text-gray-500">{today}</p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 animate-slide-in-right">
             {/* Streak Badge */}
-            <div className="flex items-center gap-1 bg-secondary/10 px-3 py-1.5 rounded-full">
-              <Flame size={16} className="text-secondary" />
-              <span className="text-sm font-semibold text-foreground">
+            <div className="flex items-center gap-1.5 bg-gradient-to-r from-amber-100 to-yellow-100 px-3.5 py-2 rounded-full shadow-sm border border-yellow-200/50 hover:shadow-md transition-shadow">
+              <Flame
+                size={18}
+                className="text-amber-500 animate-pulse-slow"
+                fill="currentColor"
+              />
+              <span className="text-sm font-bold text-amber-700">
                 {currentUser.streak}
               </span>
             </div>
             {/* Settings */}
-            <button className="w-9 h-9 rounded-full bg-surface flex items-center justify-center">
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                className="text-muted"
-              >
-                <circle cx="12" cy="12" r="3" />
-                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
-              </svg>
+            <button className="w-10 h-10 rounded-full bg-white shadow-sm border border-gray-100 flex items-center justify-center hover:bg-gray-50 hover:shadow-md transition-all">
+              <Users size={18} className="text-gray-500" />
             </button>
           </div>
         </div>
       </header>
 
-      {/* Certificate Progress Card */}
-      <section className="px-5 mb-4">
-        <Card variant="outlined" padding="md">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-xs text-primary font-medium uppercase tracking-wide mb-1">
-                CERTIFICATE IN PROGRESS
-              </p>
-              <h3 className="font-semibold text-foreground">
-                {currentModule.certificateTitle}
-              </h3>
-              <p className="text-xs text-muted mt-1">Level 1</p>
-            </div>
-            <div className="text-right">
-              <span className="text-sm font-semibold text-foreground">
-                {currentModule.certificateProgress}% Completed
-              </span>
+      {/* Certificate Progress Card - Links to Certifications */}
+      <Link href="/learner/learn/certifications">
+        <section className="px-5 mb-5 animate-slide-up stagger-1">
+          <div className="bg-white rounded-2xl border-2 border-green-200 p-4 shadow-sm hover:shadow-lg hover:border-green-300 transition-all cursor-pointer group">
+            <div className="flex items-center gap-4">
+              {/* Progress Ring */}
+              <div className="relative flex-shrink-0">
+                <svg width="88" height="88" className="transform -rotate-90">
+                  <circle
+                    cx="44"
+                    cy="44"
+                    r="36"
+                    stroke="#e5e7eb"
+                    strokeWidth="6"
+                    fill="none"
+                  />
+                  <circle
+                    cx="44"
+                    cy="44"
+                    r="36"
+                    stroke="url(#progressGradient)"
+                    strokeWidth="6"
+                    fill="none"
+                    strokeLinecap="round"
+                    strokeDasharray={circumference}
+                    strokeDashoffset={strokeDashoffset}
+                    className="transition-all duration-1000 ease-out"
+                  />
+                  <defs>
+                    <linearGradient
+                      id="progressGradient"
+                      x1="0%"
+                      y1="0%"
+                      x2="100%"
+                      y2="0%"
+                    >
+                      <stop offset="0%" stopColor="#166534" />
+                      <stop offset="100%" stopColor="#22c55e" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <Award
+                    size={28}
+                    className="text-green-600 group-hover:scale-110 transition-transform"
+                  />
+                </div>
+              </div>
+
+              {/* Certificate Info */}
+              <div className="flex-1">
+                <p className="text-xs text-green-600 font-semibold uppercase tracking-wider mb-1">
+                  CERTIFICATE IN PROGRESS
+                </p>
+                <h3 className="font-bold text-gray-900 text-lg">
+                  {currentModule.certificateTitle}
+                </h3>
+                <div className="flex items-center gap-2 mt-2">
+                  <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-medium">
+                    Level 1
+                  </span>
+                  <span className="text-sm font-semibold text-green-600">
+                    {progressPercent}% Complete
+                  </span>
+                </div>
+              </div>
+
+              {/* Arrow indicator */}
+              <ChevronRight
+                size={24}
+                className="text-gray-300 group-hover:text-green-500 group-hover:translate-x-1 transition-all"
+              />
             </div>
           </div>
-        </Card>
-      </section>
+        </section>
+      </Link>
 
-      {/* Current Module Card */}
-      <section className="px-5 mb-6">
-        <Card variant="highlighted" padding="md">
+      {/* Current Module Card - Links to Lesson */}
+      <section className="px-5 mb-6 animate-slide-up stagger-2">
+        <div className="bg-gradient-to-br from-amber-50 to-yellow-100 rounded-2xl p-4 border border-yellow-200 shadow-md shadow-yellow-100/50 hover:shadow-lg hover:shadow-yellow-100/60 transition-all">
           <div className="flex items-center justify-between">
             <div className="flex-1">
-              <Badge variant="primary" size="sm" className="mb-2">
-                <ChevronRight size={12} className="mr-0.5" />
-                Continue
-              </Badge>
-              <h3 className="text-lg font-bold text-foreground">
+              {/* Continue Badge */}
+              <div className="inline-flex items-center gap-1 bg-green-600 text-white px-3 py-1 rounded-full text-xs font-semibold mb-3 shadow-sm">
+                <ChevronRight size={12} />
+                <span>Continue</span>
+              </div>
+              <h3 className="text-xl font-bold text-gray-900">
                 {currentModule.title}
               </h3>
-              <p className="text-sm text-muted mt-1">
+              <p className="text-sm text-gray-600 mt-1.5">
                 {currentModule.lesson} • {currentModule.duration}
               </p>
             </div>
-            <Link href={`/learner/learn/greetings/lesson-2`}>
-              <button className="w-12 h-12 rounded-full bg-white shadow-md flex items-center justify-center hover:scale-105 transition-transform">
-                <ChevronRight size={24} className="text-foreground" />
+            <Link href="/learner/learn/lesson">
+              <button className="w-14 h-14 rounded-full bg-white shadow-lg flex items-center justify-center hover:scale-110 hover:shadow-xl active:scale-95 transition-all duration-300 group">
+                <ChevronRight
+                  size={28}
+                  className="text-green-600 group-hover:translate-x-0.5 transition-transform"
+                />
               </button>
             </Link>
           </div>
-        </Card>
+        </div>
       </section>
 
       {/* Learning Path Timeline */}
-      <section className="px-5 pb-8">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-semibold text-foreground">
-            Your Path
-          </h2>
-          <span className="text-sm text-muted">Unit 1</span>
+      <section className="px-5 pb-8 animate-slide-up stagger-3">
+        <div className="flex items-center justify-between mb-5">
+          <h2 className="text-xl font-bold text-gray-900">Your Path</h2>
+          <span className="text-sm bg-gray-100 text-gray-600 px-3 py-1 rounded-full font-medium">
+            Unit 1
+          </span>
         </div>
 
         <div className="relative">
           {/* Timeline Line */}
-          <div className="absolute left-[17px] top-8 bottom-8 w-0.5 bg-[var(--border)]" />
+          <div className="absolute left-[19px] top-10 bottom-4 w-0.5 bg-gradient-to-b from-green-300 via-green-200 to-gray-200" />
 
           {/* Timeline Items */}
-          <div className="space-y-4">
+          <div className="space-y-3">
             {learningModules.map((module, index) => (
-              <div key={module.id} className="relative flex items-start gap-4">
-                {/* Status Icon */}
-                <div className="relative z-10 flex-shrink-0">
-                  {module.status === "completed" ? (
-                    <div className="w-9 h-9 rounded-full bg-primary flex items-center justify-center">
-                      <Check size={18} className="text-white" />
-                    </div>
-                  ) : module.status === "in-progress" ? (
-                    <div className="w-9 h-9 rounded-full bg-secondary flex items-center justify-center">
-                      <Hand size={18} className="text-foreground" />
-                    </div>
-                  ) : (
-                    <div className="w-9 h-9 rounded-full bg-surface border-2 border-border flex items-center justify-center">
-                      <Lock size={14} className="text-muted" />
-                    </div>
-                  )}
-                </div>
-
-                {/* Module Content */}
-                <div className="flex-1 pb-2">
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <h3
-                        className={`font-medium ${
-                          module.status === "locked"
-                            ? "text-muted"
-                            : "text-foreground"
-                        }`}
-                      >
-                        {module.title}
-                      </h3>
-                      <p className="text-xs text-muted mt-0.5">
-                        {module.status === "completed" && "Completed"}
-                        {module.status === "in-progress" &&
-                          `Lesson ${module.currentLesson}/${module.totalLessons}`}
-                        {module.status === "locked" && "Locked"}
-                        {module.type === "optional" && " • Optional"}
-                      </p>
-                    </div>
+              <Link
+                key={module.id}
+                href={
+                  module.status === "locked"
+                    ? "#"
+                    : module.status === "in-progress"
+                      ? "/learner/learn/lesson"
+                      : `/learner/learn/${module.id}`
+                }
+                className={
+                  module.status === "locked" ? "cursor-not-allowed" : ""
+                }
+              >
+                <div
+                  className={`relative flex items-start gap-4 p-3 rounded-xl transition-all duration-300 ${
+                    module.status === "in-progress"
+                      ? "bg-yellow-50/70 border border-yellow-200 hover:bg-yellow-100/70"
+                      : module.status === "completed"
+                        ? "hover:bg-green-50/50"
+                        : "opacity-60"
+                  }`}
+                  style={{ animationDelay: `${index * 0.1}s` }}
+                >
+                  {/* Status Icon */}
+                  <div className="relative z-10 flex-shrink-0">
+                    {module.status === "completed" ? (
+                      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-green-500 to-green-600 flex items-center justify-center shadow-md shadow-green-200">
+                        <Check
+                          size={20}
+                          className="text-white"
+                          strokeWidth={3}
+                        />
+                      </div>
+                    ) : module.status === "in-progress" ? (
+                      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-yellow-400 to-amber-500 flex items-center justify-center shadow-md shadow-yellow-200 animate-pulse-slow">
+                        <Hand size={20} className="text-white" />
+                      </div>
+                    ) : (
+                      <div className="w-10 h-10 rounded-full bg-gray-100 border-2 border-gray-200 flex items-center justify-center">
+                        <Lock size={16} className="text-gray-400" />
+                      </div>
+                    )}
                   </div>
 
-                  {/* Action Button for in-progress */}
-                  {module.status === "in-progress" && (
-                    <Link href={`/learner/learn/${module.id}`}>
-                      <Button variant="secondary" size="sm" className="mt-2">
-                        Resume
-                      </Button>
-                    </Link>
-                  )}
+                  {/* Module Content */}
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <h3
+                          className={`font-semibold ${
+                            module.status === "locked"
+                              ? "text-gray-400"
+                              : "text-gray-900"
+                          }`}
+                        >
+                          {module.title}
+                        </h3>
+                        <p className="text-xs text-gray-500 mt-0.5">
+                          {module.status === "completed" && (
+                            <span className="text-green-600 font-medium">
+                              Completed
+                            </span>
+                          )}
+                          {module.status === "in-progress" && (
+                            <span className="text-amber-600 font-medium">
+                              Lesson {module.currentLesson}/
+                              {module.totalLessons}
+                            </span>
+                          )}
+                          {module.status === "locked" && "Locked"}
+                          {module.type === "optional" && (
+                            <span className="ml-1 text-gray-400">
+                              • Optional
+                            </span>
+                          )}
+                        </p>
+                      </div>
+
+                      {/* Resume Button for in-progress */}
+                      {module.status === "in-progress" && (
+                        <button className="px-4 py-1.5 bg-gray-900 text-white text-sm font-semibold rounded-full shadow-sm hover:bg-gray-800 transition-colors">
+                          Resume
+                        </button>
+                      )}
+                    </div>
+                  </div>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         </div>
