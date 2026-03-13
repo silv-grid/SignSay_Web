@@ -54,13 +54,16 @@ export default function PracticePage() {
 
   const frameIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const recordingTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const countdownTimerRef = useRef<NodeJS.Timeout | null>(null);
   const maxRecordingTime = 10;
   const startCameraRef = useRef(startCamera);
   const stopCameraRef = useRef(stopCamera);
 
   // Keep refs updated
-  startCameraRef.current = startCamera;
-  stopCameraRef.current = stopCamera;
+  useEffect(() => {
+    startCameraRef.current = startCamera;
+    stopCameraRef.current = stopCamera;
+  }, [startCamera, stopCamera]);
 
   // Initialize camera on mount
   useEffect(() => {
@@ -69,55 +72,11 @@ export default function PracticePage() {
       stopCameraRef.current();
       if (frameIntervalRef.current) clearInterval(frameIntervalRef.current);
       if (recordingTimerRef.current) clearInterval(recordingTimerRef.current);
+      if (countdownTimerRef.current) clearInterval(countdownTimerRef.current);
     };
   }, []);
 
   // Start actual recording after countdown
-  const startActualRecording = useCallback(() => {
-    setPhase("recording");
-    setRecordingTime(0);
-    setCapturedFrames([]);
-    startRecording();
-
-    // Capture frames every 500ms for AI analysis
-    frameIntervalRef.current = setInterval(() => {
-      const frame = captureFrame();
-      if (frame) {
-        setCapturedFrames((prev) => [
-          ...prev,
-          { id: `frame_${Date.now()}`, imageBase64: frame },
-        ]);
-      }
-    }, 500);
-
-    // Recording timer
-    recordingTimerRef.current = setInterval(() => {
-      setRecordingTime((prev) => {
-        if (prev >= maxRecordingTime - 1) {
-          return prev;
-        }
-        return prev + 1;
-      });
-    }, 1000);
-  }, [captureFrame, startRecording]);
-
-  // Handle countdown
-  useEffect(() => {
-    if (phase === "countdown" && countdown > 0) {
-      const timer = setTimeout(() => setCountdown(countdown - 1), 1000);
-      return () => clearTimeout(timer);
-    } else if (phase === "countdown" && countdown === 0) {
-      startActualRecording();
-    }
-  }, [phase, countdown, startActualRecording]);
-
-  // Start the countdown phase
-  const handleStartRecording = useCallback(() => {
-    if (!cameraState.isReady) return;
-    setPhase("countdown");
-    setCountdown(3);
-  }, [cameraState.isReady]);
-
   // Stop recording and analyze
   const handleStopRecording = useCallback(async () => {
     // Clear intervals
@@ -210,12 +169,60 @@ export default function PracticePage() {
     router,
   ]);
 
-  // Auto-stop when max time reached
-  useEffect(() => {
-    if (phase === "recording" && recordingTime >= maxRecordingTime) {
-      handleStopRecording();
+  const startActualRecording = useCallback(() => {
+    setPhase("recording");
+    setRecordingTime(0);
+    setCapturedFrames([]);
+    startRecording();
+
+    frameIntervalRef.current = setInterval(() => {
+      const frame = captureFrame();
+      if (frame) {
+        setCapturedFrames((prev) => [
+          ...prev,
+          { id: `frame_${Date.now()}`, imageBase64: frame },
+        ]);
+      }
+    }, 500);
+
+    recordingTimerRef.current = setInterval(() => {
+      setRecordingTime((prev) => {
+        const nextTime = prev + 1;
+        if (nextTime >= maxRecordingTime) {
+          if (recordingTimerRef.current) {
+            clearInterval(recordingTimerRef.current);
+            recordingTimerRef.current = null;
+          }
+          handleStopRecording();
+        }
+        return Math.min(nextTime, maxRecordingTime);
+      });
+    }, 1000);
+  }, [captureFrame, handleStopRecording, startRecording]);
+
+  const handleStartRecording = useCallback(() => {
+    if (!cameraState.isReady) return;
+    setPhase("countdown");
+    setCountdown(3);
+    if (countdownTimerRef.current) {
+      clearInterval(countdownTimerRef.current);
     }
-  }, [phase, recordingTime, handleStopRecording]);
+    countdownTimerRef.current = setInterval(() => {
+      setCountdown((prev) => {
+        if (prev <= 1) {
+          if (countdownTimerRef.current) {
+            clearInterval(countdownTimerRef.current);
+            countdownTimerRef.current = null;
+          }
+          startActualRecording();
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+  }, [cameraState.isReady, startActualRecording]);
+
+  // Auto-stop handled by recording timer
 
   return (
     <div className="min-h-screen bg-gray-900 animate-fade-in flex flex-col">
@@ -270,7 +277,7 @@ export default function PracticePage() {
       {/* Camera View */}
       <section className="relative flex-1 flex flex-col">
         {/* Video Element */}
-        <div className="absolute inset-0 bg-gradient-to-br from-gray-800 to-gray-900 overflow-hidden">
+  <div className="absolute inset-0 bg-linear-to-br from-gray-800 to-gray-900 overflow-hidden">
           <video
             ref={videoRef}
             autoPlay
@@ -307,7 +314,7 @@ export default function PracticePage() {
           {phase === "countdown" && (
             <div className="absolute inset-0 flex items-center justify-center bg-black/60">
               <div className="text-center">
-                <div className="w-32 h-32 rounded-full bg-gradient-to-br from-green-400 to-green-600 flex items-center justify-center shadow-2xl animate-bounce">
+                <div className="w-32 h-32 rounded-full bg-linear-to-br from-green-400 to-green-600 flex items-center justify-center shadow-2xl animate-bounce">
                   <span className="text-6xl font-bold text-white">
                     {countdown}
                   </span>
@@ -336,7 +343,7 @@ export default function PracticePage() {
                 </p>
                 <div className="w-64 h-2 bg-gray-700 rounded-full overflow-hidden mx-auto">
                   <div
-                    className="h-full bg-gradient-to-r from-green-400 to-amber-400 rounded-full transition-all duration-300"
+                    className="h-full bg-linear-to-r from-green-400 to-amber-400 rounded-full transition-all duration-300"
                     style={{ width: `${analysisProgress}%` }}
                   />
                 </div>
@@ -362,13 +369,13 @@ export default function PracticePage() {
         </div>
 
         {/* Bottom Controls */}
-        <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent pt-20 pb-8 px-4">
+  <div className="absolute bottom-0 left-0 right-0 bg-linear-to-t from-black/90 via-black/60 to-transparent pt-20 pb-8 px-4">
           {/* Recording Progress */}
           {phase === "recording" && (
             <div className="mb-6">
               <div className="relative w-full h-2 bg-white/20 rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-gradient-to-r from-red-400 to-red-500 rounded-full transition-all"
+                  className="h-full bg-linear-to-r from-red-400 to-red-500 rounded-full transition-all"
                   style={{
                     width: `${(recordingTime / maxRecordingTime) * 100}%`,
                   }}
@@ -386,7 +393,7 @@ export default function PracticePage() {
               <button
                 onClick={handleStartRecording}
                 disabled={!cameraState.isReady}
-                className="w-20 h-20 rounded-full bg-gradient-to-br from-red-500 to-red-600 flex items-center justify-center shadow-xl hover:scale-105 disabled:opacity-50 disabled:hover:scale-100 transition-transform"
+                className="w-20 h-20 rounded-full bg-linear-to-br from-red-500 to-red-600 flex items-center justify-center shadow-xl hover:scale-105 disabled:opacity-50 disabled:hover:scale-100 transition-transform"
               >
                 <Camera size={32} className="text-white" />
               </button>

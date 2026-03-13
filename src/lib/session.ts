@@ -3,6 +3,7 @@
 
 const SESSION_KEY = "signsay_session";
 const RECORDINGS_KEY = "signsay_recordings";
+const ALPHABET_PROGRESS_KEY = "signsay_alphabet_progress";
 
 export interface LearningSession {
   id: string;
@@ -170,11 +171,105 @@ export interface CurrentResult {
   expectedSign: string;
   lessonId: string;
   lessonTitle: string;
+  alphabetLetter?: string;
   aiResults: AIResult[];
   bestResult: AIResult | null;
   overallConfidence: number;
   isMatch: boolean;
   timestamp: string;
+}
+
+export interface AlphabetProgress {
+  currentUnlockedLetterIndex: number;
+  completedLetters: string[];
+  updatedAt: string;
+}
+
+const defaultAlphabetProgress = (): AlphabetProgress => ({
+  currentUnlockedLetterIndex: 0,
+  completedLetters: [],
+  updatedAt: new Date().toISOString(),
+});
+
+const normalizeLetter = (letter: string): string =>
+  letter.trim().toUpperCase();
+
+const getAlphabetIndex = (letter: string): number => {
+  const normalized = normalizeLetter(letter);
+  const code = normalized.charCodeAt(0);
+  if (Number.isNaN(code)) return -1;
+  const index = code - 65;
+  return index >= 0 && index <= 25 ? index : -1;
+};
+
+const saveAlphabetProgress = (progress: AlphabetProgress): void => {
+  if (typeof window !== "undefined") {
+    localStorage.setItem(ALPHABET_PROGRESS_KEY, JSON.stringify(progress));
+  }
+};
+
+export function getAlphabetProgress(): AlphabetProgress {
+  if (typeof window === "undefined") {
+    return defaultAlphabetProgress();
+  }
+
+  const stored = localStorage.getItem(ALPHABET_PROGRESS_KEY);
+  if (!stored) {
+    const initial = defaultAlphabetProgress();
+    saveAlphabetProgress(initial);
+    return initial;
+  }
+
+  try {
+    const parsed = JSON.parse(stored) as AlphabetProgress;
+    const normalizedLetters = Array.isArray(parsed.completedLetters)
+      ? parsed.completedLetters.map((letter) => normalizeLetter(letter))
+      : [];
+    return {
+      currentUnlockedLetterIndex:
+        typeof parsed.currentUnlockedLetterIndex === "number"
+          ? parsed.currentUnlockedLetterIndex
+          : 0,
+      completedLetters: normalizedLetters,
+      updatedAt: parsed.updatedAt || new Date().toISOString(),
+    };
+  } catch {
+    const fallback = defaultAlphabetProgress();
+    saveAlphabetProgress(fallback);
+    return fallback;
+  }
+}
+
+export function isLetterUnlocked(letter: string): boolean {
+  const index = getAlphabetIndex(letter);
+  if (index === -1) return false;
+  const progress = getAlphabetProgress();
+  return progress.currentUnlockedLetterIndex >= index;
+}
+
+export function markLetterCompleted(letter: string): AlphabetProgress {
+  const progress = getAlphabetProgress();
+  const normalized = normalizeLetter(letter);
+  if (!progress.completedLetters.includes(normalized)) {
+    progress.completedLetters = [...progress.completedLetters, normalized];
+  }
+  progress.updatedAt = new Date().toISOString();
+  saveAlphabetProgress(progress);
+  return progress;
+}
+
+export function unlockNextLetter(letter: string): AlphabetProgress {
+  const progress = getAlphabetProgress();
+  const index = getAlphabetIndex(letter);
+  if (index === -1) return progress;
+  const nextIndex = Math.min(25, index + 1);
+  progress.currentUnlockedLetterIndex = Math.max(
+    progress.currentUnlockedLetterIndex,
+    nextIndex,
+  );
+  progress.updatedAt = new Date().toISOString();
+  saveAlphabetProgress(progress);
+  return progress;
 }
 
 export function saveCurrentResult(result: CurrentResult): void {

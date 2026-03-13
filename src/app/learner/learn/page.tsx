@@ -106,7 +106,7 @@ export default function LearnPage() {
 
       {/* Current Module Card */}
       <section className="px-5">
-        <Link href="/learner/learn/lesson">
+        <Link href="/learner/learn/the-alphabet">
           <div className="bg-yellow-50 rounded-2xl p-4 flex items-center gap-4 shadow border border-yellow-100 mb-4 cursor-pointer">
             <div className="flex-1">
               <p className="text-xs font-bold text-green-600 uppercase mb-1">
@@ -184,7 +184,7 @@ export default function LearnPage() {
                 )}
               </div>
               {item.status === "resume" && (
-                <Link href="/learner/learn/lesson">
+                <Link href="/learner/learn/the-alphabet">
                   <button className="ml-auto px-4 py-2 bg-gray-900 text-white rounded-full font-semibold shadow hover:bg-gray-800">
                     Resume
                   </button>
