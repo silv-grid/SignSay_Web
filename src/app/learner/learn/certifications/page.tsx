@@ -42,11 +42,9 @@ export default function CertificationsPage() {
           <div
             key={cert.id}
             className={`rounded-2xl p-5 transition-all duration-300 animate-slide-up ${
-              cert.status === "earned"
-                ? "bg-white border-2 border-green-200 shadow-sm hover:shadow-md"
-                : cert.status === "in-progress"
-                  ? "bg-linear-to-br from-amber-50 to-yellow-100 border border-yellow-200 shadow-md"
-                  : "bg-gray-50 border border-gray-200 opacity-75"
+              cert.status === "in-progress"
+                ? "bg-linear-to-br from-amber-50 to-yellow-100 border border-yellow-200 shadow-md"
+                : "bg-gray-50 border border-gray-200 opacity-75"
             }`}
             style={{ animationDelay: `${(index + 2) * 0.1}s` }}
           >
