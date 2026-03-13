@@ -24,18 +24,18 @@ export default function ProfilePage() {
     <div className="min-h-screen bg-linear-to-b from-green-50/50 to-white animate-fade-in">
       {/* Header */}
       <header className="px-5 pt-6 pb-4">
-        <div className="flex items-center justify-between mb-6 animate-slide-up">
-          <Link href="/learner">
+        <div className="flex items-center  mb-6 animate-slide-up">
+          {/* <Link href="/learner">
             <button className="w-10 h-10 rounded-full bg-white shadow-sm border border-gray-100 flex items-center justify-center hover:bg-gray-50 transition-colors">
               <ChevronRight size={20} className="text-gray-600 rotate-180" />
             </button>
-          </Link>
-          <h1 className="text-lg font-bold text-gray-900">Profile</h1>
-          <Link href="/learner/profile/edit">
+          </Link> */}
+          <h1 className="text-2xl font-bold text-gray-900">Profile</h1>
+          {/* <Link href="/learner/profile/edit">
             <span className="text-sm text-green-600 font-semibold hover:text-green-700">
               Edit
             </span>
-          </Link>
+          </Link> */}
         </div>
       </header>
 
@@ -240,7 +240,7 @@ export default function ProfilePage() {
               }`}
             >
               <span
-                className={`absolute top-1 w-5 h-5 rounded-full bg-white shadow-md transition-transform duration-300 ${
+                className={`absolute right-7 top-1 w-5 h-5 rounded-full bg-white shadow-md transition-transform duration-300 ${
                   offlineMode ? "translate-x-6" : "translate-x-1"
                 }`}
               />
@@ -248,7 +248,7 @@ export default function ProfilePage() {
           </div>
 
           {/* Accessibility */}
-          <Link href="/learner/profile/accessibility">
+          {/* <Link href="/learner/profile/accessibility">
             <div className="flex items-center justify-between p-4 border-b border-gray-100 hover:bg-gray-50 transition-colors">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-purple-100 flex items-center justify-center">
@@ -265,7 +265,7 @@ export default function ProfilePage() {
               </div>
               <ChevronRight size={20} className="text-gray-400" />
             </div>
-          </Link>
+          </Link> */}
 
           {/* Notifications */}
           <Link href="/learner/profile/notifications">

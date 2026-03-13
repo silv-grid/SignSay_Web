@@ -19,6 +19,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 
 export default function CommunityPage() {
   const [activeCategory, setActiveCategory] = useState("all");
@@ -45,17 +46,31 @@ export default function CommunityPage() {
         <div className="px-5 py-5">
           <div className="flex items-center justify-between">
             <div className="animate-slide-up">
-              <p className="text-xs font-bold text-green-600 uppercase tracking-widest mb-0.5">Community</p>
-              <h1 className="text-2xl font-bold text-gray-900 tracking-tight">Mentorship Hub</h1>
+              <p className="text-xs font-bold text-green-600 uppercase tracking-widest mb-0.5">
+                Community
+              </p>
+              <h1 className="text-2xl font-bold text-gray-900 tracking-tight">
+                Mentorship Hub
+              </h1>
             </div>
             <div className="flex items-center gap-3 animate-slide-in-right">
-              <button className="relative w-11 h-11 rounded-full bg-gradient-to-br from-amber-50 to-yellow-100 flex items-center justify-center hover:from-amber-100 hover:to-yellow-200 transition-all shadow-md hover:shadow-lg group border border-amber-200/50">
-                <Bell size={20} className="text-amber-600 group-hover:scale-110 transition-transform" />
-                <span className="absolute -top-1 -right-1 w-5 h-5 bg-gradient-to-br from-red-500 to-rose-600 rounded-full flex items-center justify-center text-[10px] font-bold text-white shadow-lg animate-bounce-subtle">3</span>
-              </button>
-              <button className="w-11 h-11 rounded-full bg-gradient-to-br from-green-500 to-green-600 flex items-center justify-center hover:from-green-600 hover:to-green-700 transition-all shadow-lg shadow-green-200 hover:shadow-xl group">
-                <Users size={20} className="text-white group-hover:scale-110 transition-transform" />
-              </button>
+              {/* <button className="relative w-11 h-11 rounded-full bg-gradient-to-br from-amber-50 to-yellow-100 flex items-center justify-center hover:from-amber-100 hover:to-yellow-200 transition-all shadow-md hover:shadow-lg group border border-amber-200/50">
+                <Bell
+                  size={20}
+                  className="text-amber-600 group-hover:scale-110 transition-transform"
+                />
+                <span className="absolute -top-1 -right-1 w-5 h-5 bg-gradient-to-br from-red-500 to-rose-600 rounded-full flex items-center justify-center text-[10px] font-bold text-white shadow-lg animate-bounce-subtle">
+                  3
+                </span>
+              </button> */}
+              <Link href={"/learner/profile"}>
+                <button className="w-11 h-11 rounded-full bg-gradient-to-br from-green-500 to-green-600 flex items-center justify-center hover:from-green-600 hover:to-green-700 transition-all shadow-lg shadow-green-200 hover:shadow-xl group">
+                  <Users
+                    size={20}
+                    className="text-white group-hover:scale-110 transition-transform"
+                  />
+                </button>
+              </Link>
             </div>
           </div>
         </div>
@@ -70,7 +85,10 @@ export default function CommunityPage() {
           </div>
           <button className="flex items-center gap-1 text-green-600 text-sm font-semibold hover:text-green-700 transition-colors group">
             See all
-            <ChevronRight size={16} className="group-hover:translate-x-0.5 transition-transform" />
+            <ChevronRight
+              size={16}
+              className="group-hover:translate-x-0.5 transition-transform"
+            />
           </button>
         </div>
 
@@ -79,7 +97,7 @@ export default function CommunityPage() {
           {liveSessions.map((session, index) => (
             <div
               key={session.id}
-              className="flex-shrink-0 w-[280px] bg-white rounded-2xl overflow-hidden shadow-lg shadow-gray-100/80 border border-gray-100/80 hover:shadow-xl hover:border-green-200 transition-all duration-300 group"
+              className="shrink-0 w-[280px] bg-white rounded-2xl overflow-hidden shadow-lg shadow-gray-100/80 border border-gray-100/80 hover:shadow-xl hover:border-green-200 transition-all duration-300 group"
               style={{ animationDelay: `${index * 0.15}s` }}
             >
               {/* Session Image */}
@@ -89,14 +107,24 @@ export default function CommunityPage() {
                   <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_40%,_rgba(34,197,94,0.3),_transparent_50%)]" />
                   <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_70%,_rgba(251,191,36,0.25),_transparent_40%)]" />
                 </div>
-                
+
                 {/* Instructor Visual */}
                 <div className="absolute inset-0 flex items-center justify-center">
                   <div className="relative">
                     <div className="w-20 h-20 rounded-full bg-gradient-to-br from-green-400/30 to-emerald-500/20 flex items-center justify-center backdrop-blur-sm border border-white/10">
-                      <span className="text-4xl animate-float">??</span>
+                      <span className="text-4xl animate-float">
+                        <Image
+                          src={"/logo.png"}
+                          alt="logo"
+                          width={110}
+                          height={110}
+                        />
+                      </span>
                     </div>
-                    <div className="absolute inset-0 rounded-full border border-green-400/30 animate-ping" style={{ animationDuration: "2s" }} />
+                    <div
+                      className="absolute inset-0 rounded-full border border-green-400/30 animate-ping"
+                      style={{ animationDuration: "2s" }}
+                    />
                   </div>
                 </div>
 
@@ -108,7 +136,11 @@ export default function CommunityPage() {
 
                 {/* Play Button */}
                 <button className="absolute bottom-3 right-3 w-10 h-10 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center hover:bg-white/30 transition-all group">
-                  <Play size={16} className="text-white ml-0.5" fill="currentColor" />
+                  <Play
+                    size={16}
+                    className="text-white ml-0.5"
+                    fill="currentColor"
+                  />
                 </button>
               </div>
 
@@ -116,8 +148,12 @@ export default function CommunityPage() {
               <div className="p-4">
                 <div className="flex items-start justify-between gap-2 mb-3">
                   <div>
-                    <h3 className="font-bold text-gray-900 group-hover:text-green-700 transition-colors">{session.title}</h3>
-                    <p className="text-sm text-gray-500">with {session.instructor}</p>
+                    <h3 className="font-bold text-gray-900 group-hover:text-green-700 transition-colors">
+                      {session.title}
+                    </h3>
+                    <p className="text-sm text-gray-500">
+                      with {session.instructor}
+                    </p>
                   </div>
                   <span className="flex-shrink-0 px-2.5 py-1 bg-gradient-to-r from-green-50 to-emerald-50 text-green-700 text-xs font-semibold rounded-full border border-green-200/50">
                     {session.level || "All Levels"}
@@ -138,7 +174,10 @@ export default function CommunityPage() {
                 </div>
 
                 <button className="w-full mt-4 py-2.5 bg-gradient-to-r from-amber-400 to-yellow-500 text-gray-900 font-bold rounded-full shadow-md shadow-amber-200 hover:shadow-lg hover:from-amber-500 hover:to-yellow-600 transition-all flex items-center justify-center gap-2 group">
-                  <Video size={16} className="group-hover:scale-110 transition-transform" />
+                  <Video
+                    size={16}
+                    className="group-hover:scale-110 transition-transform"
+                  />
                   Join Now
                 </button>
               </div>
@@ -165,7 +204,10 @@ export default function CommunityPage() {
                 {/* Mentor Avatar */}
                 <div className="relative flex-shrink-0">
                   <div className="w-14 h-14 rounded-full bg-gradient-to-br from-green-400 to-emerald-600 flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-green-200 group-hover:scale-105 transition-transform">
-                    {mentor.name.split(" ").map(n => n[0]).join("")}
+                    {mentor.name
+                      .split(" ")
+                      .map((n) => n[0])
+                      .join("")}
                   </div>
                   <div className="absolute -bottom-0.5 -right-0.5 w-5 h-5 bg-gradient-to-br from-green-400 to-green-600 rounded-full border-2 border-white flex items-center justify-center">
                     <Sparkles size={10} className="text-white" />
@@ -175,13 +217,19 @@ export default function CommunityPage() {
                 {/* Mentor Info */}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-0.5">
-                    <h3 className="font-bold text-gray-900 group-hover:text-green-700 transition-colors">{mentor.name}</h3>
+                    <h3 className="font-bold text-gray-900 group-hover:text-green-700 transition-colors">
+                      {mentor.name}
+                    </h3>
                     <div className="flex items-center gap-0.5 text-amber-500">
                       <Star size={12} fill="currentColor" />
-                      <span className="text-xs font-semibold">{mentor.rating}</span>
+                      <span className="text-xs font-semibold">
+                        {mentor.rating}
+                      </span>
                     </div>
                   </div>
-                  <p className="text-sm text-gray-500 mb-2">{mentor.specialization}</p>
+                  <p className="text-sm text-gray-500 mb-2">
+                    {mentor.specialization}
+                  </p>
                   <div className="flex flex-wrap gap-1.5">
                     {mentor.tags.map((tag) => (
                       <span
@@ -209,11 +257,19 @@ export default function CommunityPage() {
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
             <div className="w-2 h-6 bg-gradient-to-b from-green-500 to-teal-500 rounded-full" />
-            <h2 className="text-lg font-bold text-gray-900">Ask the Community</h2>
+            <h2 className="text-lg font-bold text-gray-900">
+              Ask the Community
+            </h2>
           </div>
-          <Link href="/learner/community/forum" className="flex items-center gap-1 text-green-600 text-sm font-semibold hover:text-green-700 transition-colors group">
+          <Link
+            href="/learner/community/forum"
+            className="flex items-center gap-1 text-green-600 text-sm font-semibold hover:text-green-700 transition-colors group"
+          >
             View all
-            <ChevronRight size={16} className="group-hover:translate-x-0.5 transition-transform" />
+            <ChevronRight
+              size={16}
+              className="group-hover:translate-x-0.5 transition-transform"
+            />
           </Link>
         </div>
 
@@ -231,8 +287,12 @@ export default function CommunityPage() {
 
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-                    <span className="font-bold text-gray-900">{communityQuestions[0].author}</span>
-                    <span className="text-xs text-gray-400">{communityQuestions[0].time}</span>
+                    <span className="font-bold text-gray-900">
+                      {communityQuestions[0].author}
+                    </span>
+                    <span className="text-xs text-gray-400">
+                      {communityQuestions[0].time}
+                    </span>
                     <span className="ml-auto px-2.5 py-1 bg-gradient-to-r from-green-100 to-emerald-100 text-green-700 text-xs font-bold rounded-full border border-green-200/50">
                       {communityQuestions[0].authorRole}
                     </span>
@@ -260,7 +320,10 @@ export default function CommunityPage() {
 
                     <span className="flex items-center gap-1 text-amber-600 text-xs font-semibold group-hover:text-amber-700 transition-colors">
                       View Discussion
-                      <ArrowRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
+                      <ArrowRight
+                        size={14}
+                        className="group-hover:translate-x-0.5 transition-transform"
+                      />
                     </span>
                   </div>
                 </div>
@@ -271,7 +334,10 @@ export default function CommunityPage() {
 
         {/* Quick Ask Button */}
         <button className="w-full mt-4 py-4 bg-gradient-to-r from-green-500 via-green-600 to-emerald-600 text-white font-bold rounded-2xl shadow-lg shadow-green-200 hover:shadow-xl hover:from-green-600 hover:via-green-700 hover:to-emerald-700 transition-all flex items-center justify-center gap-2.5 group">
-          <MessageSquare size={20} className="group-hover:scale-110 transition-transform" />
+          <MessageSquare
+            size={20}
+            className="group-hover:scale-110 transition-transform"
+          />
           Ask a Question
           <Sparkles size={16} className="text-yellow-300 animate-pulse" />
         </button>
@@ -285,7 +351,13 @@ export default function CommunityPage() {
         </div>
 
         <div className="flex flex-wrap gap-2">
-          {["#Medical FSL", "#Emergency Signs", "#Grammar Tips", "#Facial Expressions", "#Practice Partners"].map((topic, index) => (
+          {[
+            "#Medical FSL",
+            "#Emergency Signs",
+            "#Grammar Tips",
+            "#Facial Expressions",
+            "#Practice Partners",
+          ].map((topic, index) => (
             <button
               key={topic}
               className="px-4 py-2 bg-gradient-to-r from-white to-gray-50 border border-gray-200 text-gray-700 text-sm font-medium rounded-full hover:border-green-300 hover:bg-green-50 hover:text-green-700 transition-all shadow-sm hover:shadow-md"

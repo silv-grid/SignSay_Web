@@ -16,6 +16,7 @@ import {
   Star,
 } from "lucide-react";
 import { useState } from "react";
+import Link from "next/link";
 
 const categoryIcons: Record<string, React.ReactNode> = {
   Medical: <Stethoscope size={18} className="text-red-500" />,
@@ -77,9 +78,11 @@ export default function MissionsPage() {
               </span>
             </div>
             {/* Users */}
-            <button className="w-10 h-10 rounded-full bg-white shadow-sm border border-gray-100 flex items-center justify-center hover:bg-gray-50 transition-colors">
-              <Users size={18} className="text-gray-500" />
-            </button>
+            <Link href="/learner/profile">
+              <button className="w-10 h-10 rounded-full bg-white shadow-sm border border-gray-100 flex items-center justify-center hover:bg-gray-50 transition-colors">
+                <Users size={18} className="text-gray-500" />
+              </button>
+            </Link>
           </div>
         </div>
 
