@@ -49,9 +49,7 @@ export default function OrganizationDashboardPage() {
           <Card variant="filled" padding="md">
             <div className="flex items-center gap-2 mb-2">
               <Users size={18} className="text-primary" />
-              <span className="text-sm text-muted">
-                Total Learners
-              </span>
+              <span className="text-sm text-muted">Total Learners</span>
             </div>
             <p className="text-2xl font-bold text-foreground">81</p>
             <div className="flex items-center gap-1 mt-1">
@@ -61,10 +59,7 @@ export default function OrganizationDashboardPage() {
           </Card>
           <Card variant="filled" padding="md">
             <div className="flex items-center gap-2 mb-2">
-              <GraduationCap
-                size={18}
-                className="text-secondary-dark"
-              />
+              <GraduationCap size={18} className="text-secondary-dark" />
               <span className="text-sm text-muted">Completion</span>
             </div>
             <p className="text-2xl font-bold text-foreground">78%</p>
@@ -79,9 +74,7 @@ export default function OrganizationDashboardPage() {
       {/* My Classrooms */}
       <section className="px-5 pb-4">
         <div className="flex items-center justify-between mb-3">
-          <h2 className="font-semibold text-foreground">
-            My Classrooms
-          </h2>
+          <h2 className="font-semibold text-foreground">My Classrooms</h2>
           <Link
             href="/organization/classrooms"
             className="text-sm text-primary font-medium flex items-center gap-1"
@@ -187,9 +180,7 @@ export default function OrganizationDashboardPage() {
           </div>
 
           <div className="text-center mb-4">
-            <p className="text-sm text-muted">
-              Overall Completion Rate
-            </p>
+            <p className="text-sm text-muted">Overall Completion Rate</p>
           </div>
 
           <div className="space-y-3">

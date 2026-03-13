@@ -96,7 +96,7 @@ export default function LearnerHomePage() {
           style={{ animationFillMode: "both" }}
         >
           {/* Background decorative ring */}
-          <div className="absolute w-44 h-44 rounded-full border-4 border-dashed border-primary/10 animate-pulse-slow" />
+          <div className="absolute w-46 h-46 rounded-full border-4 border-dashed border-primary/10 animate-pulse-slow top-5" />
 
           <div className="relative">
             <ProgressRing
@@ -142,13 +142,16 @@ export default function LearnerHomePage() {
                 signs in real-time.
               </p>
             </div>
-            <button className="w-14 h-14 rounded-full bg-secondary flex items-center justify-center ml-4 hover:scale-105 active:scale-95 transition-transform shadow-glow-yellow group">
+            <Link
+              href="/learner/learn"
+              className="w-14 h-14 rounded-full bg-secondary flex items-center justify-center ml-4 hover:scale-105 active:scale-95 transition-transform shadow-glow-yellow group"
+            >
               <Play
                 size={24}
                 className="text-foreground ml-1 group-hover:scale-110 transition-transform"
                 fill="currentColor"
               />
-            </button>
+            </Link>
           </div>
         </Card>
       </section>
@@ -275,68 +278,114 @@ export default function LearnerHomePage() {
         </div>
 
         <div className="space-y-3">
-          {continuelearningCourses.map((course, index) => (
-            <Link href={`/learner/learn/${course.id}`} key={course.id}>
-              <div
-                className="animate-slide-up"
-                style={{
-                  animationDelay: `${0.7 + index * 0.1}s`,
-                  animationFillMode: "both",
-                }}
+          {/* First course: The Alphabet, clickable */}
+          <Link href="/learner/learn/alphabet" key="alphabet">
+            <div
+              className="animate-slide-up"
+              style={{
+                animationDelay: `${0.7}s`,
+                animationFillMode: "both",
+              }}
+            >
+              <Card
+                variant="elevated"
+                padding="sm"
+                hoverable
+                className="flex items-center gap-4 bg-white border border-border/50"
               >
-                <Card
-                  variant="elevated"
-                  padding="sm"
-                  hoverable
-                  className="flex items-center gap-4 bg-white border border-border/50"
-                >
-                  {/* Course Thumbnail */}
-                  <div className="w-16 h-16 rounded-xl overflow-hidden shrink-0 relative">
-                    <div className="w-full h-full bg-linear-to-br from-primary/20 via-(--secondary)/10 to-primary/20 flex items-center justify-center">
-                      {index === 0 && <span className="text-2xl">👨‍👩‍👧</span>}
-                      {index === 1 && <span className="text-2xl">💼</span>}
-                      {index === 2 && <span className="text-2xl">🏫</span>}
-                    </div>
-                    {!course.isLocked && (
-                      <div className="absolute bottom-1 right-1 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
-                        <Play
-                          size={10}
-                          className="text-white ml-0.5"
-                          fill="currentColor"
-                        />
-                      </div>
-                    )}
+                {/* Course Thumbnail */}
+                <div className="w-16 h-16 rounded-xl overflow-hidden shrink-0 relative">
+                  <div className="w-full h-full bg-linear-to-br from-primary/20 via-(--secondary)/10 to-primary/20 flex items-center justify-center">
+                    <span className="text-2xl">✔️</span>
                   </div>
-
-                  {/* Course Info */}
-                  <div className="flex-1 min-w-0">
-                    <p className="text-[10px] text-primary font-bold uppercase tracking-wider mb-0.5">
-                      {course.category}
-                    </p>
-                    <h3 className="font-semibold text-foreground text-sm truncate mb-1">
-                      {course.title}
-                    </h3>
-                    <p className="text-xs text-muted">
-                      {course.timeLeft || course.action}
-                    </p>
+                </div>
+                {/* Course Info */}
+                <div className="flex-1 min-w-0">
+                  <p className="text-[10px] text-primary font-bold uppercase tracking-wider mb-0.5">
+                    The Alphabet
+                  </p>
+                  <h3 className="font-semibold text-foreground text-sm truncate mb-1">
+                    Completed
+                  </h3>
+                  <p className="text-xs text-muted">
+                    {/* No time left or action needed */}
+                  </p>
+                </div>
+                <div className="shrink-0">
+                  <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center">
+                    <ChevronRight size={18} className="text-primary" />
                   </div>
-
-                  {/* Lock Icon or Arrow */}
-                  <div className="shrink-0">
-                    {course.isLocked ? (
-                      <div className="w-9 h-9 rounded-full bg-surface flex items-center justify-center">
-                        <Lock size={16} className="text-muted" />
-                      </div>
-                    ) : (
-                      <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center">
-                        <ChevronRight size={18} className="text-primary" />
-                      </div>
-                    )}
-                  </div>
-                </Card>
+                </div>
+              </Card>
+            </div>
+          </Link>
+          {/* Other courses: not clickable, locked */}
+          <div
+            className="animate-slide-up opacity-60 cursor-not-allowed"
+            style={{
+              animationDelay: `${0.8}s`,
+              animationFillMode: "both",
+            }}
+          >
+            <Card
+              variant="elevated"
+              padding="sm"
+              className="flex items-center gap-4 bg-white border border-border/50"
+            >
+              <div className="w-16 h-16 rounded-xl overflow-hidden shrink-0 relative">
+                <div className="w-full h-full bg-linear-to-br from-primary/20 via-(--secondary)/10 to-primary/20 flex items-center justify-center">
+                  <span className="text-2xl">💼</span>
+                </div>
               </div>
-            </Link>
-          ))}
+              <div className="flex-1 min-w-0">
+                <p className="text-[10px] text-primary font-bold uppercase tracking-wider mb-0.5">
+                  Workplace
+                </p>
+                <h3 className="font-semibold text-foreground text-sm truncate mb-1">
+                  Common Office Phrases
+                </h3>
+                <p className="text-xs text-muted">Start Lesson</p>
+              </div>
+              <div className="shrink-0">
+                <div className="w-9 h-9 rounded-full bg-surface flex items-center justify-center">
+                  <Lock size={16} className="text-muted" />
+                </div>
+              </div>
+            </Card>
+          </div>
+          <div
+            className="animate-slide-up opacity-60 cursor-not-allowed"
+            style={{
+              animationDelay: `${0.9}s`,
+              animationFillMode: "both",
+            }}
+          >
+            <Card
+              variant="elevated"
+              padding="sm"
+              className="flex items-center gap-4 bg-white border border-border/50"
+            >
+              <div className="w-16 h-16 rounded-xl overflow-hidden shrink-0 relative">
+                <div className="w-full h-full bg-linear-to-br from-primary/20 via-(--secondary)/10 to-primary/20 flex items-center justify-center">
+                  <span className="text-2xl">🏫</span>
+                </div>
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-[10px] text-primary font-bold uppercase tracking-wider mb-0.5">
+                  School
+                </p>
+                <h3 className="font-semibold text-foreground text-sm truncate mb-1">
+                  Intro to School Phrases
+                </h3>
+                <p className="text-xs text-muted">Start Lesson</p>
+              </div>
+              <div className="shrink-0">
+                <div className="w-9 h-9 rounded-full bg-surface flex items-center justify-center">
+                  <Lock size={16} className="text-muted" />
+                </div>
+              </div>
+            </Card>
+          </div>
         </div>
       </section>
     </div>
