@@ -48,9 +48,11 @@ export default function LearnPage() {
               </span>
             </div>
             {/* Settings */}
-            <button className="w-10 h-10 rounded-full bg-white shadow-sm border border-gray-100 flex items-center justify-center hover:bg-gray-50 hover:shadow-md transition-all">
-              <Users size={18} className="text-gray-500" />
-            </button>
+            <Link href="/learner/profile">
+              <button className="w-10 h-10 rounded-full bg-white shadow-sm border border-gray-100 flex items-center justify-center hover:bg-gray-50 hover:shadow-md transition-all">
+                <Users size={18} className="text-gray-500" />
+              </button>
+            </Link>
           </div>
         </div>
       </header>
