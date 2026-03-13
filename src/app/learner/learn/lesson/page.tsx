@@ -22,7 +22,7 @@ export default function LessonPage() {
       {/* Header */}
       <header className="px-4 pt-4 pb-2 bg-gray-900">
         <div className="flex items-center justify-between">
-          <Link href="/learner/learn/certifications">
+          <Link href="/learner/learn/">
             <button className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors">
               <ChevronLeft size={20} className="text-white" />
             </button>

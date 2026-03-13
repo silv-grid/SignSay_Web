@@ -24,20 +24,17 @@ import { useState, useEffect, useRef } from "react";
 export default function ResultsPage() {
   const router = useRouter();
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [result, setResult] = useState<CurrentResult | null>(null);
+  const initialResult = getCurrentResult();
+  const [result] = useState<CurrentResult | null>(initialResult);
   const [isPlaying, setIsPlaying] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
 
   // Load result on mount
   useEffect(() => {
-    const savedResult = getCurrentResult();
-    if (savedResult) {
-      setResult(savedResult);
-    } else {
-      // No result found, redirect back
+    if (!initialResult) {
       router.push("/learner/learn/lesson");
     }
-  }, [router]);
+  }, [initialResult, router]);
 
   // Handle video play/pause
   const togglePlayback = () => {
@@ -118,7 +115,7 @@ export default function ResultsPage() {
     detectedClass === "Unknown";
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-900 via-gray-900 to-gray-800 animate-fade-in">
+  <div className="min-h-screen bg-linear-to-b from-gray-900 via-gray-900 to-gray-800 animate-fade-in">
       {/* Header */}
       <header className="px-4 pt-4 pb-2 flex items-center justify-between z-20 relative">
         <button
@@ -146,7 +143,7 @@ export default function ResultsPage() {
               loop
             />
           ) : (
-            <div className="w-full aspect-video bg-gradient-to-br from-gray-800 to-gray-900 flex items-center justify-center">
+            <div className="w-full aspect-video bg-linear-to-br from-gray-800 to-gray-900 flex items-center justify-center">
               <p className="text-gray-400">No video recorded</p>
             </div>
           )}
@@ -191,7 +188,7 @@ export default function ResultsPage() {
           {/* Confidence Overlay - Bottom Right */}
           <div className="absolute bottom-16 right-4">
             <div
-              className={`px-4 py-3 rounded-2xl backdrop-blur-md bg-gradient-to-br ${getConfidenceGradient(confidence)} shadow-lg`}
+              className={`px-4 py-3 rounded-2xl backdrop-blur-md bg-linear-to-br ${getConfidenceGradient(confidence)} shadow-lg`}
             >
               <p className="text-white/80 text-xs font-medium">Confidence</p>
               <p className="text-white font-bold text-2xl">
@@ -211,7 +208,7 @@ export default function ResultsPage() {
           </div>
 
           {/* Playback Controls */}
-          <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 to-transparent p-4">
+          <div className="absolute bottom-0 left-0 right-0 bg-linear-to-t from-black/90 to-transparent p-4">
             <div className="flex items-center justify-center gap-4">
               <button
                 onClick={restartVideo}
@@ -251,8 +248,8 @@ export default function ResultsPage() {
             <div
               className={`w-16 h-16 rounded-2xl flex items-center justify-center shadow-lg ${
                 result.isMatch
-                  ? "bg-gradient-to-br from-green-400 to-green-600"
-                  : "bg-gradient-to-br from-amber-400 to-amber-600"
+                  ? "bg-linear-to-br from-green-400 to-green-600"
+                  : "bg-linear-to-br from-amber-400 to-amber-600"
               }`}
             >
               {result.isMatch ? (
@@ -278,7 +275,7 @@ export default function ResultsPage() {
           {/* Stats Grid */}
           <div className="grid grid-cols-2 gap-3 mb-5">
             {/* Confidence */}
-            <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-2xl p-4">
+            <div className="bg-linear-to-br from-gray-50 to-gray-100 rounded-2xl p-4">
               <div className="flex items-center gap-2 mb-2">
                 <Sparkles size={16} className="text-amber-500" />
                 <span className="text-xs font-semibold text-gray-500 uppercase">
@@ -293,7 +290,7 @@ export default function ResultsPage() {
             </div>
 
             {/* Match Status */}
-            <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-2xl p-4">
+            <div className="bg-linear-to-br from-gray-50 to-gray-100 rounded-2xl p-4">
               <div className="flex items-center gap-2 mb-2">
                 <Target size={16} className="text-green-500" />
                 <span className="text-xs font-semibold text-gray-500 uppercase">
@@ -386,7 +383,7 @@ export default function ResultsPage() {
           <div className="space-y-3">
             <button
               onClick={handleTryAgain}
-              className="w-full py-4 bg-gradient-to-r from-green-500 to-green-600 text-white font-bold rounded-2xl shadow-lg shadow-green-200 hover:shadow-xl hover:from-green-600 hover:to-green-700 transition-all flex items-center justify-center gap-2"
+              className="w-full py-4 bg-linear-to-r from-green-500 to-green-600 text-white font-bold rounded-2xl shadow-lg shadow-green-200 hover:shadow-xl hover:from-green-600 hover:to-green-700 transition-all flex items-center justify-center gap-2"
             >
               <RefreshCw size={20} />
               Try Again
@@ -413,9 +410,9 @@ export default function ResultsPage() {
       {/* Tips Section */}
       {!result.isMatch && (
         <section className="px-4 pb-8 animate-slide-up">
-          <div className="bg-gradient-to-br from-amber-50 to-yellow-100 rounded-2xl p-4 border border-yellow-200">
+          <div className="bg-linear-to-br from-amber-50 to-yellow-100 rounded-2xl p-4 border border-yellow-200">
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-xl bg-white shadow-sm flex items-center justify-center flex-shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-white shadow-sm flex items-center justify-center shrink-0">
                 <Award size={20} className="text-amber-500" />
               </div>
               <div>
