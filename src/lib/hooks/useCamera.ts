@@ -22,6 +22,16 @@ export interface UseCameraReturn {
 }
 
 export function useCamera(): UseCameraReturn {
+  const getSupportedMimeType = () => {
+    if (typeof MediaRecorder === "undefined") return "";
+    const candidates = [
+      "video/webm;codecs=vp9",
+      "video/webm;codecs=vp8",
+      "video/webm",
+    ];
+    return candidates.find((type) => MediaRecorder.isTypeSupported(type)) || "";
+  };
+
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
@@ -148,11 +158,17 @@ export function useCamera(): UseCameraReturn {
   const startRecording = useCallback(() => {
     if (!streamRef.current) return;
 
+    if (mediaRecorderRef.current?.state === "recording") {
+      mediaRecorderRef.current.stop();
+    }
+
     recordedChunksRef.current = [];
 
-    const mediaRecorder = new MediaRecorder(streamRef.current, {
-      mimeType: "video/webm;codecs=vp9",
-    });
+    const mimeType = getSupportedMimeType();
+    const mediaRecorder = new MediaRecorder(
+      streamRef.current,
+      mimeType ? { mimeType } : undefined,
+    );
 
     mediaRecorder.ondataavailable = (event) => {
       if (event.data.size > 0) {
@@ -183,6 +199,12 @@ export function useCamera(): UseCameraReturn {
         setState((prev) => ({ ...prev, isRecording: false }));
         resolve(blob);
       };
+
+      try {
+        mediaRecorder.requestData();
+      } catch {
+        // Ignore requestData errors; stopping will still flush available data.
+      }
 
       mediaRecorder.stop();
     });

@@ -191,9 +191,19 @@ export default function AlphabetPracticePage() {
   ]);
 
   const startActualRecording = useCallback(() => {
+    if (frameIntervalRef.current) {
+      clearInterval(frameIntervalRef.current);
+      frameIntervalRef.current = null;
+    }
+    if (recordingTimerRef.current) {
+      clearInterval(recordingTimerRef.current);
+      recordingTimerRef.current = null;
+    }
+
     setPhase("recording");
     setRecordingTime(0);
     setCapturedFrames([]);
+    setAnalysisProgress(0);
     startRecording();
 
     frameIntervalRef.current = setInterval(() => {
@@ -222,7 +232,7 @@ export default function AlphabetPracticePage() {
   }, [captureFrame, handleStopRecording, startRecording]);
 
   const handleStartRecording = useCallback(() => {
-    if (!cameraState.isReady) return;
+    if (!cameraState.isReady || phase !== "setup") return;
     setPhase("countdown");
     setCountdown(3);
     if (countdownTimerRef.current) {

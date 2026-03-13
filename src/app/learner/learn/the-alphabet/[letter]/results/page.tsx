@@ -50,9 +50,14 @@ export default function AlphabetResultsPage() {
     isMatchingResult && initialResult?.isMatch ? true : false,
   );
 
+  const resolvedLetter = useMemo(
+    () => result?.alphabetLetter || letter,
+    [result, letter],
+  );
+
   const nextLetter = useMemo(
-    () => (letter ? getNextAlphabetLetter(letter) : null),
-    [letter],
+    () => (resolvedLetter ? getNextAlphabetLetter(resolvedLetter) : null),
+    [resolvedLetter],
   );
 
   useEffect(() => {
