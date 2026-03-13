@@ -33,9 +33,9 @@ export default function LessonPage() {
               {currentLesson.lessonNumber}
             </p>
           </div>
-          <button className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors">
+          {/* <button className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors">
             <MoreVertical size={20} className="text-white" />
-          </button>
+          </button> */}
         </div>
       </header>
 
@@ -169,7 +169,7 @@ export default function LessonPage() {
           </div>
 
           {/* Video Controls at bottom */}
-          <div className="mt-8 flex items-center justify-center gap-6">
+          {/* <div className="mt-8 flex items-center justify-center gap-6">
             <button className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-colors">
               <svg
                 width="20"
@@ -204,10 +204,10 @@ export default function LessonPage() {
                 <line x1="19" y1="5" x2="19" y2="19" />
               </svg>
             </button>
-          </div>
+          </div> */}
 
           {/* Progress Slider */}
-          <div className="mt-4 px-4">
+          {/* <div className="mt-4 px-4">
             <div className="w-full h-1.5 bg-gray-200 rounded-full">
               <div
                 className="h-full bg-gradient-to-r from-amber-400 to-amber-500 rounded-full relative"
@@ -216,7 +216,7 @@ export default function LessonPage() {
                 <div className="absolute -right-2 top-1/2 -translate-y-1/2 w-4 h-4 bg-white rounded-full shadow-md border-2 border-amber-400" />
               </div>
             </div>
-          </div>
+          </div> */}
         </div>
       </section>
     </div>

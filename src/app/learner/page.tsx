@@ -279,7 +279,10 @@ export default function LearnerHomePage() {
 
         <div className="space-y-3">
           {/* Only The Alphabet is open/resumable, others are locked */}
-          <div className="animate-slide-up" style={{ animationDelay: `${0.7}s`, animationFillMode: "both" }}>
+          <div
+            className="animate-slide-up"
+            style={{ animationDelay: `${0.7}s`, animationFillMode: "both" }}
+          >
             <Card
               variant="elevated"
               padding="sm"
@@ -304,13 +307,18 @@ export default function LearnerHomePage() {
               </div>
               <div className="shrink-0">
                 <Link href="/learner/learn/alphabet" className="inline-block">
-                  <button className="px-4 py-2 rounded-full bg-primary text-white font-semibold text-xs shadow hover:bg-primary-dark transition">Resume</button>
+                  <button className="px-4 py-2 rounded-full bg-primary text-white font-semibold text-xs shadow hover:bg-primary-dark transition">
+                    Resume
+                  </button>
                 </Link>
               </div>
             </Card>
           </div>
           {/* Locked modules */}
-          <div className="animate-slide-up opacity-60 cursor-not-allowed" style={{ animationDelay: `${0.8}s`, animationFillMode: "both" }}>
+          <div
+            className="animate-slide-up opacity-60 cursor-not-allowed"
+            style={{ animationDelay: `${0.8}s`, animationFillMode: "both" }}
+          >
             <Card
               variant="elevated"
               padding="sm"
@@ -322,8 +330,12 @@ export default function LearnerHomePage() {
                 </div>
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-[10px] text-primary font-bold uppercase tracking-wider mb-0.5">Workplace</p>
-                <h3 className="font-semibold text-foreground text-sm truncate mb-1">Common Office Phrases</h3>
+                <p className="text-[10px] text-primary font-bold uppercase tracking-wider mb-0.5">
+                  Workplace
+                </p>
+                <h3 className="font-semibold text-foreground text-sm truncate mb-1">
+                  Common Office Phrases
+                </h3>
                 <p className="text-xs text-muted">Locked</p>
               </div>
               <div className="shrink-0">
@@ -333,7 +345,10 @@ export default function LearnerHomePage() {
               </div>
             </Card>
           </div>
-          <div className="animate-slide-up opacity-60 cursor-not-allowed" style={{ animationDelay: `${0.9}s`, animationFillMode: "both" }}>
+          <div
+            className="animate-slide-up opacity-60 cursor-not-allowed"
+            style={{ animationDelay: `${0.9}s`, animationFillMode: "both" }}
+          >
             <Card
               variant="elevated"
               padding="sm"
@@ -345,8 +360,12 @@ export default function LearnerHomePage() {
                 </div>
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-[10px] text-primary font-bold uppercase tracking-wider mb-0.5">School</p>
-                <h3 className="font-semibold text-foreground text-sm truncate mb-1">Intro to School Phrases</h3>
+                <p className="text-[10px] text-primary font-bold uppercase tracking-wider mb-0.5">
+                  School
+                </p>
+                <h3 className="font-semibold text-foreground text-sm truncate mb-1">
+                  Intro to School Phrases
+                </h3>
                 <p className="text-xs text-muted">Locked</p>
               </div>
               <div className="shrink-0">
