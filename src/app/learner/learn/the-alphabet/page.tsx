@@ -2,17 +2,22 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { useSearchParams } from "next/navigation";
 import { CheckCircle, ChevronLeft, Sparkles } from "lucide-react";
 import { alphabetLessons } from "@/lib/constants/alphabet-lessons";
 import { getAlphabetProgress, AlphabetProgress } from "@/lib/session";
 
 export default function AlphabetIndexPage() {
-  const searchParams = useSearchParams();
   const [progress] = useState<AlphabetProgress>(() => getAlphabetProgress());
+  const [showCelebration] = useState(() => {
+    if (typeof window === "undefined") {
+      return false;
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    return params.get("completed") === "true";
+  });
 
   const completedCount = progress?.completedLetters.length ?? 0;
-  const showCelebration = searchParams.get("completed") === "true";
 
   return (
     <div className="min-h-screen bg-linear-to-b from-green-50/60 via-white to-amber-50/30 animate-fade-in pb-24">
