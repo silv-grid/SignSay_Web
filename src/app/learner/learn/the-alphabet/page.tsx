@@ -1,33 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Lock, CheckCircle, ChevronLeft } from "lucide-react";
-import {
-  alphabetLessons,
-  alphabetLetters,
-} from "@/lib/constants/alphabet-lessons";
-import {
-  getAlphabetProgress,
-  AlphabetProgress,
-} from "@/lib/session";
+import { CheckCircle, ChevronLeft, Sparkles } from "lucide-react";
+import { alphabetLessons } from "@/lib/constants/alphabet-lessons";
+import { getAlphabetProgress, AlphabetProgress } from "@/lib/session";
 
 export default function AlphabetIndexPage() {
   const searchParams = useSearchParams();
   const [progress] = useState<AlphabetProgress>(() => getAlphabetProgress());
 
   const completedCount = progress?.completedLetters.length ?? 0;
-  const unlockedIndex = progress?.currentUnlockedLetterIndex ?? 0;
-  const lockedNotice = searchParams.get("locked") === "true";
-
-  const unlockedLetters = useMemo(() => {
-    return new Set(
-      alphabetLetters
-        .slice(0, unlockedIndex + 1)
-        .map((letter) => letter.toUpperCase()),
-    );
-  }, [unlockedIndex]);
+  const showCelebration = searchParams.get("completed") === "true";
 
   return (
     <div className="min-h-screen bg-linear-to-b from-green-50/60 via-white to-amber-50/30 animate-fade-in pb-24">
@@ -62,9 +47,10 @@ export default function AlphabetIndexPage() {
           </div>
         </div>
 
-        {lockedNotice && (
-          <div className="mt-4 rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-700">
-            That letter is still locked. Complete the previous lesson to unlock it.
+        {showCelebration && (
+          <div className="mt-4 rounded-2xl bg-green-50 border border-green-200 px-4 py-3 text-sm text-green-700 flex items-center gap-2">
+            <Sparkles size={16} className="text-green-600" />
+            You finished the alphabet! Amazing work.
           </div>
         )}
       </section>
@@ -72,24 +58,15 @@ export default function AlphabetIndexPage() {
       <section className="px-5 pt-6">
         <div className="grid grid-cols-1 gap-3">
           {alphabetLessons.map((lesson) => {
-            const isUnlocked = unlockedLetters.has(lesson.letter);
             const isCompleted =
               progress?.completedLetters.includes(lesson.letter) ?? false;
 
             const cardContent = (
               <div
-                className={`flex items-center gap-4 p-4 rounded-2xl border shadow-sm transition-all ${
-                  isUnlocked
-                    ? "bg-white border-gray-100 hover:border-green-200"
-                    : "bg-gray-50 border-gray-100 text-gray-400"
-                }`}
+                className="flex items-center gap-4 p-4 rounded-2xl border shadow-sm transition-all bg-white border-gray-100 hover:border-green-200"
               >
                 <div
-                  className={`w-12 h-12 rounded-xl flex items-center justify-center text-lg font-bold ${
-                    isUnlocked
-                      ? "bg-green-100 text-green-700"
-                      : "bg-gray-100 text-gray-400"
-                  }`}
+                  className="w-12 h-12 rounded-xl flex items-center justify-center text-lg font-bold bg-green-100 text-green-700"
                 >
                   {lesson.letter}
                 </div>
@@ -101,19 +78,11 @@ export default function AlphabetIndexPage() {
                 </div>
                 {isCompleted ? (
                   <CheckCircle size={20} className="text-green-500" />
-                ) : isUnlocked ? (
-                  <span className="text-sm font-semibold text-green-600">
-                    Start
-                  </span>
                 ) : (
-                  <Lock size={18} className="text-gray-300" />
+                  <span className="w-5 h-5 rounded-full border-2 border-gray-300" />
                 )}
               </div>
             );
-
-            if (!isUnlocked) {
-              return <div key={lesson.letter}>{cardContent}</div>;
-            }
 
             return (
               <Link

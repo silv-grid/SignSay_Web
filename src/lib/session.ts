@@ -242,9 +242,7 @@ export function getAlphabetProgress(): AlphabetProgress {
 
 export function isLetterUnlocked(letter: string): boolean {
   const index = getAlphabetIndex(letter);
-  if (index === -1) return false;
-  const progress = getAlphabetProgress();
-  return progress.currentUnlockedLetterIndex >= index;
+  return index !== -1;
 }
 
 export function markLetterCompleted(letter: string): AlphabetProgress {

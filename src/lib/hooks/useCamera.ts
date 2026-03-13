@@ -184,18 +184,24 @@ export function useCamera(): UseCameraReturn {
 
   // Stop recording and return the blob
   const stopRecording = useCallback(async (): Promise<Blob | null> => {
+    const mediaRecorder = mediaRecorderRef.current;
+
+    const buildBlob = () => {
+      if (!recordedChunksRef.current.length) return null;
+      const mimeType =
+        mediaRecorder?.mimeType && mediaRecorder.mimeType.length > 0
+          ? mediaRecorder.mimeType
+          : "video/webm";
+      return new Blob(recordedChunksRef.current, { type: mimeType });
+    };
+
+    if (!mediaRecorder || mediaRecorder.state === "inactive") {
+      return buildBlob();
+    }
+
     return new Promise((resolve) => {
-      const mediaRecorder = mediaRecorderRef.current;
-
-      if (!mediaRecorder || mediaRecorder.state === "inactive") {
-        resolve(null);
-        return;
-      }
-
       mediaRecorder.onstop = () => {
-        const blob = new Blob(recordedChunksRef.current, {
-          type: "video/webm",
-        });
+        const blob = buildBlob();
         setState((prev) => ({ ...prev, isRecording: false }));
         resolve(blob);
       };

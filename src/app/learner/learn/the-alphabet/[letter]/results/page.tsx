@@ -16,7 +16,7 @@ import {
   TrendingUp,
   Award,
   RefreshCw,
-  Home,
+  ArrowRight,
   Sparkles,
   Target,
   Zap,
@@ -24,7 +24,6 @@ import {
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState, useEffect, useRef, useMemo } from "react";
-import NextSublessonModal from "@/components/modals/next-sublesson-modal";
 import { getNextAlphabetLetter } from "@/lib/constants/alphabet-lessons";
 
 export default function AlphabetResultsPage() {
@@ -45,9 +44,6 @@ export default function AlphabetResultsPage() {
 
   const [result] = useState<CurrentResult | null>(() =>
     isMatchingResult ? initialResult : null,
-  );
-  const [showNextModal, setShowNextModal] = useState(() =>
-    isMatchingResult && initialResult?.isMatch ? true : false,
   );
 
   const resolvedLetter = useMemo(
@@ -106,12 +102,11 @@ export default function AlphabetResultsPage() {
   };
 
   const handleNextLetter = () => {
-    setShowNextModal(false);
     clearCurrentResult();
     if (nextLetter) {
       router.push(`/learner/learn/the-alphabet/${nextLetter.toLowerCase()}`);
     } else {
-      router.push("/learner/learn/the-alphabet");
+      router.push("/learner/learn/the-alphabet?completed=true");
     }
   };
 
@@ -156,14 +151,6 @@ export default function AlphabetResultsPage() {
 
   return (
     <div className="min-h-screen bg-linear-to-b from-gray-900 via-gray-900 to-gray-800 animate-fade-in">
-      <NextSublessonModal
-        isOpen={showNextModal}
-        currentLetter={letter}
-        nextLetter={nextLetter}
-        onNext={handleNextLetter}
-        onClose={() => setShowNextModal(false)}
-      />
-
       <header className="px-4 pt-4 pb-2 flex items-center justify-between z-20 relative">
         <button
           onClick={handleBackToLesson}
@@ -403,13 +390,17 @@ export default function AlphabetResultsPage() {
           )}
 
           <div className="space-y-3">
-            <button
-              onClick={handleTryAgain}
-              className="w-full py-4 bg-linear-to-r from-green-500 to-green-600 text-white font-bold rounded-2xl shadow-lg shadow-green-200 hover:shadow-xl hover:from-green-600 hover:to-green-700 transition-all flex items-center justify-center gap-2"
-            >
-              <RefreshCw size={20} />
-              Try Again
-            </button>
+            {result.isMatch && (
+              <button
+                onClick={handleNextLetter}
+                className="w-full py-4 bg-linear-to-r from-green-500 to-green-600 text-white font-bold rounded-2xl shadow-lg shadow-green-200 hover:shadow-xl hover:from-green-600 hover:to-green-700 transition-all flex items-center justify-center gap-2"
+              >
+                <ArrowRight size={20} />
+                {nextLetter
+                  ? `Next Lesson (${nextLetter})`
+                  : "Finish Alphabet"}
+              </button>
+            )}
 
             <div className="flex gap-3">
               <Link
@@ -421,12 +412,13 @@ export default function AlphabetResultsPage() {
                   Back to Lesson
                 </button>
               </Link>
-              <Link href="/learner/learn" className="flex-1">
-                <button className="w-full py-3 bg-gray-100 text-gray-700 font-semibold rounded-xl hover:bg-gray-200 transition-colors flex items-center justify-center gap-2">
-                  <Home size={18} />
-                  Home
-                </button>
-              </Link>
+              <button
+                onClick={handleTryAgain}
+                className="flex-1 py-3 bg-gray-100 text-gray-700 font-semibold rounded-xl hover:bg-gray-200 transition-colors flex items-center justify-center gap-2"
+              >
+                <RefreshCw size={18} />
+                Try Again
+              </button>
             </div>
           </div>
         </div>
