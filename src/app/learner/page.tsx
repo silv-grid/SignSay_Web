@@ -278,55 +278,39 @@ export default function LearnerHomePage() {
         </div>
 
         <div className="space-y-3">
-          {/* First course: The Alphabet, clickable */}
-          <Link href="/learner/learn/alphabet" key="alphabet">
-            <div
-              className="animate-slide-up"
-              style={{
-                animationDelay: `${0.7}s`,
-                animationFillMode: "both",
-              }}
+          {/* Only The Alphabet is open/resumable, others are locked */}
+          <div className="animate-slide-up" style={{ animationDelay: `${0.7}s`, animationFillMode: "both" }}>
+            <Card
+              variant="elevated"
+              padding="sm"
+              hoverable
+              className="flex items-center gap-4 bg-white border border-border/50"
             >
-              <Card
-                variant="elevated"
-                padding="sm"
-                hoverable
-                className="flex items-center gap-4 bg-white border border-border/50"
-              >
-                {/* Course Thumbnail */}
-                <div className="w-16 h-16 rounded-xl overflow-hidden shrink-0 relative">
-                  <div className="w-full h-full bg-linear-to-br from-primary/20 via-(--secondary)/10 to-primary/20 flex items-center justify-center">
-                    <span className="text-2xl">✔️</span>
-                  </div>
+              {/* Course Thumbnail */}
+              <div className="w-16 h-16 rounded-xl overflow-hidden shrink-0 relative">
+                <div className="w-full h-full bg-linear-to-br from-primary/20 via-(--secondary)/10 to-primary/20 flex items-center justify-center">
+                  <span className="text-2xl">✔️</span>
                 </div>
-                {/* Course Info */}
-                <div className="flex-1 min-w-0">
-                  <p className="text-[10px] text-primary font-bold uppercase tracking-wider mb-0.5">
-                    The Alphabet
-                  </p>
-                  <h3 className="font-semibold text-foreground text-sm truncate mb-1">
-                    Completed
-                  </h3>
-                  <p className="text-xs text-muted">
-                    {/* No time left or action needed */}
-                  </p>
-                </div>
-                <div className="shrink-0">
-                  <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center">
-                    <ChevronRight size={18} className="text-primary" />
-                  </div>
-                </div>
-              </Card>
-            </div>
-          </Link>
-          {/* Other courses: not clickable, locked */}
-          <div
-            className="animate-slide-up opacity-60 cursor-not-allowed"
-            style={{
-              animationDelay: `${0.8}s`,
-              animationFillMode: "both",
-            }}
-          >
+              </div>
+              {/* Course Info */}
+              <div className="flex-1 min-w-0">
+                <p className="text-[10px] text-primary font-bold uppercase tracking-wider mb-0.5">
+                  The Alphabet
+                </p>
+                <h3 className="font-semibold text-foreground text-sm truncate mb-1">
+                  Lesson 1/5
+                </h3>
+                <p className="text-xs text-muted">Start from Lesson 1</p>
+              </div>
+              <div className="shrink-0">
+                <Link href="/learner/learn/alphabet" className="inline-block">
+                  <button className="px-4 py-2 rounded-full bg-primary text-white font-semibold text-xs shadow hover:bg-primary-dark transition">Resume</button>
+                </Link>
+              </div>
+            </Card>
+          </div>
+          {/* Locked modules */}
+          <div className="animate-slide-up opacity-60 cursor-not-allowed" style={{ animationDelay: `${0.8}s`, animationFillMode: "both" }}>
             <Card
               variant="elevated"
               padding="sm"
@@ -338,13 +322,9 @@ export default function LearnerHomePage() {
                 </div>
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-[10px] text-primary font-bold uppercase tracking-wider mb-0.5">
-                  Workplace
-                </p>
-                <h3 className="font-semibold text-foreground text-sm truncate mb-1">
-                  Common Office Phrases
-                </h3>
-                <p className="text-xs text-muted">Start Lesson</p>
+                <p className="text-[10px] text-primary font-bold uppercase tracking-wider mb-0.5">Workplace</p>
+                <h3 className="font-semibold text-foreground text-sm truncate mb-1">Common Office Phrases</h3>
+                <p className="text-xs text-muted">Locked</p>
               </div>
               <div className="shrink-0">
                 <div className="w-9 h-9 rounded-full bg-surface flex items-center justify-center">
@@ -353,13 +333,7 @@ export default function LearnerHomePage() {
               </div>
             </Card>
           </div>
-          <div
-            className="animate-slide-up opacity-60 cursor-not-allowed"
-            style={{
-              animationDelay: `${0.9}s`,
-              animationFillMode: "both",
-            }}
-          >
+          <div className="animate-slide-up opacity-60 cursor-not-allowed" style={{ animationDelay: `${0.9}s`, animationFillMode: "both" }}>
             <Card
               variant="elevated"
               padding="sm"
@@ -371,13 +345,9 @@ export default function LearnerHomePage() {
                 </div>
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-[10px] text-primary font-bold uppercase tracking-wider mb-0.5">
-                  School
-                </p>
-                <h3 className="font-semibold text-foreground text-sm truncate mb-1">
-                  Intro to School Phrases
-                </h3>
-                <p className="text-xs text-muted">Start Lesson</p>
+                <p className="text-[10px] text-primary font-bold uppercase tracking-wider mb-0.5">School</p>
+                <h3 className="font-semibold text-foreground text-sm truncate mb-1">Intro to School Phrases</h3>
+                <p className="text-xs text-muted">Locked</p>
               </div>
               <div className="shrink-0">
                 <div className="w-9 h-9 rounded-full bg-surface flex items-center justify-center">
