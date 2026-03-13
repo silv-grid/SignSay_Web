@@ -1,37 +1,227 @@
 "use client";
 
-import { aiFeedback } from "@/lib/constants";
+import { currentLesson } from "@/lib/constants";
+import { useCamera } from "@/lib/hooks/useCamera";
+import {
+  useAIAnalysis,
+  getBestPrediction,
+  calculateOverallConfidence,
+} from "@/lib/hooks/useAIAnalysis";
+import { saveCurrentResult } from "@/lib/session";
+import type { CurrentResult, AIResult } from "@/lib/session";
 import {
   X,
-  Play,
-  Pause,
-  SkipBack,
-  SkipForward,
-  RefreshCw,
+  Square,
   Camera,
+  Loader2,
+  AlertCircle,
+  CheckCircle,
   Zap,
 } from "lucide-react";
 import Link from "next/link";
-import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useState, useEffect, useCallback, useRef } from "react";
 
-export default function PracticeFeedbackPage() {
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [isRecording, setIsRecording] = useState(true);
-  const [progress, setProgress] = useState(45);
-  const [showFeedback, setShowFeedback] = useState(true);
+type RecordingPhase =
+  | "setup"
+  | "countdown"
+  | "recording"
+  | "analyzing"
+  | "done";
 
-  // Simulate recording animation
+export default function PracticePage() {
+  const router = useRouter();
+  const {
+    videoRef,
+    canvasRef,
+    state: cameraState,
+    startCamera,
+    stopCamera,
+    startRecording,
+    stopRecording,
+    captureFrame,
+  } = useCamera();
+
+  const { analyzeMultipleFrames } = useAIAnalysis();
+
+  const [phase, setPhase] = useState<RecordingPhase>("setup");
+  const [countdown, setCountdown] = useState(3);
+  const [recordingTime, setRecordingTime] = useState(0);
+  const [capturedFrames, setCapturedFrames] = useState<
+    { id: string; imageBase64: string }[]
+  >([]);
+  const [analysisProgress, setAnalysisProgress] = useState(0);
+
+  const frameIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const recordingTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const maxRecordingTime = 10;
+  const startCameraRef = useRef(startCamera);
+  const stopCameraRef = useRef(stopCamera);
+
+  // Keep refs updated
+  startCameraRef.current = startCamera;
+  stopCameraRef.current = stopCamera;
+
+  // Initialize camera on mount
   useEffect(() => {
-    if (isRecording) {
-      const interval = setInterval(() => {
-        setProgress((prev) => (prev < 100 ? prev + 1 : 0));
-      }, 100);
-      return () => clearInterval(interval);
+    startCameraRef.current();
+    return () => {
+      stopCameraRef.current();
+      if (frameIntervalRef.current) clearInterval(frameIntervalRef.current);
+      if (recordingTimerRef.current) clearInterval(recordingTimerRef.current);
+    };
+  }, []);
+
+  // Start actual recording after countdown
+  const startActualRecording = useCallback(() => {
+    setPhase("recording");
+    setRecordingTime(0);
+    setCapturedFrames([]);
+    startRecording();
+
+    // Capture frames every 500ms for AI analysis
+    frameIntervalRef.current = setInterval(() => {
+      const frame = captureFrame();
+      if (frame) {
+        setCapturedFrames((prev) => [
+          ...prev,
+          { id: `frame_${Date.now()}`, imageBase64: frame },
+        ]);
+      }
+    }, 500);
+
+    // Recording timer
+    recordingTimerRef.current = setInterval(() => {
+      setRecordingTime((prev) => {
+        if (prev >= maxRecordingTime - 1) {
+          return prev;
+        }
+        return prev + 1;
+      });
+    }, 1000);
+  }, [captureFrame, startRecording]);
+
+  // Handle countdown
+  useEffect(() => {
+    if (phase === "countdown" && countdown > 0) {
+      const timer = setTimeout(() => setCountdown(countdown - 1), 1000);
+      return () => clearTimeout(timer);
+    } else if (phase === "countdown" && countdown === 0) {
+      startActualRecording();
     }
-  }, [isRecording]);
+  }, [phase, countdown, startActualRecording]);
+
+  // Start the countdown phase
+  const handleStartRecording = useCallback(() => {
+    if (!cameraState.isReady) return;
+    setPhase("countdown");
+    setCountdown(3);
+  }, [cameraState.isReady]);
+
+  // Stop recording and analyze
+  const handleStopRecording = useCallback(async () => {
+    // Clear intervals
+    if (frameIntervalRef.current) {
+      clearInterval(frameIntervalRef.current);
+      frameIntervalRef.current = null;
+    }
+    if (recordingTimerRef.current) {
+      clearInterval(recordingTimerRef.current);
+      recordingTimerRef.current = null;
+    }
+
+    setPhase("analyzing");
+
+    // Stop video recording and get blob
+    const videoBlob = await stopRecording();
+    let videoUrl = "";
+    if (videoBlob) {
+      videoUrl = URL.createObjectURL(videoBlob);
+    }
+
+    // Capture one final frame
+    const finalFrame = captureFrame();
+    const allFrames = finalFrame
+      ? [
+          ...capturedFrames,
+          { id: `frame_final_${Date.now()}`, imageBase64: finalFrame },
+        ]
+      : capturedFrames;
+
+    // Analyze frames with AI
+    setAnalysisProgress(10);
+
+    // Sample frames for analysis (analyze every 2nd frame to save API calls)
+    const framesToAnalyze = allFrames.filter((_, i) => i % 2 === 0).slice(0, 5);
+
+    let results: AIResult[] = [];
+
+    if (framesToAnalyze.length > 0) {
+      setAnalysisProgress(30);
+      results = await analyzeMultipleFrames(
+        framesToAnalyze,
+        currentLesson.signTitle,
+      );
+      setAnalysisProgress(80);
+    }
+
+    // Calculate results
+    const bestPrediction = getBestPrediction(results);
+    const overallConfidence = calculateOverallConfidence(results);
+    const isMatch =
+      bestPrediction?.class?.toLowerCase() ===
+      currentLesson.signTitle.toLowerCase();
+
+    // Save result for results page
+    const currentResult: CurrentResult = {
+      recordingId: `rec_${Date.now()}`,
+      videoUrl,
+      expectedSign: currentLesson.signTitle,
+      lessonId: currentLesson.id,
+      lessonTitle: currentLesson.title,
+      aiResults: results,
+      bestResult:
+        results.length > 0
+          ? results.reduce((best, r) =>
+              (r.topPrediction?.confidence || 0) >
+              (best.topPrediction?.confidence || 0)
+                ? r
+                : best,
+            )
+          : null,
+      overallConfidence,
+      isMatch,
+      timestamp: new Date().toISOString(),
+    };
+
+    saveCurrentResult(currentResult);
+    setAnalysisProgress(100);
+    setPhase("done");
+
+    // Navigate to results page
+    setTimeout(() => {
+      router.push("/learner/learn/lesson/results");
+    }, 500);
+  }, [
+    stopRecording,
+    captureFrame,
+    capturedFrames,
+    analyzeMultipleFrames,
+    router,
+  ]);
+
+  // Auto-stop when max time reached
+  useEffect(() => {
+    if (phase === "recording" && recordingTime >= maxRecordingTime) {
+      handleStopRecording();
+    }
+  }, [phase, recordingTime, handleStopRecording]);
 
   return (
     <div className="min-h-screen bg-gray-900 animate-fade-in flex flex-col">
+      {/* Hidden canvas for frame capture */}
+      <canvas ref={canvasRef} className="hidden" />
+
       {/* Header */}
       <header className="px-4 pt-4 pb-2 flex items-center justify-between z-20 relative">
         <Link href="/learner/learn/lesson">
@@ -40,160 +230,188 @@ export default function PracticeFeedbackPage() {
           </button>
         </Link>
 
-        {/* Video Feedback Badge */}
-        <div className="flex items-center gap-1.5 bg-red-500 text-white px-3 py-1.5 rounded-full text-xs font-bold shadow-lg animate-pulse-slow">
-          <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
-          Video Feedback
+        {/* Status Badge */}
+        <div
+          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold shadow-lg ${
+            phase === "recording"
+              ? "bg-red-500 text-white animate-pulse"
+              : phase === "analyzing"
+                ? "bg-amber-500 text-white"
+                : phase === "done"
+                  ? "bg-green-500 text-white"
+                  : "bg-white/20 text-white"
+          }`}
+        >
+          {phase === "recording" && (
+            <>
+              <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
+              Recording {recordingTime}s
+            </>
+          )}
+          {phase === "analyzing" && (
+            <>
+              <Loader2 size={14} className="animate-spin" />
+              Analyzing...
+            </>
+          )}
+          {phase === "setup" && "Ready to Record"}
+          {phase === "countdown" && `Starting in ${countdown}...`}
+          {phase === "done" && (
+            <>
+              <CheckCircle size={14} />
+              Complete!
+            </>
+          )}
         </div>
 
-        {/* Spacer */}
         <div className="w-10" />
       </header>
 
-      {/* Camera View - Full Height */}
+      {/* Camera View */}
       <section className="relative flex-1 flex flex-col">
-        {/* Camera Background */}
-        <div className="absolute inset-0 bg-linear-to-br from-gray-800 to-gray-900">
-          {/* Simulated camera view with hands */}
-          <div className="absolute inset-0 flex items-center justify-center">
-            <div className="relative">
-              {/* Hand gesture placeholder */}
-              <div className="w-64 h-64 rounded-full bg-linear-to-br from-gray-700 to-gray-800 flex items-center justify-center animate-float">
-                <div className="text-center">
-                  <div className="text-6xl mb-2">??</div>
-                  <p className="text-white/60 text-sm">Your camera view</p>
+        {/* Video Element */}
+        <div className="absolute inset-0 bg-gradient-to-br from-gray-800 to-gray-900 overflow-hidden">
+          <video
+            ref={videoRef}
+            autoPlay
+            playsInline
+            muted
+            className="w-full h-full object-cover scale-x-[-1]"
+          />
+
+          {/* Camera Error State */}
+          {cameraState.error && (
+            <div className="absolute inset-0 flex items-center justify-center bg-gray-900/90">
+              <div className="text-center p-6">
+                <AlertCircle size={48} className="text-red-400 mx-auto mb-4" />
+                <p className="text-white font-medium mb-2">Camera Error</p>
+                <p className="text-gray-400 text-sm mb-4">
+                  {cameraState.error}
+                </p>
+                <button
+                  onClick={startCamera}
+                  className="px-4 py-2 bg-green-500 text-white rounded-full text-sm font-medium hover:bg-green-600 transition-colors"
+                >
+                  Try Again
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Recording Border */}
+          {phase === "recording" && (
+            <div className="absolute inset-0 border-4 border-red-500/50 pointer-events-none animate-pulse" />
+          )}
+
+          {/* Countdown Overlay */}
+          {phase === "countdown" && (
+            <div className="absolute inset-0 flex items-center justify-center bg-black/60">
+              <div className="text-center">
+                <div className="w-32 h-32 rounded-full bg-gradient-to-br from-green-400 to-green-600 flex items-center justify-center shadow-2xl animate-bounce">
+                  <span className="text-6xl font-bold text-white">
+                    {countdown}
+                  </span>
+                </div>
+                <p className="text-white mt-4 font-medium">Get ready!</p>
+              </div>
+            </div>
+          )}
+
+          {/* Analyzing Overlay */}
+          {phase === "analyzing" && (
+            <div className="absolute inset-0 flex items-center justify-center bg-black/80">
+              <div className="text-center p-8">
+                <div className="relative w-24 h-24 mx-auto mb-6">
+                  <div className="absolute inset-0 rounded-full border-4 border-gray-600" />
+                  <div className="absolute inset-0 rounded-full border-4 border-green-400 border-t-transparent animate-spin" />
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <Zap size={32} className="text-amber-400" />
+                  </div>
+                </div>
+                <p className="text-white font-bold text-xl mb-2">
+                  Analyzing your sign...
+                </p>
+                <p className="text-gray-400 text-sm mb-4">
+                  AI is processing {capturedFrames.length} frames
+                </p>
+                <div className="w-64 h-2 bg-gray-700 rounded-full overflow-hidden mx-auto">
+                  <div
+                    className="h-full bg-gradient-to-r from-green-400 to-amber-400 rounded-full transition-all duration-300"
+                    style={{ width: `${analysisProgress}%` }}
+                  />
                 </div>
               </div>
-
-              {/* Recording indicator ring */}
-              {isRecording && (
-                <div className="absolute -inset-4 border-4 border-red-500/50 rounded-full animate-pulse" />
-              )}
             </div>
-          </div>
+          )}
 
-          {/* Recording indicator */}
-          {isRecording && (
-            <div className="absolute top-4 left-4 flex items-center gap-2 bg-red-500/80 backdrop-blur-sm px-3 py-1.5 rounded-full">
+          {/* Recording Indicator */}
+          {phase === "recording" && (
+            <div className="absolute top-4 left-4 flex items-center gap-2 bg-red-500/90 backdrop-blur-sm px-3 py-1.5 rounded-full">
               <div className="w-2.5 h-2.5 rounded-full bg-white animate-pulse" />
               <span className="text-white text-xs font-medium">REC</span>
             </div>
           )}
+
+          {/* Sign Hint */}
+          {(phase === "setup" || phase === "recording") && (
+            <div className="absolute top-4 right-4 bg-black/60 backdrop-blur-sm rounded-xl px-4 py-2">
+              <p className="text-gray-400 text-xs">Sign to practice:</p>
+              <p className="text-white font-bold">{currentLesson.signTitle}</p>
+            </div>
+          )}
         </div>
 
-        {/* AI Feedback Overlay */}
-        {showFeedback && (
-          <div className="absolute top-1/4 left-4 right-4 z-10 animate-slide-up">
-            <div className="bg-linear-to-br from-amber-50 to-yellow-100 rounded-2xl p-4 border border-yellow-200 shadow-xl">
-              <div className="flex items-start gap-3">
-                {/* Feedback Icon */}
-                <div className="w-10 h-10 rounded-xl bg-white shadow-sm flex items-center justify-center shrink-0">
-                  <Zap size={20} className="text-amber-500" />
-                </div>
-
-                {/* Feedback Content */}
-                <div className="flex-1">
-                  <p className="text-xs text-amber-600 font-semibold uppercase tracking-wider mb-1">
-                    {aiFeedback.type === "pacing"
-                      ? "Pacing Suggestion"
-                      : "Feedback"}
-                  </p>
-                  <h3 className="font-bold text-gray-900 text-lg">
-                    {aiFeedback.message}
-                  </h3>
-                  <p className="text-sm text-gray-600 mt-1">
-                    {aiFeedback.detail}
-                  </p>
-                </div>
-
-                {/* Close Button */}
-                <button
-                  onClick={() => setShowFeedback(false)}
-                  className="w-8 h-8 rounded-full bg-white/80 flex items-center justify-center hover:bg-white transition-colors"
-                >
-                  <X size={16} className="text-gray-500" />
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-
         {/* Bottom Controls */}
-        <div className="absolute bottom-0 left-0 right-0 bg-linear-to-t from-black/90 via-black/60 to-transparent pt-20 pb-8 px-4">
-          {/* Progress Slider */}
-          <div className="mb-8">
-            <div className="relative w-full h-1.5 bg-white/20 rounded-full">
-              <div
-                className="h-full bg-linear-to-r from-amber-400 to-amber-500 rounded-full transition-all"
-                style={{ width: `${progress}%` }}
-              />
-              <div
-                className="absolute top-1/2 -translate-y-1/2 w-4 h-4 bg-white rounded-full shadow-lg border-2 border-amber-400"
-                style={{ left: `${progress}%`, marginLeft: "-8px" }}
-              />
+        <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent pt-20 pb-8 px-4">
+          {/* Recording Progress */}
+          {phase === "recording" && (
+            <div className="mb-6">
+              <div className="relative w-full h-2 bg-white/20 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-gradient-to-r from-red-400 to-red-500 rounded-full transition-all"
+                  style={{
+                    width: `${(recordingTime / maxRecordingTime) * 100}%`,
+                  }}
+                />
+              </div>
+              <p className="text-center text-white/60 text-xs mt-2">
+                {maxRecordingTime - recordingTime}s remaining
+              </p>
             </div>
-          </div>
+          )}
 
-          {/* Playback Controls */}
+          {/* Control Buttons */}
           <div className="flex items-center justify-center gap-6">
-            {/* Rewind Button */}
-            <button className="w-14 h-14 rounded-full bg-white/10 backdrop-blur-sm flex items-center justify-center hover:bg-white/20 transition-colors group">
-              <SkipBack
-                size={24}
-                className="text-white group-hover:scale-110 transition-transform"
-              />
-            </button>
-
-            {/* Play/Pause Button */}
-            <button
-              onClick={() => {
-                setIsPlaying(!isPlaying);
-                setIsRecording(!isRecording);
-              }}
-              className="w-18 h-18 rounded-full bg-white flex items-center justify-center shadow-xl hover:scale-105 transition-transform"
-              style={{ width: "72px", height: "72px" }}
-            >
-              {isPlaying ? (
-                <Pause
-                  size={32}
-                  className="text-gray-900"
-                  fill="currentColor"
-                />
-              ) : (
-                <Play
-                  size={32}
-                  className="text-gray-900 ml-1"
-                  fill="currentColor"
-                />
-              )}
-            </button>
-
-            {/* Forward Button */}
-            <button className="w-14 h-14 rounded-full bg-white/10 backdrop-blur-sm flex items-center justify-center hover:bg-white/20 transition-colors group">
-              <SkipForward
-                size={24}
-                className="text-white group-hover:scale-110 transition-transform"
-              />
-            </button>
-          </div>
-
-          {/* Action Buttons */}
-          <div className="flex items-center justify-center gap-4 mt-6">
-            <button
-              onClick={() => setShowFeedback(true)}
-              className="flex items-center gap-2 px-4 py-2.5 bg-amber-500 text-white text-sm font-semibold rounded-full shadow-md hover:bg-amber-600 transition-colors"
-            >
-              <RefreshCw size={16} />
-              Show Feedback
-            </button>
-
-            <Link href="/learner/learn">
-              <button className="flex items-center gap-2 px-4 py-2.5 bg-green-500 text-white text-sm font-semibold rounded-full shadow-md hover:bg-green-600 transition-colors">
-                <Camera size={16} />
-                Done
+            {phase === "setup" && (
+              <button
+                onClick={handleStartRecording}
+                disabled={!cameraState.isReady}
+                className="w-20 h-20 rounded-full bg-gradient-to-br from-red-500 to-red-600 flex items-center justify-center shadow-xl hover:scale-105 disabled:opacity-50 disabled:hover:scale-100 transition-transform"
+              >
+                <Camera size={32} className="text-white" />
               </button>
-            </Link>
+            )}
+
+            {phase === "recording" && (
+              <button
+                onClick={handleStopRecording}
+                className="w-20 h-20 rounded-full bg-white flex items-center justify-center shadow-xl hover:scale-105 transition-transform"
+              >
+                <Square
+                  size={32}
+                  className="text-red-500"
+                  fill="currentColor"
+                />
+              </button>
+            )}
           </div>
+
+          {/* Instructions */}
+          {phase === "setup" && (
+            <p className="text-center text-white/60 text-sm mt-4">
+              Tap the button to start recording your sign
+            </p>
+          )}
         </div>
       </section>
     </div>
