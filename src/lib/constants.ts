@@ -56,6 +56,8 @@ export const learningModules = [
   },
 ];
 
+type CertificationStatus = "earned" | "in-progress" | "locked";
+
 export const certificationPaths = [
   {
     id: "basic-fsl",
@@ -64,7 +66,7 @@ export const certificationPaths = [
     progress: 10,
     totalModules: 12,
     completedModules: 1,
-    status: "in-progress" as const,
+  status: "in-progress" as CertificationStatus,
   },
   {
     id: "intermediate-fsl",
@@ -73,7 +75,7 @@ export const certificationPaths = [
     progress: 0,
     totalModules: 12,
     completedModules: 0,
-    status: "locked" as const,
+  status: "locked" as CertificationStatus,
     requirement: "Complete previous certification to unlock",
   },
   {
@@ -83,7 +85,7 @@ export const certificationPaths = [
     progress: 0,
     totalModules: 15,
     completedModules: 0,
-    status: "locked" as const,
+  status: "locked" as CertificationStatus,
     requirement: "Complete previous certification to unlock",
   },
 ];
