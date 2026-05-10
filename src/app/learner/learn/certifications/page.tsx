@@ -154,7 +154,7 @@ export default function CertificationsPage() {
                     </button>
                   )}
                   {cert.status === "in-progress" && (
-                    <Link href="/learner/learn/lesson">
+                    <Link href="/learner/learn/the-alphabet">
                       <button className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-linear-to-r from-green-600 to-green-500 text-white text-sm font-bold rounded-xl shadow-md hover:shadow-lg hover:from-green-700 hover:to-green-600 transition-all group">
                         Continue Learning
                         <ArrowRight

@@ -2,53 +2,68 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useState } from "react";
+import {
+  getLessonProgress,
+  getFirstAvailableSubLesson,
+  areAllSubLessonsComplete,
+  type LessonProgress,
+} from "@/lib/lesson-progress";
+import { alphabetLesson } from "@/lib/constants/lessons";
 
 export default function LearnPage() {
-  // Static values for the UI as per user request
-  const certProgress = 10;
-  const currentModule = {
-    title: "Module 1: The Alphabet",
-    ongoing: true,
-    lesson: 1,
-    totalLessons: 5,
-    duration: "10 mins",
-  };
+  const [progress, setProgress] = useState<LessonProgress | null>(null);
+  const [today] = useState(() =>
+    new Date().toLocaleDateString("en-PH", {
+      weekday: "long",
+      month: "short",
+      day: "numeric",
+    })
+  );
+
+  useEffect(() => {
+    setProgress(getLessonProgress());
+  }, []);
+
+  const completedSubLessons = progress
+    ? Object.values(progress.subLessons).filter((s) => s.status === "completed").length
+    : 0;
+  const totalSubLessons = alphabetLesson.subLessons.length;
+  const certPercent = progress?.finalAssessmentPassed
+    ? 100
+    : Math.round((completedSubLessons / totalSubLessons) * 80); // max 80% without final assessment
+
+  const allSubLessonsDone = progress ? areAllSubLessonsComplete(progress) : false;
+  const firstAvailable = progress ? getFirstAvailableSubLesson(progress) : null;
+  const continueHref = firstAvailable
+    ? `/learner/learn/the-alphabet/${firstAvailable}`
+    : allSubLessonsDone
+      ? "/learner/learn/the-alphabet/final-assessment"
+      : "/learner/learn/the-alphabet";
+
+  const currentModuleStatus =
+    completedSubLessons === 0
+      ? "start"
+      : allSubLessonsDone && progress?.finalAssessmentPassed
+        ? "completed"
+        : "resume";
+
   const path = [
     {
       title: "The Alphabet",
-      status: "resume",
-      lesson: 1,
-      totalLessons: 5,
+      href: "/learner/learn/the-alphabet",
+      status: currentModuleStatus === "completed" ? "completed" : completedSubLessons > 0 ? "resume" : "resume",
+      subLessons: completedSubLessons,
+      totalSubLessons,
     },
-    {
-      title: "Numbers 1-10",
-      status: "locked",
-      lesson: 0,
-      totalLessons: 5,
-    },
-    {
-      title: "Basic Verbs",
-      status: "locked",
-      lesson: 0,
-      totalLessons: 5,
-      optional: true,
-    },
-    {
-      title: "At the Market",
-      status: "locked",
-      lesson: 0,
-      totalLessons: 5,
-      optional: true,
-    },
-    {
-      title: "Emotions",
-      status: "locked",
-      lesson: 0,
-      totalLessons: 5,
-    },
+    { title: "Numbers 1-10", href: null, status: "locked" },
+    { title: "Basic Verbs", href: null, status: "locked", optional: true },
+    { title: "At the Market", href: null, status: "locked", optional: true },
+    { title: "Emotions", href: null, status: "locked" },
   ];
+
   return (
-    <div className="min-h-screen bg-linear-to-b from-green-50/60 via-white to-amber-50/30 animate-fade-in pb-24">
+    <div className="min-h-screen bg-linear-to-b from-green-50/60 via-white to-amber-50/30 pb-24">
       {/* Header */}
       <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-xl border-b border-gray-100/50">
         <div className="px-5 py-5 flex items-center justify-between">
@@ -56,7 +71,7 @@ export default function LearnPage() {
             <h1 className="text-2xl font-bold text-gray-900 tracking-tight">
               Learn FSL
             </h1>
-            <p className="text-sm text-gray-500 mt-1">Friday, Mar 13</p>
+            <p className="text-sm text-gray-500 mt-1">{today}</p>
           </div>
           <div className="flex items-center gap-2">
             <div className="flex items-center gap-1 bg-yellow-100 px-3 py-1 rounded-full">
@@ -74,10 +89,10 @@ export default function LearnPage() {
       <section className="px-5 pt-6">
         <Link href="/learner/learn/certifications">
           <div className="bg-white rounded-2xl p-4 flex items-center gap-4 shadow-md border border-green-100 mb-4 cursor-pointer">
-            <div className="w-16 h-16 flex items-center justify-center">
+            <div className="w-16 h-16 flex items-center justify-center shrink-0">
               <Image src="/logo.png" alt="logo" width={64} height={64} />
             </div>
-            <div className="flex-1">
+            <div className="flex-1 min-w-0">
               <p className="text-xs font-bold text-green-600 uppercase mb-1">
                 Certificate in Progress
               </p>
@@ -88,40 +103,41 @@ export default function LearnPage() {
                 <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-semibold">
                   Level 1
                 </span>
-                <span className="text-xs text-gray-500">
-                  {certProgress}% Complete
-                </span>
+                <span className="text-xs text-gray-500">{certPercent}% Complete</span>
               </div>
               <div className="w-full bg-gray-100 rounded-full h-2 mt-2">
                 <div
-                  className="bg-green-500 h-2 rounded-full"
-                  style={{ width: `${certProgress}%` }}
+                  className="bg-green-500 h-2 rounded-full transition-all duration-500"
+                  style={{ width: `${certPercent}%` }}
                 />
               </div>
             </div>
-            <span className="ml-4 text-green-600 font-bold text-xl">&gt;</span>
+            <span className="ml-2 text-green-600 font-bold text-xl">&gt;</span>
           </div>
         </Link>
       </section>
 
       {/* Current Module Card */}
       <section className="px-5">
-        <Link href="/learner/learn/the-alphabet">
+        <Link href={continueHref}>
           <div className="bg-yellow-50 rounded-2xl p-4 flex items-center gap-4 shadow border border-yellow-100 mb-4 cursor-pointer">
-            <div className="flex-1">
+            <div className="flex-1 min-w-0">
               <p className="text-xs font-bold text-green-600 uppercase mb-1">
-                Continue
+                {currentModuleStatus === "completed" ? "Completed" : currentModuleStatus === "start" ? "Start" : "Continue"}
               </p>
-              <h2 className="text-lg font-bold text-gray-900">
-                {currentModule.title}
+              <h2 className="text-lg font-bold text-gray-900 truncate">
+                Module 1: The Alphabet
               </h2>
               <div className="flex items-center gap-2 mt-1">
                 <span className="text-xs text-gray-500">
-                  Lesson {currentModule.lesson} of {currentModule.totalLessons} • {currentModule.duration}
+                  {completedSubLessons} of {totalSubLessons} sub-lessons
+                  {progress?.finalAssessmentPassed ? " · Certified ✓" : ""}
                 </span>
               </div>
             </div>
-            <span className="ml-4 w-10 h-10 rounded-full bg-white shadow flex items-center justify-center text-green-600 text-xl font-bold">&gt;</span>
+            <span className="ml-4 w-10 h-10 rounded-full bg-white shadow flex items-center justify-center text-green-600 text-xl font-bold shrink-0">
+              &gt;
+            </span>
           </div>
         </Link>
       </section>
@@ -138,60 +154,57 @@ export default function LearnPage() {
           {path.map((item, idx) => (
             <div
               key={item.title}
-              className={`flex items-center gap-3 p-3 rounded-2xl ${item.status === "locked" ? "bg-gray-50 text-gray-400" : "bg-white"} border ${item.status === "resume" ? "border-yellow-300" : "border-gray-100"} shadow-sm relative`}
+              className={`flex items-center gap-3 p-3 rounded-2xl ${
+                item.status === "locked" ? "bg-gray-50 text-gray-400" : "bg-white"
+              } border ${
+                item.status === "resume" ? "border-yellow-300" : item.status === "completed" ? "border-green-200" : "border-gray-100"
+              } shadow-sm relative`}
             >
               <div className="flex flex-col items-center">
-                {item.status === "completed" && (
-                  <span className="text-green-500 text-xl">✔️</span>
-                )}
-                {item.status === "resume" && (
-                  <span className="text-yellow-400 text-xl">✋</span>
-                )}
-                {item.status === "locked" && (
-                  <span className="text-gray-300 text-xl">🔒</span>
-                )}
+                {item.status === "completed" && <span className="text-green-500 text-xl">✔️</span>}
+                {item.status === "resume" && <span className="text-yellow-400 text-xl">✋</span>}
+                {item.status === "locked" && <span className="text-gray-300 text-xl">🔒</span>}
                 {idx < path.length - 1 && (
-                  <div
-                    className={`w-1 h-8 ${item.status === "locked" ? "bg-gray-200" : "bg-green-200"} mx-auto`}
-                  />
+                  <div className={`w-1 h-8 ${item.status === "locked" ? "bg-gray-200" : "bg-green-200"} mx-auto`} />
                 )}
               </div>
-              <div className="flex-1">
-                <h4
-                  className={`font-semibold ${item.status === "locked" ? "text-gray-400" : "text-gray-900"}`}
-                >
-                  {item.title}{" "}
-                  {item.optional && (
-                    <span className="text-xs text-gray-400 ml-1">
-                      • Optional
-                    </span>
+              <div className="flex-1 min-w-0">
+                <h4 className={`font-semibold ${item.status === "locked" ? "text-gray-400" : "text-gray-900"}`}>
+                  {item.title}
+                  {"optional" in item && item.optional && (
+                    <span className="text-xs text-gray-400 ml-1">· Optional</span>
                   )}
                 </h4>
-                {item.status === "resume" && (
+                {item.status === "resume" && "subLessons" in item && (
                   <span className="text-yellow-600 text-xs font-semibold">
-                    Lesson {item.lesson}/{item.totalLessons}
+                    {item.subLessons}/{item.totalSubLessons} sub-lessons
                   </span>
                 )}
                 {item.status === "completed" && (
-                  <span className="text-green-600 text-xs font-semibold">
-                    Completed
-                  </span>
+                  <span className="text-green-600 text-xs font-semibold">Completed</span>
                 )}
                 {item.status === "locked" && (
                   <span className="text-gray-400 text-xs">
-                    Locked{item.optional && " • Optional"}
+                    Locked{"optional" in item && item.optional ? " · Optional" : ""}
                   </span>
                 )}
               </div>
-              {item.status === "resume" && (
-                <Link href="/learner/learn/the-alphabet">
-                  <button className="ml-auto px-4 py-2 bg-gray-900 text-white rounded-full font-semibold shadow hover:bg-gray-800">
-                    Resume
+              {item.status === "resume" && item.href && (
+                <Link href={continueHref}>
+                  <button className="ml-auto px-4 py-2 bg-gray-900 text-white rounded-full font-semibold shadow hover:bg-gray-800 text-sm">
+                    {completedSubLessons === 0 ? "Start" : "Resume"}
+                  </button>
+                </Link>
+              )}
+              {item.status === "completed" && item.href && (
+                <Link href={item.href}>
+                  <button className="ml-auto px-4 py-2 bg-green-100 text-green-700 rounded-full font-semibold text-sm hover:bg-green-200">
+                    Review
                   </button>
                 </Link>
               )}
               {item.status === "locked" && (
-                <span className="ml-auto px-4 py-2 bg-gray-100 text-gray-400 rounded-full font-semibold">
+                <span className="ml-auto px-4 py-2 bg-gray-100 text-gray-400 rounded-full font-semibold text-sm">
                   Locked
                 </span>
               )}

@@ -11,7 +11,7 @@ export type AlphabetLesson = {
   media?: AlphabetLessonMedia;
 };
 
-export const alphabetLetters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+export const alphabetLetters = [...("ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")), "NG"];
 
 export const alphabetLessons: AlphabetLesson[] = alphabetLetters.map(
   (letter, index) => ({
