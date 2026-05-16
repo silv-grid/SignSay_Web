@@ -17,10 +17,7 @@ import {
 } from "lucide-react";
 
 import { useCamera } from "@/lib/hooks/useCamera";
-import {
-  useAIAnalysis,
-  getBestPrediction,
-} from "@/lib/hooks/useAIAnalysis";
+import { useAIAnalysis, getBestPrediction } from "@/lib/hooks/useAIAnalysis";
 import {
   getSubLesson,
   getLetterDefinition,
@@ -37,12 +34,16 @@ import {
   unlockNextSubLesson,
   areAllSubLessonsComplete,
   updateSubLessonProgress,
+  resetSubLessonProgress,
   type FlowStep,
   type ActiveAttemptResult,
   type SubLessonProgress,
 } from "@/lib/lesson-progress";
 import { LetterDemo } from "@/components/lessons/letter-demo";
-import { LetterPractice, type RecordingPhase } from "@/components/lessons/letter-practice";
+import {
+  LetterPractice,
+  type RecordingPhase,
+} from "@/components/lessons/letter-practice";
 import { LetterResults } from "@/components/lessons/letter-results";
 import { ReviewSession } from "@/components/lessons/review-session";
 import { AssessmentStep } from "@/components/lessons/assessment-step";
@@ -92,7 +93,11 @@ type FlowAction =
   | { type: "FINISH_ASSESSMENT" }
   | { type: "RETRY_ASSESSMENT"; assessmentLetters: string[] }
   | { type: "PROCEED_TO_SUB_LESSON_COMPLETE" }
-  | { type: "RESTART_FOR_REVIEW"; subLessonOrder: number; reviewLetters: string[] };
+  | {
+      type: "RESTART_FOR_REVIEW";
+      subLessonOrder: number;
+      reviewLetters: string[];
+    };
 
 function initialFlowState(subLessonId: string): FlowState {
   return {
@@ -112,11 +117,22 @@ function initialFlowState(subLessonId: string): FlowState {
   };
 }
 
+const ASSESSMENT_STEPS: FlowStep[] = [
+  "assessment-intro",
+  "assessment-practice",
+  "assessment-results",
+  "assessment-complete",
+];
+
+const isAssessmentStep = (step: FlowStep): boolean =>
+  ASSESSMENT_STEPS.includes(step);
+
 function flowReducer(state: FlowState, action: FlowAction): FlowState {
   switch (action.type) {
     case "INITIALIZE": {
-      const { subLessonProgress, reviewLetters, subLessonOrder } = action.payload;
-      const { status, reviewCompleted, currentLetterIndex } = subLessonProgress;
+      const { subLessonProgress, reviewLetters, subLessonOrder } =
+        action.payload;
+      const { status, reviewCompleted } = subLessonProgress;
 
       if (status === "completed") {
         return { ...state, step: "already-completed", reviewLetters };
@@ -130,14 +146,14 @@ function flowReducer(state: FlowState, action: FlowAction): FlowState {
           ...state,
           step: reviewLetters.length > 0 ? "review-intro" : "letter-demo",
           reviewLetters,
-          currentLetterIndex: currentLetterIndex ?? 0,
+          currentLetterIndex: 0,
         };
       }
       return {
         ...state,
         step: "letter-demo",
         reviewLetters,
-        currentLetterIndex: currentLetterIndex ?? 0,
+        currentLetterIndex: 0,
       };
     }
 
@@ -156,10 +172,19 @@ function flowReducer(state: FlowState, action: FlowAction): FlowState {
     }
 
     case "START_REVIEW":
-      return { ...state, step: "review-practice", currentReviewIndex: 0, currentReviewResult: null };
+      return {
+        ...state,
+        step: "review-practice",
+        currentReviewIndex: 0,
+        currentReviewResult: null,
+      };
 
     case "REVIEW_ATTEMPT_COMPLETE":
-      return { ...state, step: "review-results", currentReviewResult: action.payload };
+      return {
+        ...state,
+        step: "review-results",
+        currentReviewResult: action.payload,
+      };
 
     case "NEXT_REVIEW_LETTER": {
       const nextIndex = state.currentReviewIndex + 1;
@@ -181,7 +206,11 @@ function flowReducer(state: FlowState, action: FlowAction): FlowState {
       return { ...state, step: "letter-practice", currentAttemptResult: null };
 
     case "PRACTICE_COMPLETE":
-      return { ...state, step: "letter-results", currentAttemptResult: action.payload };
+      return {
+        ...state,
+        step: "letter-results",
+        currentAttemptResult: action.payload,
+      };
 
     case "RETRY_PRACTICE":
       return { ...state, step: "letter-practice", currentAttemptResult: null };
@@ -270,7 +299,11 @@ function flowReducer(state: FlowState, action: FlowAction): FlowState {
 // ── Page ────────────────────────────────────────────────────────────────────
 
 const MAX_RECORDING_TIME = 10;
-const PRACTICE_STEPS: FlowStep[] = ["letter-practice", "review-practice", "assessment-practice"];
+const PRACTICE_STEPS: FlowStep[] = [
+  "letter-practice",
+  "review-practice",
+  "assessment-practice",
+];
 
 export default function SubLessonPage() {
   const router = useRouter();
@@ -287,14 +320,19 @@ export default function SubLessonPage() {
   const subLesson = getSubLesson(subLessonId);
 
   // ── Reducer ──
-  const [state, dispatch] = useReducer(flowReducer, initialFlowState(subLessonId));
+  const [state, dispatch] = useReducer(
+    flowReducer,
+    initialFlowState(subLessonId),
+  );
 
   // ── Recording ephemeral state (outside reducer for stable closures) ──
   const [recordingPhase, setRecordingPhase] = useState<RecordingPhase>("setup");
   const [countdown, setCountdown] = useState(3);
   const [recordingTime, setRecordingTime] = useState(0);
   const [analysisProgress, setAnalysisProgress] = useState(0);
-  const [capturedFrames, setCapturedFrames] = useState<{ id: string; imageBase64: string }[]>([]);
+  const [capturedFrames, setCapturedFrames] = useState<
+    { id: string; imageBase64: string }[]
+  >([]);
 
   // ── Refs ──
   const capturedFramesRef = useRef(capturedFrames);
@@ -306,8 +344,12 @@ export default function SubLessonPage() {
   const initializedRef = useRef(false);
 
   // Keep refs in sync
-  useEffect(() => { capturedFramesRef.current = capturedFrames; }, [capturedFrames]);
-  useEffect(() => { currentStepRef.current = state.step; }, [state.step]);
+  useEffect(() => {
+    capturedFramesRef.current = capturedFrames;
+  }, [capturedFrames]);
+  useEffect(() => {
+    currentStepRef.current = state.step;
+  }, [state.step]);
 
   // ── Hooks ──
   const {
@@ -324,16 +366,20 @@ export default function SubLessonPage() {
 
   const startCameraRef = useRef(startCamera);
   const stopCameraRef = useRef(stopCamera);
-  useEffect(() => { startCameraRef.current = startCamera; }, [startCamera]);
-  useEffect(() => { stopCameraRef.current = stopCamera; }, [stopCamera]);
+  useEffect(() => {
+    startCameraRef.current = startCamera;
+  }, [startCamera]);
+  useEffect(() => {
+    stopCameraRef.current = stopCamera;
+  }, [stopCamera]);
 
   // ── Initialize on mount ──
   useEffect(() => {
     if (!subLesson || initializedRef.current) return;
     initializedRef.current = true;
 
-    const progress = getLessonProgress();
-    const subLessonProgress = progress.subLessons[subLessonId];
+    let progress = getLessonProgress();
+    let subLessonProgress = progress.subLessons[subLessonId];
 
     if (!subLessonProgress) {
       router.replace("/learner/learn/the-alphabet");
@@ -344,14 +390,37 @@ export default function SubLessonPage() {
       return;
     }
 
+    const assessmentReady = isAssessmentStep(subLessonProgress.currentStep);
+    if (subLessonProgress.status === "in-progress" && !assessmentReady) {
+      resetSubLessonProgress(subLessonId);
+      progress = getLessonProgress();
+      subLessonProgress = progress.subLessons[subLessonId];
+    }
+
+    if (
+      subLessonProgress?.currentStep &&
+      isAssessmentStep(subLessonProgress.currentStep)
+    ) {
+      const shuffled = shuffleArray([...subLesson.letters]);
+      dispatch({ type: "START_ASSESSMENT", assessmentLetters: shuffled });
+      return;
+    }
+
     const reviewLetters =
       subLesson.order > 0
-        ? generateReviewSet(getCompletedSubLessonLetterScores(progress, subLessonId), 8)
+        ? generateReviewSet(
+            getCompletedSubLessonLetterScores(progress, subLessonId),
+            8,
+          )
         : [];
 
     dispatch({
       type: "INITIALIZE",
-      payload: { subLessonProgress, reviewLetters, subLessonOrder: subLesson.order },
+      payload: {
+        subLessonProgress,
+        reviewLetters,
+        subLessonOrder: subLesson.order,
+      },
     });
   }, [subLesson, subLessonId, router]);
 
@@ -388,30 +457,68 @@ export default function SubLessonPage() {
         subLessonId,
         state.assessmentScore,
         state.assessmentPassed,
-        state.assessmentResults
+        state.assessmentResults,
       );
       if (state.assessmentPassed) {
         unlockNextSubLesson(subLessonId);
       }
     }
-  }, [state.step, state.assessmentScore, state.assessmentPassed, state.assessmentResults, subLessonId]);
+  }, [
+    state.step,
+    state.assessmentScore,
+    state.assessmentPassed,
+    state.assessmentResults,
+    subLessonId,
+  ]);
 
   // ── Save current letter index for resume ──
   useEffect(() => {
-    if (state.step === "letter-demo" && subLessonId) {
+    if (state.step === "assessment-intro" && subLessonId) {
       updateSubLessonProgress(subLessonId, {
-        currentLetterIndex: state.currentLetterIndex,
-        currentStep: "letter-demo",
+        currentLetterIndex: 0,
+        currentStep: "assessment-intro",
         status: "in-progress",
       });
     }
-  }, [state.step, state.currentLetterIndex, subLessonId]);
+  }, [state.step, subLessonId]);
+
+  const keepProgressRef = useRef(false);
+  useEffect(() => {
+    keepProgressRef.current =
+      isAssessmentStep(state.step) ||
+      state.step === "sub-lesson-complete" ||
+      state.step === "already-completed";
+  }, [state.step]);
+
+  useEffect(() => {
+    const handlePageHide = () => {
+      if (!keepProgressRef.current) {
+        resetSubLessonProgress(subLessonId);
+      }
+    };
+    window.addEventListener("pagehide", handlePageHide);
+    return () => {
+      window.removeEventListener("pagehide", handlePageHide);
+      if (!keepProgressRef.current) {
+        resetSubLessonProgress(subLessonId);
+      }
+    };
+  }, [subLessonId]);
 
   // ── Timer helpers (imperative refs, no useCallback needed) ──
   function clearAllTimersImperative() {
-    if (frameIntervalRef.current) { clearInterval(frameIntervalRef.current); frameIntervalRef.current = null; }
-    if (recordingTimerRef.current) { clearInterval(recordingTimerRef.current); recordingTimerRef.current = null; }
-    if (countdownTimerRef.current) { clearInterval(countdownTimerRef.current); countdownTimerRef.current = null; }
+    if (frameIntervalRef.current) {
+      clearInterval(frameIntervalRef.current);
+      frameIntervalRef.current = null;
+    }
+    if (recordingTimerRef.current) {
+      clearInterval(recordingTimerRef.current);
+      recordingTimerRef.current = null;
+    }
+    if (countdownTimerRef.current) {
+      clearInterval(countdownTimerRef.current);
+      countdownTimerRef.current = null;
+    }
   }
 
   // ── Recording callbacks ──
@@ -473,7 +580,10 @@ export default function SubLessonPage() {
 
     const finalFrame = captureFrame();
     const allFrames = finalFrame
-      ? [...capturedFramesRef.current, { id: `frame_final_${Date.now()}`, imageBase64: finalFrame }]
+      ? [
+          ...capturedFramesRef.current,
+          { id: `frame_final_${Date.now()}`, imageBase64: finalFrame },
+        ]
       : capturedFramesRef.current;
 
     const framesToAnalyze = allFrames.filter((_, i) => i % 2 === 0).slice(0, 5);
@@ -488,7 +598,8 @@ export default function SubLessonPage() {
     const best = getBestPrediction(results);
     const confidence = best?.confidence ?? 0;
     const detectedClass = best?.class ?? "No detection";
-    const isMatch = detectedClass.toLowerCase() === currentLetter().toLowerCase();
+    const isMatch =
+      detectedClass.toLowerCase() === currentLetter().toLowerCase();
 
     // Persist to localStorage
     recordLetterAttempt(subLessonId, currentLetter(), confidence, isMatch);
@@ -507,9 +618,12 @@ export default function SubLessonPage() {
 
     await new Promise((r) => setTimeout(r, 300));
 
-    if (activeStep === "letter-practice") dispatch({ type: "PRACTICE_COMPLETE", payload: result });
-    else if (activeStep === "review-practice") dispatch({ type: "REVIEW_ATTEMPT_COMPLETE", payload: result });
-    else if (activeStep === "assessment-practice") dispatch({ type: "ASSESSMENT_ATTEMPT_COMPLETE", payload: result });
+    if (activeStep === "letter-practice")
+      dispatch({ type: "PRACTICE_COMPLETE", payload: result });
+    else if (activeStep === "review-practice")
+      dispatch({ type: "REVIEW_ATTEMPT_COMPLETE", payload: result });
+    else if (activeStep === "assessment-practice")
+      dispatch({ type: "ASSESSMENT_ATTEMPT_COMPLETE", payload: result });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stopRecording, captureFrame, analyzeMultipleFrames, subLessonId]);
 
@@ -525,8 +639,10 @@ export default function SubLessonPage() {
       aiResults: [],
       isVisualOnly: true,
     };
-    if (activeStep === "letter-practice") dispatch({ type: "PRACTICE_COMPLETE", payload: result });
-    else if (activeStep === "assessment-practice") dispatch({ type: "ASSESSMENT_ATTEMPT_COMPLETE", payload: result });
+    if (activeStep === "letter-practice")
+      dispatch({ type: "PRACTICE_COMPLETE", payload: result });
+    else if (activeStep === "assessment-practice")
+      dispatch({ type: "ASSESSMENT_ATTEMPT_COMPLETE", payload: result });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [subLessonId]);
 
@@ -534,7 +650,11 @@ export default function SubLessonPage() {
   function currentLetter(): string {
     const step = currentStepRef.current;
     if (!subLesson) return "";
-    if (step === "letter-practice" || step === "letter-results" || step === "letter-demo") {
+    if (
+      step === "letter-practice" ||
+      step === "letter-results" ||
+      step === "letter-demo"
+    ) {
       return subLesson.letters[state.currentLetterIndex] ?? "";
     }
     if (step === "review-practice" || step === "review-results") {
@@ -552,12 +672,17 @@ export default function SubLessonPage() {
     const nextIndex = state.currentLetterIndex + 1;
     if (nextIndex >= subLesson.letters.length) {
       // All letters done — go to assessment
+      updateSubLessonProgress(subLessonId, {
+        currentLetterIndex: 0,
+        currentStep: "assessment-intro",
+        status: "in-progress",
+      });
       const shuffled = shuffleArray([...subLesson.letters]);
       dispatch({ type: "START_ASSESSMENT", assessmentLetters: shuffled });
     } else {
       dispatch({ type: "PROCEED_NEXT_LETTER" });
     }
-  }, [subLesson, state.currentLetterIndex]);
+  }, [subLesson, state.currentLetterIndex, subLessonId]);
 
   const handleProceedToSubLessonComplete = useCallback(() => {
     dispatch({ type: "PROCEED_TO_SUB_LESSON_COMPLETE" });
@@ -575,9 +700,16 @@ export default function SubLessonPage() {
     const progress = getLessonProgress();
     const reviewLetters =
       subLesson.order > 0
-        ? generateReviewSet(getCompletedSubLessonLetterScores(progress, subLessonId), 8)
+        ? generateReviewSet(
+            getCompletedSubLessonLetterScores(progress, subLessonId),
+            8,
+          )
         : [];
-    dispatch({ type: "RESTART_FOR_REVIEW", subLessonOrder: subLesson.order, reviewLetters });
+    dispatch({
+      type: "RESTART_FOR_REVIEW",
+      subLessonOrder: subLesson.order,
+      reviewLetters,
+    });
   }, [subLesson, subLessonId]);
 
   // ── Early return if no sub-lesson data ──
@@ -609,7 +741,10 @@ export default function SubLessonPage() {
     return (
       <div className="min-h-screen bg-gray-900 flex items-center justify-center">
         <div className="text-center">
-          <Loader2 size={48} className="text-amber-400 mx-auto mb-4 animate-spin" />
+          <Loader2
+            size={48}
+            className="text-amber-400 mx-auto mb-4 animate-spin"
+          />
           <p className="text-white">Loading sub-lesson...</p>
         </div>
       </div>
@@ -693,8 +828,8 @@ export default function SubLessonPage() {
             </div>
             <h2 className="text-2xl font-bold text-white mb-2">Quick Review</h2>
             <p className="text-gray-400 mb-2">
-              Before learning new signs, let&apos;s warm up with some letters from
-              previous sub-lessons.
+              Before learning new signs, let&apos;s warm up with some letters
+              from previous sub-lessons.
             </p>
             <p className="text-gray-500 text-sm mb-8">
               {state.reviewLetters.length} letters selected based on your
@@ -728,7 +863,9 @@ export default function SubLessonPage() {
       <ReviewSession
         reviewLetters={state.reviewLetters}
         currentIndex={state.currentReviewIndex}
-        currentResult={state.step === "review-results" ? state.currentReviewResult : null}
+        currentResult={
+          state.step === "review-results" ? state.currentReviewResult : null
+        }
         {...cameraPracticeProps}
         onNextLetter={() => dispatch({ type: "NEXT_REVIEW_LETTER" })}
       />
@@ -740,7 +877,9 @@ export default function SubLessonPage() {
       <div className="min-h-screen bg-gradient-to-b from-blue-900 via-gray-900 to-gray-900 flex flex-col items-center justify-center px-6">
         <div className="text-center">
           <CheckCircle size={60} className="text-blue-400 mx-auto mb-4" />
-          <h2 className="text-2xl font-bold text-white mb-2">Review Complete!</h2>
+          <h2 className="text-2xl font-bold text-white mb-2">
+            Review Complete!
+          </h2>
           <p className="text-gray-400 mb-8">
             Great warm-up! Now let&apos;s learn some new signs.
           </p>
@@ -835,7 +974,8 @@ export default function SubLessonPage() {
             </h2>
             <p className="text-gray-400 mb-2">
               Sign each letter to test what you&apos;ve learned. You need{" "}
-              <span className="text-purple-300 font-semibold">60%</span> to pass.
+              <span className="text-purple-300 font-semibold">60%</span> to
+              pass.
             </p>
             <p className="text-gray-500 text-sm mb-6">
               {state.assessmentLetters.length} letters in random order
@@ -863,12 +1003,19 @@ export default function SubLessonPage() {
     );
   }
 
-  if (state.step === "assessment-practice" || state.step === "assessment-results") {
+  if (
+    state.step === "assessment-practice" ||
+    state.step === "assessment-results"
+  ) {
     return (
       <AssessmentStep
         assessmentLetters={state.assessmentLetters}
         currentIndex={state.currentAssessmentIndex}
-        currentResult={state.step === "assessment-results" ? state.currentAssessmentResult : null}
+        currentResult={
+          state.step === "assessment-results"
+            ? state.currentAssessmentResult
+            : null
+        }
         {...cameraPracticeProps}
         onNextLetter={() => dispatch({ type: "NEXT_ASSESSMENT_LETTER" })}
       />
@@ -916,7 +1063,13 @@ export default function SubLessonPage() {
             <div className="mb-6">
               <div className="flex justify-between text-xs text-gray-500 mb-1">
                 <span>Score</span>
-                <span className={state.assessmentPassed ? "text-green-600 font-bold" : "text-red-500 font-bold"}>
+                <span
+                  className={
+                    state.assessmentPassed
+                      ? "text-green-600 font-bold"
+                      : "text-red-500 font-bold"
+                  }
+                >
                   {percent}%
                 </span>
               </div>
@@ -988,7 +1141,11 @@ export default function SubLessonPage() {
             {subLesson?.letters.join(" · ")}
           </p>
           <p className="text-gray-400 text-sm mb-8">
-            You&apos;ve mastered the <span className="text-white font-semibold">{subLesson?.family}</span> signs.
+            You&apos;ve mastered the{" "}
+            <span className="text-white font-semibold">
+              {subLesson?.family}
+            </span>{" "}
+            signs.
             {nextSL ? " Keep going!" : " You've completed all sub-lessons!"}
           </p>
 

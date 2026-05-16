@@ -3,7 +3,11 @@ import type { AIResult } from "@/lib/session";
 
 const LESSON_PROGRESS_KEY = "signsay_lesson_progress";
 
-export type SubLessonStatus = "locked" | "available" | "in-progress" | "completed";
+export type SubLessonStatus =
+  | "locked"
+  | "available"
+  | "in-progress"
+  | "completed";
 
 export type FlowStep =
   | "loading"
@@ -63,7 +67,7 @@ export interface ActiveAttemptResult {
 
 function defaultSubLessonProgress(
   subLessonId: string,
-  status: SubLessonStatus
+  status: SubLessonStatus,
 ): SubLessonProgress {
   return {
     subLessonId,
@@ -84,7 +88,7 @@ function defaultLessonProgress(): LessonProgress {
   alphabetLesson.subLessons.forEach((sl, idx) => {
     subLessons[sl.id] = defaultSubLessonProgress(
       sl.id,
-      idx === 0 ? "available" : "locked"
+      idx === 0 ? "available" : "locked",
     );
   });
   return {
@@ -112,7 +116,7 @@ export function getLessonProgress(): LessonProgress {
       if (!parsed.subLessons[sl.id]) {
         parsed.subLessons[sl.id] = defaultSubLessonProgress(
           sl.id,
-          idx === 0 ? "available" : "locked"
+          idx === 0 ? "available" : "locked",
         );
       }
     });
@@ -137,7 +141,7 @@ export function getSubLessonProgress(id: string): SubLessonProgress | null {
 
 export function updateSubLessonProgress(
   id: string,
-  update: Partial<SubLessonProgress>
+  update: Partial<SubLessonProgress>,
 ): LessonProgress {
   const progress = getLessonProgress();
   if (progress.subLessons[id]) {
@@ -147,11 +151,27 @@ export function updateSubLessonProgress(
   return progress;
 }
 
+export function resetSubLessonProgress(subLessonId: string): LessonProgress {
+  const progress = getLessonProgress();
+  const current = progress.subLessons[subLessonId];
+  if (!current || current.status === "completed") return progress;
+
+  const nextStatus: SubLessonStatus =
+    current.status === "locked" ? "locked" : "available";
+
+  progress.subLessons[subLessonId] = defaultSubLessonProgress(
+    subLessonId,
+    nextStatus,
+  );
+  saveLessonProgress(progress);
+  return progress;
+}
+
 export function recordLetterAttempt(
   subLessonId: string,
   letter: string,
   confidence: number,
-  isMatch: boolean
+  isMatch: boolean,
 ): LessonProgress {
   const progress = getLessonProgress();
   const sub = progress.subLessons[subLessonId];
@@ -183,7 +203,7 @@ export function completeSubLesson(
   subLessonId: string,
   assessmentScore: number,
   passed: boolean,
-  assessmentLetterResults: Record<string, number>
+  assessmentLetterResults: Record<string, number>,
 ): LessonProgress {
   const progress = getLessonProgress();
   const sub = progress.subLessons[subLessonId];
@@ -218,7 +238,7 @@ export function unlockNextSubLesson(currentId: string): LessonProgress {
 }
 
 export function getAllLetterScores(
-  progress: LessonProgress
+  progress: LessonProgress,
 ): Record<string, LetterScore> {
   const all: Record<string, LetterScore> = {};
   Object.values(progress.subLessons).forEach((sub) => {
@@ -231,7 +251,7 @@ export function getAllLetterScores(
 
 export function getCompletedSubLessonLetterScores(
   progress: LessonProgress,
-  excludeSubLessonId: string
+  excludeSubLessonId: string,
 ): Record<string, LetterScore> {
   const all: Record<string, LetterScore> = {};
   Object.values(progress.subLessons).forEach((sub) => {
@@ -244,7 +264,7 @@ export function getCompletedSubLessonLetterScores(
 
 export function generateReviewSet(
   letterScores: Record<string, LetterScore>,
-  count = 8
+  count = 8,
 ): string[] {
   const pool = Object.values(letterScores)
     .filter((ls) => !ls.letter.startsWith("NG")) // visual-only letters don't need review
@@ -276,7 +296,7 @@ export function generateReviewSet(
 
 export function recordFinalAssessment(
   score: number,
-  passed: boolean
+  passed: boolean,
 ): LessonProgress {
   const progress = getLessonProgress();
   progress.finalAssessmentPassed = passed;
@@ -294,7 +314,7 @@ export function markCertificateGenerated(): LessonProgress {
 
 export function areAllSubLessonsComplete(progress: LessonProgress): boolean {
   return alphabetLesson.subLessons.every(
-    (sl) => progress.subLessons[sl.id]?.status === "completed"
+    (sl) => progress.subLessons[sl.id]?.status === "completed",
   );
 }
 
@@ -306,7 +326,7 @@ export function getOverallProgressPercent(progress: LessonProgress): number {
 }
 
 export function getFirstAvailableSubLesson(
-  progress: LessonProgress
+  progress: LessonProgress,
 ): string | null {
   for (const sl of alphabetLesson.subLessons) {
     const sub = progress.subLessons[sl.id];
