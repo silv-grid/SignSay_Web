@@ -5,3 +5,4 @@ export {
   calculateOverallConfidence,
   checkSignMatch,
 } from "./useAIAnalysis";
+export { useUserProfile } from "./useUserProfile";

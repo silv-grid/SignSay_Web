@@ -1,17 +1,18 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ProgressRing } from "@/components/ui/progress";
 import { Avatar } from "@/components/ui/avatar";
-import { currentUser, continuelearningCourses } from "@/lib/constants";
+import { continuelearningCourses } from "@/lib/constants";
+import { useUserProfile } from "@/lib/hooks";
 import {
   Play,
   Sparkles,
   MessageCircle,
   Lock,
   ChevronRight,
-  Flame,
   Trophy,
   Zap,
   BookOpen,
@@ -20,8 +21,31 @@ import {
   ArrowRight,
 } from "lucide-react";
 import Link from "next/link";
+import {
+  getLessonProgress,
+  getOverallProgressPercent,
+  type LessonProgress,
+} from "@/lib/lesson-progress";
+import { alphabetLesson } from "@/lib/constants/lessons";
 
 export default function LearnerHomePage() {
+  const [progress, setProgress] = useState<LessonProgress | null>(null);
+  const profile = useUserProfile();
+
+  useEffect(() => {
+    setProgress(getLessonProgress());
+  }, []);
+
+  const displayName = profile?.name ?? "Guest";
+  const overallProgress = progress ? getOverallProgressPercent(progress) : 0;
+
+  const completedCount = progress
+    ? Object.values(progress.subLessons).filter((s) => s.status === "completed")
+        .length
+    : 0;
+
+  const resumeHref = "/learner/learn/the-alphabet";
+
   return (
     <div className="min-h-screen bg-white">
       {/* Hero Section with Gradient Background */}
@@ -34,33 +58,21 @@ export default function LearnerHomePage() {
         <header className="px-5 pt-6 pb-4 relative z-10 animate-fade-in">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="relative">
-                <Avatar
-                  size="md"
-                  fallback={currentUser.name}
-                  className="ring-2 ring-primary/20 ring-offset-2"
-                />
-                <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-secondary rounded-full border-2 border-white flex items-center justify-center">
-                  <Flame size={10} className="text-white" />
-                </div>
-              </div>
+              <Avatar
+                size="md"
+                fallback={displayName}
+                className="ring-2 ring-primary/20 ring-offset-2"
+              />
               <div>
                 <p className="text-xs text-primary font-medium uppercase tracking-wider">
                   Mabuhay,
                 </p>
                 <h1 className="text-xl font-bold text-foreground">
-                  {currentUser.name}
+                  {displayName}
                 </h1>
               </div>
             </div>
             <div className="flex items-center gap-2">
-              {/* Streak Badge */}
-              <div className="flex items-center gap-1 bg-secondary/10 px-3 py-1.5 rounded-full">
-                <Flame size={14} className="text-secondary" />
-                <span className="text-xs font-bold text-secondary-dark">
-                  {currentUser.streak}
-                </span>
-              </div>
               {/* Status Toggle */}
               <div className="flex items-center gap-2 bg-white/80 backdrop-blur-sm px-3 py-1.5 rounded-full shadow-soft">
                 <span className="w-2 h-2 rounded-full bg-gray-400"></span>
@@ -83,7 +95,7 @@ export default function LearnerHomePage() {
                   Current Level
                 </span>
                 <span className="text-sm font-semibold text-foreground">
-                  {currentUser.currentLevel}
+                  {profile?.role ?? "Learner"}
                 </span>
               </div>
             </div>
@@ -100,7 +112,7 @@ export default function LearnerHomePage() {
 
           <div className="relative">
             <ProgressRing
-              progress={currentUser.overallProgress}
+              progress={overallProgress}
               size={160}
               strokeWidth={12}
               color="primary"
@@ -234,7 +246,7 @@ export default function LearnerHomePage() {
             <div className="flex items-center justify-center gap-1 mb-1">
               <Trophy size={16} className="text-secondary" />
               <span className="text-xl font-bold text-foreground">
-                {currentUser.lessonsCompleted}
+                {completedCount}
               </span>
             </div>
             <span className="text-xs text-muted">Lessons Done</span>
@@ -242,19 +254,9 @@ export default function LearnerHomePage() {
           <div className="w-px h-10 bg-border" />
           <div className="text-center flex-1">
             <div className="flex items-center justify-center gap-1 mb-1">
-              <Flame size={16} className="text-secondary" />
-              <span className="text-xl font-bold text-foreground">
-                {currentUser.streak}
-              </span>
-            </div>
-            <span className="text-xs text-muted">Day Streak</span>
-          </div>
-          <div className="w-px h-10 bg-border" />
-          <div className="text-center flex-1">
-            <div className="flex items-center justify-center gap-1 mb-1">
               <Zap size={16} className="text-primary" />
               <span className="text-xl font-bold text-foreground">
-                {currentUser.daysActive}
+                {completedCount}
               </span>
             </div>
             <span className="text-xs text-muted">Days Active</span>
@@ -301,12 +303,17 @@ export default function LearnerHomePage() {
                   The Alphabet
                 </p>
                 <h3 className="font-semibold text-foreground text-sm truncate mb-1">
-                  Lesson 1/5
+                  Sub-lesson {completedCount + 1} of{" "}
+                  {alphabetLesson.subLessons.length}
                 </h3>
-                <p className="text-xs text-muted">Start from Lesson 1</p>
+                <p className="text-xs text-muted">
+                  {progress
+                    ? "Continue where you left off"
+                    : "Start from Lesson 1"}
+                </p>
               </div>
               <div className="shrink-0">
-                <Link href="/learner/learn/alphabet" className="inline-block">
+                <Link href={resumeHref} className="inline-block">
                   <button className="px-4 py-2 rounded-full bg-primary text-white font-semibold text-xs shadow hover:bg-primary-dark transition">
                     Resume
                   </button>

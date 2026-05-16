@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
   getLessonProgress,
-  getFirstAvailableSubLesson,
   areAllSubLessonsComplete,
   type LessonProgress,
 } from "@/lib/lesson-progress";
@@ -18,7 +17,7 @@ export default function LearnPage() {
       weekday: "long",
       month: "short",
       day: "numeric",
-    })
+    }),
   );
 
   useEffect(() => {
@@ -26,20 +25,18 @@ export default function LearnPage() {
   }, []);
 
   const completedSubLessons = progress
-    ? Object.values(progress.subLessons).filter((s) => s.status === "completed").length
+    ? Object.values(progress.subLessons).filter((s) => s.status === "completed")
+        .length
     : 0;
   const totalSubLessons = alphabetLesson.subLessons.length;
   const certPercent = progress?.finalAssessmentPassed
     ? 100
     : Math.round((completedSubLessons / totalSubLessons) * 80); // max 80% without final assessment
 
-  const allSubLessonsDone = progress ? areAllSubLessonsComplete(progress) : false;
-  const firstAvailable = progress ? getFirstAvailableSubLesson(progress) : null;
-  const continueHref = firstAvailable
-    ? `/learner/learn/the-alphabet/${firstAvailable}`
-    : allSubLessonsDone
-      ? "/learner/learn/the-alphabet/final-assessment"
-      : "/learner/learn/the-alphabet";
+  const allSubLessonsDone = progress
+    ? areAllSubLessonsComplete(progress)
+    : false;
+  const continueHref = "/learner/learn/the-alphabet";
 
   const currentModuleStatus =
     completedSubLessons === 0
@@ -52,7 +49,12 @@ export default function LearnPage() {
     {
       title: "The Alphabet",
       href: "/learner/learn/the-alphabet",
-      status: currentModuleStatus === "completed" ? "completed" : completedSubLessons > 0 ? "resume" : "resume",
+      status:
+        currentModuleStatus === "completed"
+          ? "completed"
+          : completedSubLessons > 0
+            ? "resume"
+            : "resume",
       subLessons: completedSubLessons,
       totalSubLessons,
     },
@@ -74,10 +76,6 @@ export default function LearnPage() {
             <p className="text-sm text-gray-500 mt-1">{today}</p>
           </div>
           <div className="flex items-center gap-2">
-            <div className="flex items-center gap-1 bg-yellow-100 px-3 py-1 rounded-full">
-              <span className="text-amber-500 font-bold">🔥</span>
-              <span className="font-semibold text-yellow-700">12</span>
-            </div>
             <button className="w-10 h-10 rounded-full bg-white shadow-sm border border-gray-100 flex items-center justify-center hover:bg-gray-50 transition-colors">
               <span className="text-gray-500">👤</span>
             </button>
@@ -103,7 +101,9 @@ export default function LearnPage() {
                 <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-semibold">
                   Level 1
                 </span>
-                <span className="text-xs text-gray-500">{certPercent}% Complete</span>
+                <span className="text-xs text-gray-500">
+                  {certPercent}% Complete
+                </span>
               </div>
               <div className="w-full bg-gray-100 rounded-full h-2 mt-2">
                 <div
@@ -123,7 +123,11 @@ export default function LearnPage() {
           <div className="bg-yellow-50 rounded-2xl p-4 flex items-center gap-4 shadow border border-yellow-100 mb-4 cursor-pointer">
             <div className="flex-1 min-w-0">
               <p className="text-xs font-bold text-green-600 uppercase mb-1">
-                {currentModuleStatus === "completed" ? "Completed" : currentModuleStatus === "start" ? "Start" : "Continue"}
+                {currentModuleStatus === "completed"
+                  ? "Completed"
+                  : currentModuleStatus === "start"
+                    ? "Start"
+                    : "Continue"}
               </p>
               <h2 className="text-lg font-bold text-gray-900 truncate">
                 Module 1: The Alphabet
@@ -155,24 +159,42 @@ export default function LearnPage() {
             <div
               key={item.title}
               className={`flex items-center gap-3 p-3 rounded-2xl ${
-                item.status === "locked" ? "bg-gray-50 text-gray-400" : "bg-white"
+                item.status === "locked"
+                  ? "bg-gray-50 text-gray-400"
+                  : "bg-white"
               } border ${
-                item.status === "resume" ? "border-yellow-300" : item.status === "completed" ? "border-green-200" : "border-gray-100"
+                item.status === "resume"
+                  ? "border-yellow-300"
+                  : item.status === "completed"
+                    ? "border-green-200"
+                    : "border-gray-100"
               } shadow-sm relative`}
             >
               <div className="flex flex-col items-center">
-                {item.status === "completed" && <span className="text-green-500 text-xl">✔️</span>}
-                {item.status === "resume" && <span className="text-yellow-400 text-xl">✋</span>}
-                {item.status === "locked" && <span className="text-gray-300 text-xl">🔒</span>}
+                {item.status === "completed" && (
+                  <span className="text-green-500 text-xl">✔️</span>
+                )}
+                {item.status === "resume" && (
+                  <span className="text-yellow-400 text-xl">✋</span>
+                )}
+                {item.status === "locked" && (
+                  <span className="text-gray-300 text-xl">🔒</span>
+                )}
                 {idx < path.length - 1 && (
-                  <div className={`w-1 h-8 ${item.status === "locked" ? "bg-gray-200" : "bg-green-200"} mx-auto`} />
+                  <div
+                    className={`w-1 h-8 ${item.status === "locked" ? "bg-gray-200" : "bg-green-200"} mx-auto`}
+                  />
                 )}
               </div>
               <div className="flex-1 min-w-0">
-                <h4 className={`font-semibold ${item.status === "locked" ? "text-gray-400" : "text-gray-900"}`}>
+                <h4
+                  className={`font-semibold ${item.status === "locked" ? "text-gray-400" : "text-gray-900"}`}
+                >
                   {item.title}
                   {"optional" in item && item.optional && (
-                    <span className="text-xs text-gray-400 ml-1">· Optional</span>
+                    <span className="text-xs text-gray-400 ml-1">
+                      · Optional
+                    </span>
                   )}
                 </h4>
                 {item.status === "resume" && "subLessons" in item && (
@@ -181,11 +203,14 @@ export default function LearnPage() {
                   </span>
                 )}
                 {item.status === "completed" && (
-                  <span className="text-green-600 text-xs font-semibold">Completed</span>
+                  <span className="text-green-600 text-xs font-semibold">
+                    Completed
+                  </span>
                 )}
                 {item.status === "locked" && (
                   <span className="text-gray-400 text-xs">
-                    Locked{"optional" in item && item.optional ? " · Optional" : ""}
+                    Locked
+                    {"optional" in item && item.optional ? " · Optional" : ""}
                   </span>
                 )}
               </div>

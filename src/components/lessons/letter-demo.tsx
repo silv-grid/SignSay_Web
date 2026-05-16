@@ -24,14 +24,15 @@ export function LetterDemo({
       <div className="w-full h-1 bg-gray-700">
         <div
           className="h-full bg-amber-400 transition-all duration-500"
-          style={{ width: `${((letterIndex) / totalLetters) * 100}%` }}
+          style={{ width: `${(letterIndex / totalLetters) * 100}%` }}
         />
       </div>
 
       {/* Step indicator */}
       <div className="px-4 pt-3 pb-1">
         <p className="text-gray-400 text-xs text-center">
-          Sub-lesson {subLessonNumber} · Letter {letterIndex + 1} of {totalLetters}
+          Sub-lesson {subLessonNumber} · Letter {letterIndex + 1} of{" "}
+          {totalLetters}
         </p>
       </div>
 
@@ -42,9 +43,11 @@ export function LetterDemo({
           <div className="absolute top-3 left-3 z-10">
             <div className="flex items-center gap-2 bg-black/60 backdrop-blur-sm rounded-full px-3 py-1.5">
               <div className="w-6 h-6 rounded-full bg-gradient-to-br from-green-400 to-green-600 flex items-center justify-center">
-                <span className="text-white text-xs font-bold">M</span>
+                <span className="text-white text-xs font-bold">I</span>
               </div>
-              <span className="text-white text-xs font-medium">Instructor: Maria</span>
+              <span className="text-white text-xs font-medium">
+                Instructor: Ian
+              </span>
             </div>
           </div>
 
@@ -70,7 +73,11 @@ export function LetterDemo({
             {/* Play button overlay */}
             <div className="absolute inset-0 flex items-center justify-center">
               <div className="w-16 h-16 rounded-full bg-gradient-to-r from-amber-500 to-amber-400 flex items-center justify-center shadow-xl opacity-80">
-                <Play size={28} className="text-white ml-1" fill="currentColor" />
+                <Play
+                  size={28}
+                  className="text-white ml-1"
+                  fill="currentColor"
+                />
               </div>
             </div>
           </div>

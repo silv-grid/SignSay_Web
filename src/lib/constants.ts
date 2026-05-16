@@ -66,7 +66,7 @@ export const certificationPaths = [
     progress: 10,
     totalModules: 12,
     completedModules: 1,
-  status: "in-progress" as CertificationStatus,
+    status: "in-progress" as CertificationStatus,
   },
   {
     id: "intermediate-fsl",
@@ -75,7 +75,7 @@ export const certificationPaths = [
     progress: 0,
     totalModules: 12,
     completedModules: 0,
-  status: "locked" as CertificationStatus,
+    status: "locked" as CertificationStatus,
     requirement: "Complete previous certification to unlock",
   },
   {
@@ -85,7 +85,7 @@ export const certificationPaths = [
     progress: 0,
     totalModules: 15,
     completedModules: 0,
-  status: "locked" as CertificationStatus,
+    status: "locked" as CertificationStatus,
     requirement: "Complete previous certification to unlock",
   },
 ];
@@ -165,7 +165,7 @@ export const liveSessions = [
   {
     id: "basic-conversation",
     title: "Basic Conversation",
-    instructor: "Teacher Ana",
+    instructor: "Ian",
     level: "Beginner",
     participants: 24,
     endsIn: "10m",
@@ -175,7 +175,7 @@ export const liveSessions = [
   {
     id: "medical-terms",
     title: "Medical T...",
-    instructor: "Dr. Mark",
+    instructor: "Ian",
     participants: 12,
     image: "/images/session2.jpg",
     isLive: true,
@@ -185,7 +185,7 @@ export const liveSessions = [
 export const mentors = [
   {
     id: "sarah-jenkins",
-    name: "Sarah Jenkins",
+    name: "Ian",
     specialization: "Specializes in Healthcare FSL",
     tags: ["Medical", "Patient Care"],
     rating: 4.9,
@@ -193,7 +193,7 @@ export const mentors = [
   },
   {
     id: "miguel-santos",
-    name: "Miguel Santos",
+    name: "Ian",
     specialization: "Early Childhood Education",
     tags: ["Kids", "Storytelling"],
     rating: 4.8,
@@ -254,7 +254,7 @@ export const currentLesson = {
   id: "hospital-greetings",
   title: "Hospital Greetings",
   lessonNumber: "Lesson 5 of 5",
-  instructor: "Instructor: Maria",
+  instructor: "Instructor: Ian",
   signTitle: "Hospital Check-up",
   signDescription: "Focus on your hand shape and facial expression.",
   videoDuration: "0:02",

@@ -66,7 +66,7 @@ export default function CertificatePage() {
         }
       `}</style>
 
-      <div className="min-h-screen bg-gradient-to-b from-amber-50 via-white to-amber-50/30 pb-24">
+      <div className="min-h-screen bg-gradient-to-b from-amber-50 via-white to-amber-50/30 pb-6">
         {/* Header */}
         <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-xl border-b border-gray-100 print:hidden">
           <div className="px-5 py-4 flex items-center justify-between">

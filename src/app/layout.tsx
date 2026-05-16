@@ -28,7 +28,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
-  themeColor: "#166534",
+  themeColor: "#cfe8d5",
 };
 
 export default function RootLayout({
@@ -37,14 +37,19 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" style={{ height: "100%" }}>
       <head>
         <link rel="icon" href="/logo/favicon.ico" type="image/x-icon" />
       </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-white`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        style={{ height: "100%" }}
       >
-        <div className="mobile-container bg-white">{children}</div>
+        <div className="app-frame">
+          <div className="app-card">
+            {children}
+          </div>
+        </div>
       </body>
     </html>
   );

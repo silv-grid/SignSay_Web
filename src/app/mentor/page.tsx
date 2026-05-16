@@ -46,14 +46,10 @@ export default function MentorDashboardPage() {
       {/* Header */}
       <header className="px-5 pt-6 pb-4 bg-primary text-white rounded-b-3xl">
         <div className="flex items-center gap-3 mb-4">
-          <Avatar
-            size="lg"
-            fallback="SJ"
-            className="border-2 border-white/30"
-          />
+          <Avatar size="lg" fallback="I" className="border-2 border-white/30" />
           <div>
             <p className="text-white/80 text-sm">Welcome back,</p>
-            <h1 className="text-xl font-semibold">Sarah Jenkins</h1>
+            <h1 className="text-xl font-semibold">Ian</h1>
           </div>
         </div>
 
@@ -122,9 +118,7 @@ export default function MentorDashboardPage() {
       {/* Upcoming Sessions */}
       <section className="px-5 pb-4">
         <div className="flex items-center justify-between mb-3">
-          <h2 className="font-semibold text-foreground">
-            Upcoming Sessions
-          </h2>
+          <h2 className="font-semibold text-foreground">Upcoming Sessions</h2>
           <Link
             href="/mentor/sessions"
             className="text-sm text-primary font-medium flex items-center gap-1"
@@ -145,9 +139,7 @@ export default function MentorDashboardPage() {
                     <p className="font-medium text-foreground">
                       {session.learner}
                     </p>
-                    <p className="text-xs text-muted">
-                      {session.topic}
-                    </p>
+                    <p className="text-xs text-muted">{session.topic}</p>
                   </div>
                 </div>
                 <div className="text-right">
@@ -165,9 +157,7 @@ export default function MentorDashboardPage() {
       {/* Recent Questions */}
       <section className="px-5 pb-4">
         <div className="flex items-center justify-between mb-3">
-          <h2 className="font-semibold text-foreground">
-            Recent Questions
-          </h2>
+          <h2 className="font-semibold text-foreground">Recent Questions</h2>
           <Link
             href="/mentor/forum"
             className="text-sm text-primary font-medium flex items-center gap-1"
@@ -208,9 +198,7 @@ export default function MentorDashboardPage() {
       {/* Mentee Progress Overview */}
       <section className="px-5 pb-8">
         <div className="flex items-center justify-between mb-3">
-          <h2 className="font-semibold text-foreground">
-            Mentee Progress
-          </h2>
+          <h2 className="font-semibold text-foreground">Mentee Progress</h2>
         </div>
 
         <Card variant="filled" padding="lg">

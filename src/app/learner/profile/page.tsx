@@ -1,11 +1,10 @@
 "use client";
 
-import { currentUser, certificates } from "@/lib/constants";
+import { certificates } from "@/lib/constants";
 import {
   ChevronRight,
   Download,
   Wifi,
-  Accessibility,
   Bell,
   LogOut,
   Award,
@@ -15,10 +14,33 @@ import {
   Calendar,
 } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useUserProfile } from "@/lib/hooks";
+import { formatMemberSince } from "@/lib/user-profile";
+import {
+  getLessonProgress,
+  getOverallProgressPercent,
+} from "@/lib/lesson-progress";
 
 export default function ProfilePage() {
   const [offlineMode, setOfflineMode] = useState(false);
+  const profile = useUserProfile();
+  const [lessonsCompleted, setLessonsCompleted] = useState(0);
+
+  useEffect(() => {
+    const p = getLessonProgress();
+    const done = Object.values(p.subLessons).filter(
+      (s) => s.status === "completed",
+    ).length;
+    setLessonsCompleted(done);
+  }, []);
+
+  const displayName = profile?.name ?? "Guest";
+  const fullName = profile?.fullName ?? "Guest";
+  const role = profile?.role ?? "Learner";
+  const memberSince = profile
+    ? formatMemberSince(profile.memberSince)
+    : "Recently";
 
   return (
     <div className="min-h-screen bg-linear-to-b from-green-50/50 to-white animate-fade-in">
@@ -45,7 +67,7 @@ export default function ProfilePage() {
           {/* Avatar with Edit Button */}
           <div className="relative mb-4">
             <div className="w-28 h-28 rounded-full bg-linear-to-br from-green-400 to-green-600 flex items-center justify-center text-white text-4xl font-bold shadow-lg shadow-green-200">
-              {currentUser.name.charAt(0)}
+              {displayName.charAt(0).toUpperCase()}
             </div>
             {/* Camera Edit Button */}
             <button className="absolute bottom-0 right-0 w-9 h-9 rounded-full bg-white shadow-md border border-gray-100 flex items-center justify-center hover:bg-gray-50 transition-colors">
@@ -53,14 +75,12 @@ export default function ProfilePage() {
             </button>
           </div>
 
-          <h2 className="text-2xl font-bold text-gray-900">
-            {currentUser.fullName}
-          </h2>
+          <h2 className="text-2xl font-bold text-gray-900">{fullName}</h2>
           <span className="mt-2 px-4 py-1.5 bg-linear-to-r from-amber-100 to-yellow-100 text-amber-700 text-sm font-semibold rounded-full border border-yellow-200">
-            {currentUser.role}
+            {role.toUpperCase()}
           </span>
           <p className="text-sm text-gray-500 mt-3">
-            Member since {currentUser.memberSince}
+            Member since {memberSince}
           </p>
         </div>
 
@@ -87,7 +107,7 @@ export default function ProfilePage() {
                   fill="none"
                   strokeLinecap="round"
                   strokeDasharray={`${2 * Math.PI * 32}`}
-                  strokeDashoffset={`${2 * Math.PI * 32 * (1 - Math.min(currentUser.lessonsCompleted / 50, 1))}`}
+                  strokeDashoffset={`${2 * Math.PI * 32 * (1 - Math.min(lessonsCompleted / 50, 1))}`}
                   className="transition-all duration-1000"
                 />
                 <defs>
@@ -106,7 +126,7 @@ export default function ProfilePage() {
               <div className="absolute inset-0 flex flex-col items-center justify-center">
                 <BookOpen size={16} className="text-green-600 mb-0.5" />
                 <span className="text-lg font-bold text-gray-900">
-                  {currentUser.lessonsCompleted}
+                  {lessonsCompleted}
                 </span>
               </div>
             </div>
@@ -136,7 +156,7 @@ export default function ProfilePage() {
                   fill="none"
                   strokeLinecap="round"
                   strokeDasharray={`${2 * Math.PI * 32}`}
-                  strokeDashoffset={`${2 * Math.PI * 32 * (1 - Math.min(currentUser.daysActive / 100, 1))}`}
+                  strokeDashoffset={`${2 * Math.PI * 32 * (1 - Math.min(lessonsCompleted / 10, 1))}`}
                   className="transition-all duration-1000"
                 />
                 <defs>
@@ -155,7 +175,7 @@ export default function ProfilePage() {
               <div className="absolute inset-0 flex flex-col items-center justify-center">
                 <Calendar size={16} className="text-amber-600 mb-0.5" />
                 <span className="text-lg font-bold text-gray-900">
-                  {currentUser.daysActive}
+                  {lessonsCompleted}
                 </span>
               </div>
             </div>
