@@ -45,6 +45,7 @@ export interface SubLessonProgress {
   assessmentScore: number;
   assessmentLetterResults: Record<string, number>;
   completedAt?: string;
+  lastActiveAt?: string;
 }
 
 export interface LessonProgress {
@@ -195,6 +196,8 @@ export function recordLetterAttempt(
     sub.status = "in-progress";
   }
 
+  sub.lastActiveAt = new Date().toISOString();
+
   saveLessonProgress(progress);
   return progress;
 }
@@ -216,6 +219,8 @@ export function completeSubLesson(
     sub.status = "completed";
     sub.completedAt = new Date().toISOString();
   }
+
+  sub.lastActiveAt = new Date().toISOString();
 
   saveLessonProgress(progress);
   return progress;
@@ -319,10 +324,40 @@ export function areAllSubLessonsComplete(progress: LessonProgress): boolean {
 }
 
 export function getOverallProgressPercent(progress: LessonProgress): number {
-  const total = getAllLetters().filter((l) => l !== "NG").length + 1; // +1 for Ng
-  const allScores = getAllLetterScores(progress);
-  const done = Object.values(allScores).filter((s) => s.isCompleted).length;
-  return Math.round((done / total) * 100);
+  const subLessons = alphabetLesson.subLessons;
+  const N = subLessons.length;
+  if (N === 0) return 0;
+
+  let earned = 0;
+  for (const sl of subLessons) {
+    const sub = progress.subLessons[sl.id];
+    if (!sub) continue;
+    const activityScore =
+      sl.letters.length > 0 ? sub.lettersCompleted.length / sl.letters.length : 0;
+    const assessmentScore = sub.assessmentPassed ? 1 : 0;
+    earned += activityScore + assessmentScore;
+  }
+
+  return Math.round((earned / (2 * N)) * 100);
+}
+
+export function getLatestActiveSubLesson(
+  progress: LessonProgress,
+): string | null {
+  let latestId: string | null = null;
+  let latestTime = "";
+
+  for (const sl of alphabetLesson.subLessons) {
+    const sub = progress.subLessons[sl.id];
+    if (!sub || sub.status === "locked") continue;
+    const t = sub.lastActiveAt ?? sub.completedAt ?? "";
+    if (t > latestTime) {
+      latestTime = t;
+      latestId = sl.id;
+    }
+  }
+
+  return latestId ?? getFirstAvailableSubLesson(progress);
 }
 
 export function getFirstAvailableSubLesson(

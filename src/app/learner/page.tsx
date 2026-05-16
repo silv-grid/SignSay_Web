@@ -24,6 +24,7 @@ import Link from "next/link";
 import {
   getLessonProgress,
   getOverallProgressPercent,
+  getLatestActiveSubLesson,
   type LessonProgress,
 } from "@/lib/lesson-progress";
 import { alphabetLesson } from "@/lib/constants/lessons";
@@ -44,7 +45,14 @@ export default function LearnerHomePage() {
         .length
     : 0;
 
-  const resumeHref = "/learner/learn/the-alphabet";
+  const latestSubLessonId = progress ? getLatestActiveSubLesson(progress) : null;
+  const latestSubLesson = latestSubLessonId
+    ? alphabetLesson.subLessons.find((sl) => sl.id === latestSubLessonId) ?? null
+    : null;
+
+  const resumeHref = latestSubLessonId
+    ? `/learner/learn/the-alphabet/${latestSubLessonId}`
+    : "/learner/learn/the-alphabet";
 
   return (
     <div className="min-h-screen bg-white">
@@ -300,15 +308,14 @@ export default function LearnerHomePage() {
               {/* Course Info */}
               <div className="flex-1 min-w-0">
                 <p className="text-[10px] text-primary font-bold uppercase tracking-wider mb-0.5">
-                  The Alphabet
+                  Sub-lesson {latestSubLesson?.number ?? "1.1"} · The Alphabet
                 </p>
                 <h3 className="font-semibold text-foreground text-sm truncate mb-1">
-                  Sub-lesson {completedCount + 1} of{" "}
-                  {alphabetLesson.subLessons.length}
+                  {latestSubLesson?.title ?? "Closed Fist Signs"}
                 </h3>
                 <p className="text-xs text-muted">
-                  {progress
-                    ? "Continue where you left off"
+                  {progress && (latestSubLesson?.letters ?? []).length > 0
+                    ? `Letters: ${(latestSubLesson?.letters ?? []).join(" · ")}`
                     : "Start from Lesson 1"}
                 </p>
               </div>
