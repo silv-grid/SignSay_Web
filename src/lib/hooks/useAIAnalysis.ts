@@ -15,6 +15,10 @@ export interface UseAIAnalysisReturn {
     frames: { id: string; imageBase64: string }[],
     expectedSign: string,
   ) => Promise<AIResult[]>;
+  analyzeSequence: (
+    frames: { id: string; imageBase64: string }[],
+    expectedSign: string,
+  ) => Promise<AIResult | null>;
 }
 
 export function useAIAnalysis(): UseAIAnalysisReturn {
@@ -136,12 +140,62 @@ export function useAIAnalysis(): UseAIAnalysisReturn {
     [],
   );
 
+  // Send ALL frames in one request to the Keras sequence endpoint
+  const analyzeSequence = useCallback(
+    async (
+      frames: { id: string; imageBase64: string }[],
+      expectedSign: string,
+    ): Promise<AIResult | null> => {
+      setIsAnalyzing(true);
+      setError(null);
+
+      try {
+        const response = await fetch("/api/ai/analyze-sequence", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            frames: frames.map((f) => f.imageBase64),
+            expectedSign,
+            sessionId: crypto.randomUUID(),
+          }),
+        });
+
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.error || "Sequence analysis failed");
+        }
+
+        const data = await response.json();
+        const result: AIResult = {
+          frameId: crypto.randomUUID(),
+          timestamp: data.timestamp,
+          predictions: data.predictions || [],
+          topPrediction: data.topPrediction,
+          isMatch: data.isMatch,
+        };
+
+        setLastResult(result);
+        return result;
+      } catch (err) {
+        const errorMessage =
+          err instanceof Error ? err.message : "Unknown error";
+        setError(errorMessage);
+        console.error("Sequence analysis error:", err);
+        return null;
+      } finally {
+        setIsAnalyzing(false);
+      }
+    },
+    [],
+  );
+
   return {
     isAnalyzing,
     error,
     lastResult,
     analyzeFrame,
     analyzeMultipleFrames,
+    analyzeSequence,
   };
 }
 

@@ -9,9 +9,16 @@ import {
   type LessonProgress,
 } from "@/lib/lesson-progress";
 import { alphabetLesson } from "@/lib/constants/lessons";
+import {
+  getWordLessonProgress,
+  areAllWordSubLessonsComplete,
+  type LessonProgress as WordLessonProgress,
+} from "@/lib/word-lesson-progress";
+import { wordLesson } from "@/lib/constants/word-lessons";
 
 export default function LearnPage() {
   const [progress, setProgress] = useState<LessonProgress | null>(null);
+  const [wordProgress, setWordProgress] = useState<WordLessonProgress | null>(null);
   const [today] = useState(() =>
     new Date().toLocaleDateString("en-PH", {
       weekday: "long",
@@ -22,6 +29,7 @@ export default function LearnPage() {
 
   useEffect(() => {
     setProgress(getLessonProgress());
+    setWordProgress(getWordLessonProgress());
   }, []);
 
   const completedSubLessons = progress
@@ -45,6 +53,12 @@ export default function LearnPage() {
         ? "completed"
         : "resume";
 
+  const completedWordSubLessons = wordProgress
+    ? Object.values(wordProgress.subLessons).filter((s) => s.status === "completed").length
+    : 0;
+  const totalWordSubLessons = wordLesson.subLessons.length;
+  const allWordsDone = wordProgress ? areAllWordSubLessonsComplete(wordProgress) : false;
+
   const path = [
     {
       title: "The Alphabet",
@@ -58,7 +72,13 @@ export default function LearnPage() {
       subLessons: completedSubLessons,
       totalSubLessons,
     },
-    { title: "Numbers 1-10", href: null, status: "locked" },
+    {
+      title: "FSL Words",
+      href: "/learner/learn/fsl-words",
+      status: allWordsDone ? "completed" : completedWordSubLessons > 0 ? "resume" : "resume",
+      subLessons: completedWordSubLessons,
+      totalSubLessons: totalWordSubLessons,
+    },
     { title: "Basic Verbs", href: null, status: "locked", optional: true },
     { title: "At the Market", href: null, status: "locked", optional: true },
     { title: "Emotions", href: null, status: "locked" },
@@ -215,9 +235,9 @@ export default function LearnPage() {
                 )}
               </div>
               {item.status === "resume" && item.href && (
-                <Link href={continueHref}>
+                <Link href={item.href}>
                   <button className="ml-auto px-4 py-2 bg-gray-900 text-white rounded-full font-semibold shadow hover:bg-gray-800 text-sm">
-                    {completedSubLessons === 0 ? "Start" : "Resume"}
+                    {("subLessons" in item && item.subLessons === 0) ? "Start" : "Resume"}
                   </button>
                 </Link>
               )}
