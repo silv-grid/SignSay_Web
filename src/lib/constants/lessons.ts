@@ -4,6 +4,7 @@ export interface LetterDefinition {
   description: string;
   order: number;
   visualOnly: boolean;
+  videoSrc?: string;
 }
 
 export interface SubLesson {

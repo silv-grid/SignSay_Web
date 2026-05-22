@@ -16,6 +16,8 @@ import {
 
 import { useCamera } from "@/lib/hooks/useCamera";
 import { useAIAnalysis, getBestPrediction } from "@/lib/hooks/useAIAnalysis";
+import { usePracticeSession } from "@/lib/hooks/usePracticeSession";
+import type { RecordingPhase as RecordingPhaseType } from "@/components/lessons/letter-practice";
 import { getAllLetters, getLetterDefinition, alphabetLesson } from "@/lib/constants/lessons";
 import {
   getLessonProgress,
@@ -119,6 +121,33 @@ export default function FinalAssessmentPage() {
   useEffect(() => { startCameraRef.current = startCamera; }, [startCamera]);
   useEffect(() => { stopCameraRef.current = stopCamera; }, [stopCamera]);
 
+  // ── Auto-detection session ──
+  const currentLetterRef = useRef<string>("");
+  useEffect(() => {
+    currentLetterRef.current = state.letters[state.currentIndex] ?? "";
+  }, [state.letters, state.currentIndex]);
+
+  const handleAutoDetectionComplete = useCallback((result: ActiveAttemptResult) => {
+    // Persist to the correct sub-lesson for this letter
+    const subLesson = alphabetLesson.subLessons.find((sl) => sl.letters.includes(result.letter));
+    if (subLesson) recordLetterAttempt(subLesson.id, result.letter, result.confidence, result.isMatch);
+    setTimeout(() => {
+      dispatch({ type: "ATTEMPT_COMPLETE", payload: result });
+    }, 300);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const practiceSession = usePracticeSession({
+    videoRef,
+    canvasRef,
+    captureFrame,
+    cameraState,
+    getExpectedSign: () => currentLetterRef.current,
+    onComplete: handleAutoDetectionComplete,
+    analyzeMultipleFrames,
+    // subLessonId omitted — persistence handled in handleAutoDetectionComplete above
+  });
+
   // Guard: redirect if not all sub-lessons complete
   useEffect(() => {
     if (initializedRef.current) return;
@@ -143,25 +172,52 @@ export default function FinalAssessmentPage() {
     dispatch({ type: "START", letters });
   }, [router]);
 
-  // Camera lifecycle
+  // Camera lifecycle — fires on step AND currentIndex (restarts per letter)
   useEffect(() => {
     if (state.step === "practice") {
-      setRecordingPhase("setup");
+      const letter = state.letters[state.currentIndex] ?? "";
+      const def = getLetterDefinition(letter);
+      setRecordingPhase(def?.visualOnly ? "setup" : "monitoring");
       setCountdown(3);
       setRecordingTime(0);
       setCapturedFrames([]);
       setAnalysisProgress(0);
+      practiceSession.resetSession();
       startCameraRef.current();
     } else {
       clearAllTimers();
+      practiceSession.stopSession();
       stopCameraRef.current();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.step, state.currentIndex]);
 
+  // Start monitoring once camera is ready
+  useEffect(() => {
+    if (cameraState.isReady && state.step === "practice" && practiceSession.phase === "idle") {
+      const letter = state.letters[state.currentIndex] ?? "";
+      const def = getLetterDefinition(letter);
+      if (!def?.visualOnly) {
+        practiceSession.startMonitoring();
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cameraState.isReady, state.step, state.currentIndex, practiceSession.phase]);
+
+  // Sync recordingPhase from session phase
+  useEffect(() => {
+    const phaseMap: Record<string, RecordingPhaseType> = {
+      idle: "setup", monitoring: "monitoring", buffering: "signing",
+      paused: "signing", analyzing: "analyzing", completed: "done", error: "setup",
+    };
+    const mapped = phaseMap[practiceSession.phase] as RecordingPhaseType | undefined;
+    if (mapped) setRecordingPhase(mapped);
+  }, [practiceSession.phase]);
+
   useEffect(() => {
     return () => {
       clearAllTimers();
+      practiceSession.stopSession();
       stopCameraRef.current();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -221,6 +277,16 @@ export default function FinalAssessmentPage() {
   }, [startRecording, captureFrame]);
 
   const handleStopRecording = useCallback(async () => {
+    if (
+      practiceSession.phase === "monitoring" ||
+      practiceSession.phase === "buffering" ||
+      practiceSession.phase === "paused"
+    ) {
+      practiceSession.stopSession();
+      return;
+    }
+
+    // Manual recording fallback
     clearAllTimers();
     setRecordingPhase("analyzing");
     const currentLetter = state.letters[state.currentIndex] ?? "";
@@ -251,7 +317,7 @@ export default function FinalAssessmentPage() {
       payload: { letter: currentLetter, confidence, isMatch, detectedClass, aiResults: results, isVisualOnly: false },
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stopRecording, captureFrame, analyzeMultipleFrames, state.letters, state.currentIndex]);
+  }, [practiceSession, stopRecording, captureFrame, analyzeMultipleFrames, state.letters, state.currentIndex]);
 
   const handleVisualOnlyConfirm = useCallback(() => {
     const currentLetter = state.letters[state.currentIndex] ?? "";
@@ -316,7 +382,7 @@ export default function FinalAssessmentPage() {
           phase={recordingPhase}
           countdown={countdown}
           recordingTime={recordingTime}
-          capturedFrameCount={capturedFrames.length}
+          capturedFrameCount={practiceSession.frameCount || capturedFrames.length}
           analysisProgress={analysisProgress}
           maxRecordingTime={MAX_RECORDING_TIME}
           onStartRecording={handleStartRecording}

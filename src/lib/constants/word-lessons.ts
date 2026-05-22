@@ -13,6 +13,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Combine a greeting wave with a rising sun motion, moving your open hand upward from waist to chest level.",
     order: 0,
     visualOnly: false,
+    videoSrc: "/clips/0/0.MOV",
   },
   "GOOD AFTERNOON": {
     letter: "GOOD AFTERNOON",
@@ -20,6 +21,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Sign 'good' then sweep your flat hand outward at mid-body level to indicate the middle of the day.",
     order: 1,
     visualOnly: false,
+    videoSrc: "/clips/1/0.MOV",
   },
   "GOOD EVENING": {
     letter: "GOOD EVENING",
@@ -27,6 +29,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Sign 'good' then lower your curved hand downward, mimicking the setting sun.",
     order: 2,
     visualOnly: false,
+    videoSrc: "/clips/2/0.MOV",
   },
   "HELLO": {
     letter: "HELLO",
@@ -34,6 +37,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Place your flat hand at your forehead and extend it outward in a salute-like wave.",
     order: 3,
     visualOnly: false,
+    videoSrc: "/clips/3/0.MOV",
   },
   "HOW ARE YOU": {
     letter: "HOW ARE YOU",
@@ -41,6 +45,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Point toward the other person then perform a questioning expression with both palms facing up.",
     order: 4,
     visualOnly: false,
+    videoSrc: "/clips/4/0.MOV",
   },
   "IM FINE": {
     letter: "IM FINE",
@@ -48,6 +53,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Touch your chest with your fingertips then extend your hand outward with a thumbs-up motion.",
     order: 5,
     visualOnly: false,
+    videoSrc: "/clips/5/0.MOV",
   },
   "NICE TO MEET YOU": {
     letter: "NICE TO MEET YOU",
@@ -55,6 +61,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Clasp both hands together in front of your chest, nodding slightly as you sign.",
     order: 6,
     visualOnly: false,
+    videoSrc: "/clips/6/0.MOV",
   },
   "THANK YOU": {
     letter: "THANK YOU",
@@ -62,6 +69,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Touch your chin or lips with the fingertips of a flat hand, then extend your hand outward toward the person.",
     order: 7,
     visualOnly: false,
+    videoSrc: "/clips/7/0.MOV",
   },
   "YOURE WELCOME": {
     letter: "YOURE WELCOME",
@@ -69,6 +77,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Sweep your open hand forward from your chest in a generous, welcoming gesture.",
     order: 8,
     visualOnly: false,
+    videoSrc: "/clips/8/0.MOV",
   },
   "SEE YOU TOMORROW": {
     letter: "SEE YOU TOMORROW",
@@ -76,6 +85,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Point to your eyes, then toward the other person, then make the 'tomorrow' sign with your thumb arcing forward.",
     order: 9,
     visualOnly: false,
+    videoSrc: "/clips/9/0.MOV",
   },
 
   // SURVIVAL (ids 10–19)
@@ -85,6 +95,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Flick your index finger upward from a closed fist near your temple to indicate a thought clicking into place.",
     order: 10,
     visualOnly: false,
+    videoSrc: "/clips/10/0.MOV",
   },
   "DON'T UNDERSTAND": {
     letter: "DON'T UNDERSTAND",
@@ -92,6 +103,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Sign 'understand' then shake your head and wave your hand in a dismissive 'no' motion.",
     order: 11,
     visualOnly: false,
+    videoSrc: "/clips/11/0.MOV",
   },
   "KNOW": {
     letter: "KNOW",
@@ -99,6 +111,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Tap your temple with your fingertips to indicate knowledge stored in the mind.",
     order: 12,
     visualOnly: false,
+    videoSrc: "/clips/12/0.MOV",
   },
   "DON'T KNOW": {
     letter: "DON'T KNOW",
@@ -106,6 +119,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Tap your temple, then sweep your hand outward while shrugging your shoulders.",
     order: 13,
     visualOnly: false,
+    videoSrc: "/clips/13/0.MOV",
   },
   "NO": {
     letter: "NO",
@@ -113,6 +127,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Extend your index and middle fingers, then snap them shut against your thumb in a quick motion.",
     order: 14,
     visualOnly: false,
+    videoSrc: "/clips/14/0.MOV",
   },
   "YES": {
     letter: "YES",
@@ -120,6 +135,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Form a fist and nod it up and down, mimicking a head nodding.",
     order: 15,
     visualOnly: false,
+    videoSrc: "/clips/15/0.MOV",
   },
   "WRONG": {
     letter: "WRONG",
@@ -127,6 +143,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Make a Y-handshape and tap it against your chin while tilting your head.",
     order: 16,
     visualOnly: false,
+    videoSrc: "/clips/16/0.MOV",
   },
   "CORRECT": {
     letter: "CORRECT",
@@ -134,6 +151,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Stack both index fingers on top of each other to show alignment and correctness.",
     order: 17,
     visualOnly: false,
+    videoSrc: "/clips/17/0.MOV",
   },
   "SLOW": {
     letter: "SLOW",
@@ -141,6 +159,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Drag your dominant hand slowly up the back of your non-dominant hand from fingertips to wrist.",
     order: 18,
     visualOnly: false,
+    videoSrc: "/clips/18/0.MOV",
   },
   "FAST": {
     letter: "FAST",
@@ -148,6 +167,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Snap your index finger forward quickly from an L-shape, indicating speed.",
     order: 19,
     visualOnly: false,
+    videoSrc: "/clips/19/0.MOV",
   },
 
   // NUMBERS (ids 20–29)
@@ -157,6 +177,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Hold up your index finger with the other fingers closed into a fist.",
     order: 20,
     visualOnly: false,
+    videoSrc: "/clips/20/0.MOV",
   },
   "TWO": {
     letter: "TWO",
@@ -164,6 +185,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Hold up your index and middle fingers with the other fingers closed.",
     order: 21,
     visualOnly: false,
+    videoSrc: "/clips/21/0.MOV",
   },
   "THREE": {
     letter: "THREE",
@@ -171,6 +193,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Hold up your thumb, index, and middle fingers with the other fingers closed.",
     order: 22,
     visualOnly: false,
+    videoSrc: "/clips/22/0.MOV",
   },
   "FOUR": {
     letter: "FOUR",
@@ -178,6 +201,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Hold up all four fingers extended with the thumb folded across the palm.",
     order: 23,
     visualOnly: false,
+    videoSrc: "/clips/23/0.MOV",
   },
   "FIVE": {
     letter: "FIVE",
@@ -185,6 +209,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Open your hand fully with all five fingers spread apart.",
     order: 24,
     visualOnly: false,
+    videoSrc: "/clips/24/0.MOV",
   },
   "SIX": {
     letter: "SIX",
@@ -192,6 +217,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Touch your thumb to your pinky finger while keeping the other three fingers extended.",
     order: 25,
     visualOnly: false,
+    videoSrc: "/clips/25/0.MOV",
   },
   "SEVEN": {
     letter: "SEVEN",
@@ -199,6 +225,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Touch your thumb to your ring finger while keeping the other three fingers extended.",
     order: 26,
     visualOnly: false,
+    videoSrc: "/clips/26/0.MOV",
   },
   "EIGHT": {
     letter: "EIGHT",
@@ -206,6 +233,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Touch your thumb to your middle finger while keeping the other three fingers extended.",
     order: 27,
     visualOnly: false,
+    videoSrc: "/clips/27/0.MOV",
   },
   "NINE ": {
     letter: "NINE ",
@@ -213,6 +241,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Touch your thumb to your index finger while keeping the other three fingers extended.",
     order: 28,
     visualOnly: false,
+    videoSrc: "/clips/28/0.MOV",
   },
   "TEN": {
     letter: "TEN",
@@ -220,6 +249,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Hold up both fists with thumbs extended, or shake a thumbs-up hand side to side.",
     order: 29,
     visualOnly: false,
+    videoSrc: "/clips/29/0.MOV",
   },
 
   // CALENDAR — months (ids 30–41)
@@ -229,6 +259,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Fingerspell J-A-N or use the month sign with your dominant hand showing a specific motion.",
     order: 30,
     visualOnly: false,
+    videoSrc: "/clips/30/0.MOV",
   },
   "FEBRUARY": {
     letter: "FEBRUARY",
@@ -236,6 +267,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Fingerspell F-E-B or perform the month sign associated with February.",
     order: 31,
     visualOnly: false,
+    videoSrc: "/clips/31/0.MOV",
   },
   "MARCH": {
     letter: "MARCH",
@@ -243,6 +275,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Fingerspell M-A-R or perform the marching movement associated with this month.",
     order: 32,
     visualOnly: false,
+    videoSrc: "/clips/32/0.MOV",
   },
   "APRIL": {
     letter: "APRIL",
@@ -250,6 +283,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Fingerspell A-P-R or use the abbreviated month handshape.",
     order: 33,
     visualOnly: false,
+    videoSrc: "/clips/33/0.MOV",
   },
   "MAY": {
     letter: "MAY",
@@ -257,6 +291,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Fingerspell M-A-Y using a fluid three-letter motion.",
     order: 34,
     visualOnly: false,
+    videoSrc: "/clips/34/0.MOV",
   },
   "JUNE": {
     letter: "JUNE",
@@ -264,6 +299,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Fingerspell J-U-N-E with a smooth continuous motion.",
     order: 35,
     visualOnly: false,
+    videoSrc: "/clips/35/0.MOV",
   },
   "JULY": {
     letter: "JULY",
@@ -271,6 +307,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Fingerspell J-U-L-Y starting with the J-hook motion.",
     order: 36,
     visualOnly: false,
+    videoSrc: "/clips/36/0.MOV",
   },
   "AUGUST": {
     letter: "AUGUST",
@@ -278,6 +315,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Fingerspell A-U-G or use the abbreviated handshape for this month.",
     order: 37,
     visualOnly: false,
+    videoSrc: "/clips/37/0.MOV",
   },
   "SEPTEMBER": {
     letter: "SEPTEMBER",
@@ -285,6 +323,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Fingerspell S-E-P or use the abbreviated month sign.",
     order: 38,
     visualOnly: false,
+    videoSrc: "/clips/38/0.MOV",
   },
   "OCTOBER": {
     letter: "OCTOBER",
@@ -292,6 +331,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Fingerspell O-C-T or use the abbreviated handshape.",
     order: 39,
     visualOnly: false,
+    videoSrc: "/clips/39/0.MOV",
   },
   "NOVEMBER": {
     letter: "NOVEMBER",
@@ -299,6 +339,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Fingerspell N-O-V or use the abbreviated month sign.",
     order: 40,
     visualOnly: false,
+    videoSrc: "/clips/40/0.MOV",
   },
   "DECEMBER": {
     letter: "DECEMBER",
@@ -306,6 +347,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Fingerspell D-E-C or use the abbreviated handshape for this month.",
     order: 41,
     visualOnly: false,
+    videoSrc: "/clips/41/0.MOV",
   },
 
   // CALENDAR — days (ids 42–51)
@@ -315,6 +357,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Form an M-handshape and move it in a small circle in front of your body.",
     order: 42,
     visualOnly: false,
+    videoSrc: "/clips/42/0.MOV",
   },
   "TUESDAY": {
     letter: "TUESDAY",
@@ -322,6 +365,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Form a T-handshape and move it in a small circle in front of your body.",
     order: 43,
     visualOnly: false,
+    videoSrc: "/clips/43/0.MOV",
   },
   "WEDNESDAY": {
     letter: "WEDNESDAY",
@@ -329,6 +373,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Form a W-handshape and move it in a small circle in front of your body.",
     order: 44,
     visualOnly: false,
+    videoSrc: "/clips/44/0.MOV",
   },
   "THURSDAY": {
     letter: "THURSDAY",
@@ -336,6 +381,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Form a T-H-handshape and move it in a small circle, or use the FSL-specific day sign.",
     order: 45,
     visualOnly: false,
+    videoSrc: "/clips/45/0.MOV",
   },
   "FRIDAY": {
     letter: "FRIDAY",
@@ -343,6 +389,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Form an F-handshape and move it in a small circle in front of your body.",
     order: 46,
     visualOnly: false,
+    videoSrc: "/clips/46/0.MOV",
   },
   "SATURDAY": {
     letter: "SATURDAY",
@@ -350,6 +397,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Form an S-handshape and move it in a small circle in front of your body.",
     order: 47,
     visualOnly: false,
+    videoSrc: "/clips/47/0.MOV",
   },
   "SUNDAY": {
     letter: "SUNDAY",
@@ -357,6 +405,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Hold both open hands up with palms facing outward and move them in outward arcs.",
     order: 48,
     visualOnly: false,
+    videoSrc: "/clips/48/0.MOV",
   },
   "TODAY": {
     letter: "TODAY",
@@ -364,6 +413,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Drop both flat hands down simultaneously to indicate the present moment.",
     order: 49,
     visualOnly: false,
+    videoSrc: "/clips/49/0.MOV",
   },
   "TOMORROW": {
     letter: "TOMORROW",
@@ -371,6 +421,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Place your thumb on your cheek and arc it forward to show the next day.",
     order: 50,
     visualOnly: false,
+    videoSrc: "/clips/50/0.MOV",
   },
   "YESTERDAY": {
     letter: "YESTERDAY",
@@ -378,6 +429,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Place your thumb on your cheek and arc it backward over your shoulder.",
     order: 51,
     visualOnly: false,
+    videoSrc: "/clips/51/0.MOV",
   },
 
   // FAMILY (ids 52–61)
@@ -387,6 +439,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Place your open hand on your forehead with the thumb touching, fingers spread upward.",
     order: 52,
     visualOnly: false,
+    videoSrc: "/clips/52/0.MOV",
   },
   "MOTHER": {
     letter: "MOTHER",
@@ -394,6 +447,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Place your open hand on your chin with the thumb touching, fingers spread downward.",
     order: 53,
     visualOnly: false,
+    videoSrc: "/clips/53/0.MOV",
   },
   "SON": {
     letter: "SON",
@@ -401,6 +455,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Sign 'boy' then bring your arms together as if cradling a baby.",
     order: 54,
     visualOnly: false,
+    videoSrc: "/clips/54/0.MOV",
   },
   "DAUGHTER": {
     letter: "DAUGHTER",
@@ -408,6 +463,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Sign 'girl' then bring your arms together as if cradling a baby.",
     order: 55,
     visualOnly: false,
+    videoSrc: "/clips/55/0.MOV",
   },
   "GRANDFATHER": {
     letter: "GRANDFATHER",
@@ -415,6 +471,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Sign 'father' then arc your hand forward twice to indicate an older generation.",
     order: 56,
     visualOnly: false,
+    videoSrc: "/clips/56/0.MOV",
   },
   "GRANDMOTHER": {
     letter: "GRANDMOTHER",
@@ -422,6 +479,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Sign 'mother' then arc your hand forward twice to indicate an older generation.",
     order: 57,
     visualOnly: false,
+    videoSrc: "/clips/57/0.MOV",
   },
   "UNCLE": {
     letter: "UNCLE",
@@ -429,6 +487,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Form a U-handshape near the side of your head and shake it slightly.",
     order: 58,
     visualOnly: false,
+    videoSrc: "/clips/58/0.MOV",
   },
   "AUNTIE": {
     letter: "AUNTIE",
@@ -436,6 +495,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Form an A-handshape near the side of your jaw and shake it slightly.",
     order: 59,
     visualOnly: false,
+    videoSrc: "/clips/59/0.MOV",
   },
   "COUSIN": {
     letter: "COUSIN",
@@ -443,6 +503,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Form a C-handshape near the side of your head and shake it slightly.",
     order: 60,
     visualOnly: false,
+    videoSrc: "/clips/60/0.MOV",
   },
   "PARENTS": {
     letter: "PARENTS",
@@ -450,6 +511,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Touch your forehead (father) then your chin (mother) in a single fluid motion.",
     order: 61,
     visualOnly: false,
+    videoSrc: "/clips/61/0.MOV",
   },
 
   // RELATIONSHIPS (ids 62–71)
@@ -459,6 +521,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Grasp the brim of an imaginary cap at your forehead and bring your fingers together.",
     order: 62,
     visualOnly: false,
+    videoSrc: "/clips/62/0.MOV",
   },
   "GIRL": {
     letter: "GIRL",
@@ -466,6 +529,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Trace your thumb down your cheek from your jaw to your chin.",
     order: 63,
     visualOnly: false,
+    videoSrc: "/clips/63/0.MOV",
   },
   "MAN": {
     letter: "MAN",
@@ -473,6 +537,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Start with the 'father' sign at the forehead then bring your hand down to your chest.",
     order: 64,
     visualOnly: false,
+    videoSrc: "/clips/64/0.MOV",
   },
   "WOMAN": {
     letter: "WOMAN",
@@ -480,6 +545,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Start with the 'mother' sign at the chin then bring your hand down to your chest.",
     order: 65,
     visualOnly: false,
+    videoSrc: "/clips/65/0.MOV",
   },
   "DEAF": {
     letter: "DEAF",
@@ -487,6 +553,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Touch your index finger to your ear then to the corner of your mouth, indicating the ears and speech are closed.",
     order: 66,
     visualOnly: false,
+    videoSrc: "/clips/66/0.MOV",
   },
   "HARD OF HEARING": {
     letter: "HARD OF HEARING",
@@ -494,6 +561,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Form an H-handshape and move it slightly back and forth near your ear.",
     order: 67,
     visualOnly: false,
+    videoSrc: "/clips/67/0.MOV",
   },
   "WEELCHAIR PERSON": {
     letter: "WEELCHAIR PERSON",
@@ -501,6 +569,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Mime pushing wheelchair wheels forward with both fists in circular motions.",
     order: 68,
     visualOnly: false,
+    videoSrc: "/clips/68/0.MOV",
   },
   "BLIND": {
     letter: "BLIND",
@@ -508,6 +577,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Bring two bent fingers toward your eyes as if blocking or covering them.",
     order: 69,
     visualOnly: false,
+    videoSrc: "/clips/69/0.MOV",
   },
   "DEAF BLIND": {
     letter: "DEAF BLIND",
@@ -515,6 +585,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Sign 'deaf' then 'blind' in a single connected motion.",
     order: 70,
     visualOnly: false,
+    videoSrc: "/clips/70/0.MOV",
   },
   "MARRIED": {
     letter: "MARRIED",
@@ -522,6 +593,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Clasp both hands together with interlocked fingers in front of your chest.",
     order: 71,
     visualOnly: false,
+    videoSrc: "/clips/71/0.MOV",
   },
 
   // COLORS (ids 72–84)
@@ -531,6 +603,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Form a B-handshape and shake your wrist side to side.",
     order: 72,
     visualOnly: false,
+    videoSrc: "/clips/72/0.MOV",
   },
   "GREEN": {
     letter: "GREEN",
@@ -538,6 +611,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Form a G-handshape and shake your wrist side to side.",
     order: 73,
     visualOnly: false,
+    videoSrc: "/clips/73/0.MOV",
   },
   "RED": {
     letter: "RED",
@@ -545,6 +619,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Brush your index finger downward across your lips, indicating the red color of lips.",
     order: 74,
     visualOnly: false,
+    videoSrc: "/clips/74/0.MOV",
   },
   "BROWN": {
     letter: "BROWN",
@@ -552,6 +627,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Form a B-handshape and slide it down your cheek.",
     order: 75,
     visualOnly: false,
+    videoSrc: "/clips/75/0.MOV",
   },
   "BLACK": {
     letter: "BLACK",
@@ -559,6 +635,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Slide your index finger across your forehead from one side to the other.",
     order: 76,
     visualOnly: false,
+    videoSrc: "/clips/76/0.MOV",
   },
   "WHITE": {
     letter: "WHITE",
@@ -566,6 +643,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Place your open hand on your chest then pull it away while bringing fingers to a point.",
     order: 77,
     visualOnly: false,
+    videoSrc: "/clips/77/0.MOV",
   },
   "YELLOW": {
     letter: "YELLOW",
@@ -573,6 +651,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Form a Y-handshape and shake your wrist side to side.",
     order: 78,
     visualOnly: false,
+    videoSrc: "/clips/78/0.MOV",
   },
   "ORANGE": {
     letter: "ORANGE",
@@ -580,6 +659,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Squeeze your hand open and closed near your chin as if squeezing an orange.",
     order: 79,
     visualOnly: false,
+    videoSrc: "/clips/79/0.MOV",
   },
   "GRAY": {
     letter: "GRAY",
@@ -587,6 +667,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Interlace your fingers and slide your hands back and forth through each other.",
     order: 80,
     visualOnly: false,
+    videoSrc: "/clips/80/0.MOV",
   },
   "PINK": {
     letter: "PINK",
@@ -594,6 +675,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Form a P-handshape and brush it downward across your lips.",
     order: 81,
     visualOnly: false,
+    videoSrc: "/clips/81/0.MOV",
   },
   "VIOLET": {
     letter: "VIOLET",
@@ -601,6 +683,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Form a V-handshape and shake your wrist side to side.",
     order: 82,
     visualOnly: false,
+    videoSrc: "/clips/82/0.MOV",
   },
   "LIGHT": {
     letter: "LIGHT",
@@ -608,6 +691,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Hold your fingers together pointing up then open them like a blooming flower, indicating brightness.",
     order: 83,
     visualOnly: false,
+    videoSrc: "/clips/83/0.MOV",
   },
   "DARK": {
     letter: "DARK",
@@ -615,6 +699,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Cross both arms in front of your face moving them downward and outward to block light.",
     order: 84,
     visualOnly: false,
+    videoSrc: "/clips/84/0.MOV",
   },
 
   // FOOD (ids 85–94)
@@ -624,6 +709,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Slice your non-dominant hand with your dominant hand in a downward sawing motion.",
     order: 85,
     visualOnly: false,
+    videoSrc: "/clips/85/0.MOV",
   },
   "EGG": {
     letter: "EGG",
@@ -631,6 +717,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Mime cracking an egg by bringing two H-handshapes together and breaking them apart.",
     order: 86,
     visualOnly: false,
+    videoSrc: "/clips/86/0.MOV",
   },
   "FISH": {
     letter: "FISH",
@@ -638,6 +725,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Hold your flat hand horizontally and wave it side-to-side like a fish swimming.",
     order: 87,
     visualOnly: false,
+    videoSrc: "/clips/87/0.MOV",
   },
   "MEAT": {
     letter: "MEAT",
@@ -645,6 +733,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Pinch the fleshy area between your thumb and index finger on your non-dominant hand.",
     order: 88,
     visualOnly: false,
+    videoSrc: "/clips/88/0.MOV",
   },
   "CHICKEN": {
     letter: "CHICKEN",
@@ -652,6 +741,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Form a beak shape with your fingers at your mouth then peck downward toward your non-dominant palm.",
     order: 89,
     visualOnly: false,
+    videoSrc: "/clips/89/0.MOV",
   },
   "SPAGHETTI": {
     letter: "SPAGHETTI",
@@ -659,6 +749,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Extend both pinky fingers and circle them around each other while pulling them apart.",
     order: 90,
     visualOnly: false,
+    videoSrc: "/clips/90/0.MOV",
   },
   "RICE": {
     letter: "RICE",
@@ -666,6 +757,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Mime scooping rice with a spoon toward your mouth in a repeated motion.",
     order: 91,
     visualOnly: false,
+    videoSrc: "/clips/91/0.MOV",
   },
   "LONGANISA": {
     letter: "LONGANISA",
@@ -673,6 +765,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Form a curved shape with your index finger and thumb indicating a sausage link.",
     order: 92,
     visualOnly: false,
+    videoSrc: "/clips/92/0.MOV",
   },
   "SHRIMP": {
     letter: "SHRIMP",
@@ -680,6 +773,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Curve your index finger to mimic the curved shape of a shrimp.",
     order: 93,
     visualOnly: false,
+    videoSrc: "/clips/93/0.MOV",
   },
   "CRAB": {
     letter: "CRAB",
@@ -687,6 +781,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Form claw shapes with both hands and open-close them like crab claws.",
     order: 94,
     visualOnly: false,
+    videoSrc: "/clips/94/0.MOV",
   },
 
   // DRINKS (ids 95–104)
@@ -696,6 +791,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Curl your fingers in front of your mouth then twist your hand away as if removing hot food.",
     order: 95,
     visualOnly: false,
+    videoSrc: "/clips/95/0.MOV",
   },
   "COLD": {
     letter: "COLD",
@@ -703,6 +799,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Pull your arms close to your body and shiver with your fists near your shoulders.",
     order: 96,
     visualOnly: false,
+    videoSrc: "/clips/96/0.MOV",
   },
   "JUICE": {
     letter: "JUICE",
@@ -710,6 +807,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Form a J-handshape and mime drinking from a cup while tracing the J.",
     order: 97,
     visualOnly: false,
+    videoSrc: "/clips/97/0.MOV",
   },
   "MILK": {
     letter: "MILK",
@@ -717,6 +815,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Open and close your fist repeatedly as if milking a cow.",
     order: 98,
     visualOnly: false,
+    videoSrc: "/clips/98/0.MOV",
   },
   "COFFEE": {
     letter: "COFFEE",
@@ -724,6 +823,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Stack your fists and grind them in a circular motion like a coffee grinder.",
     order: 99,
     visualOnly: false,
+    videoSrc: "/clips/99/0.MOV",
   },
   "TEA": {
     letter: "TEA",
@@ -731,6 +831,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Hold your non-dominant hand as a cup and dip your dominant index-and-thumb pinch into it like a tea bag.",
     order: 100,
     visualOnly: false,
+    videoSrc: "/clips/100/0.MOV",
   },
   "BEER": {
     letter: "BEER",
@@ -738,6 +839,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Form a B-handshape and slide it down the side of your mouth.",
     order: 101,
     visualOnly: false,
+    videoSrc: "/clips/101/0.MOV",
   },
   "WINE": {
     letter: "WINE",
@@ -745,6 +847,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Form a W-handshape and circle it in front of your cheek.",
     order: 102,
     visualOnly: false,
+    videoSrc: "/clips/102/0.MOV",
   },
   "SUGAR": {
     letter: "SUGAR",
@@ -752,6 +855,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Brush your index and middle fingers downward across your chin twice.",
     order: 103,
     visualOnly: false,
+    videoSrc: "/clips/103/0.MOV",
   },
   "NO SUGAR": {
     letter: "NO SUGAR",
@@ -759,6 +863,7 @@ export const wordDefinitions: Record<string, LetterDefinition> = {
     description: "Sign 'sugar' then cross your forearms in a clear 'X' to negate it.",
     order: 104,
     visualOnly: false,
+    videoSrc: "/clips/104/0.MOV",
   },
 };
 

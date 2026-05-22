@@ -18,6 +18,7 @@ import {
 
 import { useCamera } from "@/lib/hooks/useCamera";
 import { useAIAnalysis, getBestPrediction } from "@/lib/hooks/useAIAnalysis";
+import { usePracticeSession } from "@/lib/hooks/usePracticeSession";
 import {
   getSubLesson,
   getLetterDefinition,
@@ -364,6 +365,40 @@ export default function SubLessonPage() {
   } = useCamera();
   const { analyzeMultipleFrames } = useAIAnalysis();
 
+  // ── Expected-sign ref — stable getter for usePracticeSession ──
+  const expectedSignRef = useRef<string>("");
+
+  // Callback invoked by usePracticeSession when auto-detection completes.
+  // recordLetterAttempt is already called inside the hook before this fires.
+  const handleAutoDetectionComplete = useCallback(
+    (result: ActiveAttemptResult) => {
+      const activeStep = currentStepRef.current;
+      console.log(`[Page] Dispatching ${activeStep} result for ${result.letter}`);
+      setTimeout(() => {
+        if (activeStep === "letter-practice")
+          dispatch({ type: "PRACTICE_COMPLETE", payload: result });
+        else if (activeStep === "review-practice")
+          dispatch({ type: "REVIEW_ATTEMPT_COMPLETE", payload: result });
+        else if (activeStep === "assessment-practice")
+          dispatch({ type: "ASSESSMENT_ATTEMPT_COMPLETE", payload: result });
+      }, 300);
+    },
+    // dispatch is stable; currentStepRef is a ref (no dep needed)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
+
+  const practiceSession = usePracticeSession({
+    videoRef,
+    canvasRef,
+    captureFrame,
+    cameraState,
+    getExpectedSign: () => expectedSignRef.current,
+    onComplete: handleAutoDetectionComplete,
+    analyzeMultipleFrames,
+    subLessonId,
+  });
+
   const startCameraRef = useRef(startCamera);
   const stopCameraRef = useRef(stopCamera);
   useEffect(() => {
@@ -372,6 +407,12 @@ export default function SubLessonPage() {
   useEffect(() => {
     stopCameraRef.current = stopCamera;
   }, [stopCamera]);
+
+  // Keep expectedSignRef in sync with the current letter being practiced
+  useEffect(() => {
+    expectedSignRef.current = currentLetter();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.currentLetterIndex, state.currentReviewIndex, state.currentAssessmentIndex, state.step]);
 
   // ── Initialize on mount ──
   useEffect(() => {
@@ -427,23 +468,76 @@ export default function SubLessonPage() {
   // ── Camera lifecycle ──
   useEffect(() => {
     if (PRACTICE_STEPS.includes(state.step)) {
-      setRecordingPhase("setup");
+      const letter = subLesson?.letters[
+        state.step === "letter-practice" || state.step === "letter-results" || state.step === "letter-demo"
+          ? state.currentLetterIndex
+          : state.step === "review-practice" || state.step === "review-results"
+            ? state.currentReviewIndex
+            : state.currentAssessmentIndex
+      ] ?? "";
+      const def = getLetterDefinition(letter);
+      const isVisual = def?.visualOnly ?? false;
+
+      // Visual-only letters skip auto-detection; everything else starts monitoring
+      setRecordingPhase(isVisual ? "setup" : "monitoring");
       setCountdown(3);
       setRecordingTime(0);
       setCapturedFrames([]);
       setAnalysisProgress(0);
+      practiceSession.resetSession();
       startCameraRef.current();
+      // startMonitoring() is triggered by the cameraState.isReady effect below
     } else {
       clearAllTimersImperative();
+      practiceSession.stopSession();
       stopCameraRef.current();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.step]);
 
+  // ── Start auto-monitoring once the camera is ready ──
+  useEffect(() => {
+    if (
+      cameraState.isReady &&
+      PRACTICE_STEPS.includes(state.step) &&
+      practiceSession.phase === "idle"
+    ) {
+      const letter = subLesson?.letters[
+        state.step === "letter-practice" || state.step === "letter-results" || state.step === "letter-demo"
+          ? state.currentLetterIndex
+          : state.step === "review-practice" || state.step === "review-results"
+            ? state.currentReviewIndex
+            : state.currentAssessmentIndex
+      ] ?? "";
+      const def = getLetterDefinition(letter);
+      if (!def?.visualOnly) {
+        practiceSession.startMonitoring();
+        console.log("[Page] Camera ready, auto-monitoring started for:", letter);
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cameraState.isReady, state.step, practiceSession.phase]);
+
+  // ── Sync recordingPhase from practiceSession.phase ──
+  useEffect(() => {
+    const phaseMap: Record<string, RecordingPhase> = {
+      idle: "setup",
+      monitoring: "monitoring",
+      buffering: "signing",
+      paused: "signing",
+      analyzing: "analyzing",
+      completed: "done",
+      error: "setup",
+    };
+    const mapped = phaseMap[practiceSession.phase] as RecordingPhase | undefined;
+    if (mapped) setRecordingPhase(mapped);
+  }, [practiceSession.phase]);
+
   // ── Cleanup on unmount ──
   useEffect(() => {
     return () => {
       clearAllTimersImperative();
+      practiceSession.stopSession();
       stopCameraRef.current();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -571,6 +665,17 @@ export default function SubLessonPage() {
   }, [startRecording, captureFrame]);
 
   const handleStopRecording = useCallback(async () => {
+    // When auto-detection is active, delegate to the session hook for immediate analysis
+    if (
+      practiceSession.phase === "monitoring" ||
+      practiceSession.phase === "buffering" ||
+      practiceSession.phase === "paused"
+    ) {
+      practiceSession.stopSession();
+      return;
+    }
+
+    // Manual recording path (fallback when not in auto-detection)
     clearAllTimersImperative();
     setRecordingPhase("analyzing");
 
@@ -625,7 +730,7 @@ export default function SubLessonPage() {
     else if (activeStep === "assessment-practice")
       dispatch({ type: "ASSESSMENT_ATTEMPT_COMPLETE", payload: result });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stopRecording, captureFrame, analyzeMultipleFrames, subLessonId]);
+  }, [practiceSession, stopRecording, captureFrame, analyzeMultipleFrames, subLessonId]);
 
   const handleVisualOnlyConfirm = useCallback(() => {
     const activeStep = currentStepRef.current;
@@ -725,7 +830,8 @@ export default function SubLessonPage() {
     phase: recordingPhase,
     countdown,
     recordingTime,
-    capturedFrameCount: capturedFrames.length,
+    // During auto-detection, show the hook's frame count; otherwise show the manual capture count
+    capturedFrameCount: practiceSession.frameCount || capturedFrames.length,
     analysisProgress,
     maxRecordingTime: MAX_RECORDING_TIME,
     onStartRecording: handleStartRecording,

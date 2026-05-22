@@ -39,18 +39,6 @@ export function LetterDemo({
       {/* Demo video area */}
       <section className="px-4 pb-4 flex-shrink-0">
         <div className="relative rounded-2xl overflow-hidden bg-gray-800 shadow-2xl">
-          {/* Instructor badge */}
-          <div className="absolute top-3 left-3 z-10">
-            <div className="flex items-center gap-2 bg-black/60 backdrop-blur-sm rounded-full px-3 py-1.5">
-              <div className="w-6 h-6 rounded-full bg-gradient-to-br from-green-400 to-green-600 flex items-center justify-center">
-                <span className="text-white text-xs font-bold">I</span>
-              </div>
-              <span className="text-white text-xs font-medium">
-                Instructor: Ian
-              </span>
-            </div>
-          </div>
-
           {/* Speed badge */}
           <div className="absolute top-3 right-3 z-10">
             <div className="bg-black/60 backdrop-blur-sm rounded-full px-2.5 py-1">
@@ -58,40 +46,46 @@ export function LetterDemo({
             </div>
           </div>
 
-          {/* Video placeholder */}
-          <div className="aspect-video bg-gradient-to-br from-amber-50 to-amber-100 flex items-center justify-center relative">
-            <div className="text-center">
-              <div className="w-28 h-28 rounded-full bg-gradient-to-br from-amber-300 to-amber-500 mx-auto mb-3 flex items-center justify-center shadow-xl">
-                <span className="text-5xl font-bold text-white">
-                  {definition.letter}
-                </span>
+          {/* Video */}
+          {definition.videoSrc ? (
+            <video
+              key={definition.videoSrc}
+              src={definition.videoSrc}
+              className="w-full aspect-video object-cover"
+              autoPlay
+              muted
+              loop
+              playsInline
+              controls
+            />
+          ) : (
+            <div className="aspect-video bg-gradient-to-br from-amber-50 to-amber-100 flex items-center justify-center relative">
+              <div className="text-center">
+                <div className="w-28 h-28 rounded-full bg-gradient-to-br from-amber-300 to-amber-500 mx-auto mb-3 flex items-center justify-center shadow-xl overflow-hidden p-2">
+                  <span
+                    className="font-bold text-white text-center leading-tight wrap-break-word w-full"
+                    style={{
+                      fontSize:
+                        definition.letter.length <= 1 ? "3rem" :
+                        definition.letter.length <= 3 ? "1.75rem" :
+                        definition.letter.length <= 6 ? "1.1rem" :
+                        "0.6rem",
+                    }}
+                  >
+                    {definition.letter}
+                  </span>
+                </div>
+                <p className="text-amber-800 text-sm font-semibold">Sign Demo</p>
+                <p className="text-amber-700 text-xs mt-1">Video coming soon</p>
               </div>
-              <p className="text-amber-800 text-sm font-semibold">Sign Demo</p>
-              <p className="text-amber-700 text-xs mt-1">Watch carefully</p>
-            </div>
 
-            {/* Play button overlay */}
-            <div className="absolute inset-0 flex items-center justify-center">
-              <div className="w-16 h-16 rounded-full bg-gradient-to-r from-amber-500 to-amber-400 flex items-center justify-center shadow-xl opacity-80">
-                <Play
-                  size={28}
-                  className="text-white ml-1"
-                  fill="currentColor"
-                />
+              <div className="absolute inset-0 flex items-center justify-center">
+                <div className="w-16 h-16 rounded-full bg-gradient-to-r from-amber-500 to-amber-400 flex items-center justify-center shadow-xl opacity-80">
+                  <Play size={28} className="text-white ml-1" fill="currentColor" />
+                </div>
               </div>
             </div>
-          </div>
-
-          {/* Bottom progress bar of video */}
-          <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent px-4 py-3">
-            <div className="flex items-center gap-3">
-              <span className="text-white/60 text-xs">0:00</span>
-              <div className="flex-1 h-1.5 bg-white/20 rounded-full">
-                <div className="w-0 h-full bg-amber-400 rounded-full" />
-              </div>
-              <span className="text-white/60 text-xs">0:12</span>
-            </div>
-          </div>
+          )}
         </div>
       </section>
 
@@ -99,9 +93,20 @@ export function LetterDemo({
       <section className="bg-white rounded-t-3xl flex-1 shadow-2xl">
         <div className="px-5 py-6">
           <div className="flex items-center gap-3 mb-3">
-            <div className="w-12 h-12 rounded-xl bg-amber-100 flex items-center justify-center">
-              <span className="text-2xl font-bold text-amber-700">
-                {definition.letter}
+            <div className="w-12 h-12 rounded-xl bg-amber-100 flex items-center justify-center overflow-hidden p-1 shrink-0">
+              <span
+                className="font-bold text-amber-700 text-center leading-tight wrap-break-word w-full"
+                style={{
+                  fontSize:
+                    definition.letter.length <= 1 ? "1.5rem" :
+                    definition.letter.length <= 3 ? "1.1rem" :
+                    definition.letter.length <= 6 ? "0.7rem" :
+                    "0.55rem",
+                }}
+              >
+                {definition.letter.includes(" ")
+                  ? definition.letter.split(" ").map((w) => w[0]).join("")
+                  : definition.letter}
               </span>
             </div>
             <div>

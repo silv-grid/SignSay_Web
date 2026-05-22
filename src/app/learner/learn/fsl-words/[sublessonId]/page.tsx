@@ -18,6 +18,8 @@ import {
 
 import { useCamera } from "@/lib/hooks/useCamera";
 import { useAIAnalysis, getBestPrediction } from "@/lib/hooks/useAIAnalysis";
+import { usePracticeSession } from "@/lib/hooks/usePracticeSession";
+import type { RecordingPhase as RecordingPhaseType } from "@/components/lessons/letter-practice";
 import {
   getWordSubLesson,
   getWordDefinition,
@@ -312,10 +314,57 @@ export default function WordSubLessonPage() {
   } = useCamera();
   const { analyzeSequence } = useAIAnalysis();
 
+  // ── Stable getter for usePracticeSession ──
+  const expectedWordRef = useRef<string>("");
+
+  // Wrap analyzeSequence to match the analyzeMultipleFrames signature expected by the hook
+  const analyzeFramesForSession = useCallback(
+    async (frames: { id: string; imageBase64: string }[], sign: string) => {
+      const result = await analyzeSequence(frames, sign);
+      return result ? [result] : [];
+    },
+    [analyzeSequence],
+  );
+
+  const handleAutoDetectionComplete = useCallback(
+    (result: ActiveAttemptResult) => {
+      const activeStep = currentStepRef.current;
+      console.log(`[WordPage] Dispatching ${activeStep} result for ${result.letter}`);
+      setTimeout(() => {
+        if (activeStep === "letter-practice")
+          dispatch({ type: "PRACTICE_COMPLETE", payload: result });
+        else if (activeStep === "review-practice")
+          dispatch({ type: "REVIEW_ATTEMPT_COMPLETE", payload: result });
+        else if (activeStep === "assessment-practice")
+          dispatch({ type: "ASSESSMENT_ATTEMPT_COMPLETE", payload: result });
+      }, 300);
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
+
+  const practiceSession = usePracticeSession({
+    videoRef,
+    canvasRef,
+    captureFrame,
+    cameraState,
+    getExpectedSign: () => expectedWordRef.current,
+    onComplete: handleAutoDetectionComplete,
+    analyzeMultipleFrames: analyzeFramesForSession,
+    subLessonId,
+    subsampleFrames: false, // send all frames to the Keras sequence model
+  });
+
   const startCameraRef = useRef(startCamera);
   const stopCameraRef = useRef(stopCamera);
   useEffect(() => { startCameraRef.current = startCamera; }, [startCamera]);
   useEffect(() => { stopCameraRef.current = stopCamera; }, [stopCamera]);
+
+  // Keep expectedWordRef in sync with the current word being practiced
+  useEffect(() => {
+    expectedWordRef.current = currentWord();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.currentLetterIndex, state.currentReviewIndex, state.currentAssessmentIndex, state.step]);
 
   // ── Initialize ──
   useEffect(() => {
@@ -364,22 +413,54 @@ export default function WordSubLessonPage() {
   // ── Camera lifecycle ──
   useEffect(() => {
     if (PRACTICE_STEPS.includes(state.step)) {
-      setRecordingPhase("setup");
+      setRecordingPhase("monitoring");
       setCountdown(3);
       setRecordingTime(0);
       setCapturedFrames([]);
       setAnalysisProgress(0);
+      practiceSession.resetSession();
       startCameraRef.current();
+      // startMonitoring() fires via the cameraState.isReady effect below
     } else {
       clearAllTimersImperative();
+      practiceSession.stopSession();
       stopCameraRef.current();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.step]);
 
+  // ── Start auto-monitoring once camera is ready ──
+  useEffect(() => {
+    if (
+      cameraState.isReady &&
+      PRACTICE_STEPS.includes(state.step) &&
+      practiceSession.phase === "idle"
+    ) {
+      practiceSession.startMonitoring();
+      console.log("[WordPage] Camera ready, auto-monitoring started for:", currentWord());
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cameraState.isReady, state.step, practiceSession.phase]);
+
+  // ── Sync recordingPhase from practiceSession.phase ──
+  useEffect(() => {
+    const phaseMap: Record<string, RecordingPhaseType> = {
+      idle: "setup",
+      monitoring: "monitoring",
+      buffering: "signing",
+      paused: "signing",
+      analyzing: "analyzing",
+      completed: "done",
+      error: "setup",
+    };
+    const mapped = phaseMap[practiceSession.phase] as RecordingPhaseType | undefined;
+    if (mapped) setRecordingPhase(mapped);
+  }, [practiceSession.phase]);
+
   useEffect(() => {
     return () => {
       clearAllTimersImperative();
+      practiceSession.stopSession();
       stopCameraRef.current();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -502,6 +583,17 @@ export default function WordSubLessonPage() {
   }, [startRecording, captureFrame]);
 
   const handleStopRecording = useCallback(async () => {
+    // Delegate to auto-detection hook for immediate analysis
+    if (
+      practiceSession.phase === "monitoring" ||
+      practiceSession.phase === "buffering" ||
+      practiceSession.phase === "paused"
+    ) {
+      practiceSession.stopSession();
+      return;
+    }
+
+    // Manual recording fallback
     clearAllTimersImperative();
     setRecordingPhase("analyzing");
 
@@ -552,7 +644,7 @@ export default function WordSubLessonPage() {
     else if (activeStep === "assessment-practice")
       dispatch({ type: "ASSESSMENT_ATTEMPT_COMPLETE", payload: result });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stopRecording, captureFrame, analyzeSequence, subLessonId]);
+  }, [practiceSession, stopRecording, captureFrame, analyzeSequence, subLessonId]);
 
   const handleVisualOnlyConfirm = useCallback(() => {
     // Word signs are never visual-only — this handler is a safety fallback
@@ -628,7 +720,7 @@ export default function WordSubLessonPage() {
     phase: recordingPhase,
     countdown,
     recordingTime,
-    capturedFrameCount: capturedFrames.length,
+    capturedFrameCount: practiceSession.frameCount || capturedFrames.length,
     analysisProgress,
     maxRecordingTime: MAX_RECORDING_TIME,
     onStartRecording: handleStartRecording,

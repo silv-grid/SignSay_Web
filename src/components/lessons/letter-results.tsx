@@ -105,7 +105,21 @@ export function LetterResults({
         <div
           className={`w-24 h-24 rounded-full flex items-center justify-center shadow-2xl bg-gradient-to-br ${confidenceGradient(confidence)}`}
         >
-          <span className="text-4xl font-bold text-white">{letter}</span>
+          <span
+            className="font-bold text-white text-center leading-tight px-1"
+            style={{
+              fontSize:
+                letter.length <= 1
+                  ? "2rem"
+                  : letter.length <= 3
+                    ? "1.25rem"
+                    : letter.length <= 6
+                      ? "0.85rem"
+                      : "0.6rem",
+            }}
+          >
+            {letter}
+          </span>
         </div>
       </div>
 

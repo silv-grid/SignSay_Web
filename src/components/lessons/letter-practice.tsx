@@ -13,11 +13,13 @@ import type { RefObject } from "react";
 import type { CameraState } from "@/lib/hooks/useCamera";
 
 export type RecordingPhase =
-  | "setup"
-  | "countdown"
-  | "recording"
-  | "analyzing"
-  | "done";
+  | "setup"        // camera ready, waiting for manual record tap
+  | "countdown"    // 3-2-1 countdown before manual recording
+  | "recording"    // manual recording active
+  | "analyzing"    // AI is processing frames
+  | "done"         // result ready
+  | "monitoring"   // auto-detection: watching for sign activity
+  | "signing";     // auto-detection: sign confirmed, buffering frames
 
 interface LetterPracticeProps {
   letter: string;
@@ -103,7 +105,11 @@ export function LetterPractice({
                 ? "bg-amber-500 text-white"
                 : phase === "done"
                   ? "bg-green-500 text-white"
-                  : "bg-white/20 text-white"
+                  : phase === "signing"
+                    ? "bg-green-500 text-white animate-pulse"
+                    : phase === "monitoring"
+                      ? "bg-blue-500/30 text-blue-200"
+                      : "bg-white/20 text-white"
           }`}
         >
           {phase === "recording" && (
@@ -124,6 +130,13 @@ export function LetterPractice({
             <>
               <CheckCircle size={14} />
               Done!
+            </>
+          )}
+          {phase === "monitoring" && "Watching..."}
+          {phase === "signing" && (
+            <>
+              <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
+              Signing!
             </>
           )}
         </div>
@@ -163,6 +176,11 @@ export function LetterPractice({
           {/* Recording border pulse */}
           {phase === "recording" && (
             <div className="absolute inset-0 border-4 border-red-500/60 pointer-events-none animate-pulse rounded-sm" />
+          )}
+
+          {/* Signing border glow (auto-detection active) */}
+          {phase === "signing" && (
+            <div className="absolute inset-0 border-4 border-green-500/70 pointer-events-none animate-pulse rounded-sm" />
           )}
 
           {/* Countdown overlay */}
@@ -213,7 +231,7 @@ export function LetterPractice({
           )}
 
           {/* Sign label */}
-          {(phase === "setup" || phase === "recording") && (
+          {(phase === "setup" || phase === "recording" || phase === "monitoring" || phase === "signing") && (
             <div className="absolute top-4 right-4 bg-black/70 backdrop-blur-sm rounded-xl px-4 py-2">
               <p className="text-gray-400 text-xs">Sign:</p>
               <p className="text-white font-bold text-xl">{letter}</p>
@@ -256,6 +274,26 @@ export function LetterPractice({
               >
                 <Square size={32} className="text-red-500" fill="currentColor" />
               </button>
+            )}
+
+            {(phase === "monitoring" || phase === "signing") && (
+              <div className="text-center">
+                <div className="flex items-center justify-center gap-2 mb-3">
+                  <span className="w-2.5 h-2.5 rounded-full bg-blue-400 animate-pulse" />
+                  <p className="text-white/80 text-sm font-medium">
+                    {phase === "monitoring"
+                      ? "Show your sign when ready"
+                      : "Signing detected — keep going!"}
+                  </p>
+                  <span className="w-2.5 h-2.5 rounded-full bg-blue-400 animate-pulse" />
+                </div>
+                <button
+                  onClick={onStopRecording}
+                  className="text-white/30 text-xs hover:text-white/60 transition-colors underline underline-offset-2"
+                >
+                  Stop &amp; submit now
+                </button>
+              </div>
             )}
           </div>
 

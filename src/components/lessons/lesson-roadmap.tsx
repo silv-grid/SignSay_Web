@@ -141,30 +141,48 @@ export function LessonRoadmap({ subLessons, progress, onSelectSubLesson }: Lesso
                   {sl.title}
                 </p>
 
-                {/* Letter chips */}
-                <div className="flex flex-wrap gap-1.5">
-                  {sl.letters.map((letter) => {
-                    const done = lettersCompleted.includes(letter);
+                {/* Letter / word chips */}
+                {(() => {
+                  const isWords = sl.letters.some((l) => l.length > 1);
+                  const chipColor = (done: boolean) =>
+                    status === "locked"
+                      ? "bg-gray-100 text-gray-300"
+                      : done
+                      ? "bg-green-500 text-white shadow-sm shadow-green-200"
+                      : isActive
+                      ? "bg-amber-100 text-amber-700 border border-amber-200"
+                      : isAvailable
+                      ? "bg-gray-100 text-gray-500"
+                      : "bg-gray-100 text-gray-300";
+
+                  if (isWords) {
                     return (
-                      <span
-                        key={letter}
-                        className={`text-[11px] font-bold w-7 h-7 flex items-center justify-center rounded-lg transition-all duration-300 ${
-                          status === "locked"
-                            ? "bg-gray-100 text-gray-300"
-                            : done
-                            ? "bg-green-500 text-white shadow-sm shadow-green-200"
-                            : isActive
-                            ? "bg-amber-100 text-amber-700 border border-amber-200"
-                            : isAvailable
-                            ? "bg-gray-100 text-gray-500"
-                            : "bg-gray-100 text-gray-300"
-                        }`}
-                      >
-                        {letter}
-                      </span>
+                      <div className="flex gap-1.5 overflow-x-auto pb-1 [&::-webkit-scrollbar]:h-[3px] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-gray-300 [&::-webkit-scrollbar-track]:bg-transparent">
+                        {sl.letters.map((letter) => (
+                          <span
+                            key={letter}
+                            className={`text-[10px] font-bold px-2 py-1 flex-shrink-0 rounded-md whitespace-nowrap transition-all duration-300 ${chipColor(lettersCompleted.includes(letter))}`}
+                          >
+                            {letter}
+                          </span>
+                        ))}
+                      </div>
                     );
-                  })}
-                </div>
+                  }
+
+                  return (
+                    <div className="flex flex-wrap gap-1.5">
+                      {sl.letters.map((letter) => (
+                        <span
+                          key={letter}
+                          className={`text-[11px] font-bold w-7 h-7 flex items-center justify-center rounded-lg transition-all duration-300 ${chipColor(lettersCompleted.includes(letter))}`}
+                        >
+                          {letter}
+                        </span>
+                      ))}
+                    </div>
+                  );
+                })()}
 
                 {/* Progress bar — in-progress only */}
                 {isActive && sl.letters.length > 0 && (
