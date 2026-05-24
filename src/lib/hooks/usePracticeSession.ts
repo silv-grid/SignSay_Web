@@ -334,41 +334,6 @@ export function usePracticeSession({
   }, [videoRef, captureFrame, runAnalysis]);
 
   // ── Public API ──
-  const startMonitoring = useCallback(() => {
-    if (
-      phaseRef.current !== "idle" &&
-      phaseRef.current !== "completed" &&
-      phaseRef.current !== "error"
-    ) {
-      return; // already running
-    }
-
-    const sign = getExpectedSignRef.current();
-    console.log(`[PracticeSession] Monitoring for: ${sign}`);
-
-    // Reset all state
-    assessmentBufferRef.current = [];
-    prerollBufferRef.current = [];
-    consecutiveMotionCountRef.current = 0;
-    consecutiveStillCountRef.current = 0;
-    postrollRemainingRef.current = 0;
-    prevImageDataRef.current = null;
-    isAnalyzingRef.current = false;
-    setFrameCount(0);
-    setMotionScore(0);
-
-    transitionTo("monitoring");
-
-    stopPollInterval();
-    pollIntervalRef.current = setInterval(pollTick, MONITOR_POLL_INTERVAL_MS);
-
-    clearSessionTimeout();
-    sessionTimeoutRef.current = setTimeout(() => {
-      console.log(`[PracticeSession] Max duration ${SESSION_MAX_DURATION_MS}ms reached, forcing stop`);
-      stopSession();
-    }, SESSION_MAX_DURATION_MS);
-  }, [pollTick, stopSession]);
-
   const stopSession = useCallback(() => {
     const currentPhase = phaseRef.current;
     if (
@@ -405,6 +370,41 @@ export function usePracticeSession({
 
     void runAnalysis();
   }, [runAnalysis, subLessonId]);
+
+  const startMonitoring = useCallback(() => {
+    if (
+      phaseRef.current !== "idle" &&
+      phaseRef.current !== "completed" &&
+      phaseRef.current !== "error"
+    ) {
+      return; // already running
+    }
+
+    const sign = getExpectedSignRef.current();
+    console.log(`[PracticeSession] Monitoring for: ${sign}`);
+
+    // Reset all state
+    assessmentBufferRef.current = [];
+    prerollBufferRef.current = [];
+    consecutiveMotionCountRef.current = 0;
+    consecutiveStillCountRef.current = 0;
+    postrollRemainingRef.current = 0;
+    prevImageDataRef.current = null;
+    isAnalyzingRef.current = false;
+    setFrameCount(0);
+    setMotionScore(0);
+
+    transitionTo("monitoring");
+
+    stopPollInterval();
+    pollIntervalRef.current = setInterval(pollTick, MONITOR_POLL_INTERVAL_MS);
+
+    clearSessionTimeout();
+    sessionTimeoutRef.current = setTimeout(() => {
+      console.log(`[PracticeSession] Max duration ${SESSION_MAX_DURATION_MS}ms reached, forcing stop`);
+      stopSession();
+    }, SESSION_MAX_DURATION_MS);
+  }, [pollTick, stopSession]);
 
   const resetSession = useCallback(() => {
     stopPollInterval();

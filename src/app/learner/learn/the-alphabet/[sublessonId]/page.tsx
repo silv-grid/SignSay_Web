@@ -57,6 +57,7 @@ interface FlowState {
   // New-content phase
   currentLetterIndex: number;
   currentAttemptResult: ActiveAttemptResult | null;
+  currentLetterAttempts: number;
   // Review phase
   reviewLetters: string[];
   currentReviewIndex: number;
@@ -106,6 +107,7 @@ function initialFlowState(subLessonId: string): FlowState {
     subLessonId,
     currentLetterIndex: 0,
     currentAttemptResult: null,
+    currentLetterAttempts: 0,
     reviewLetters: [],
     currentReviewIndex: 0,
     currentReviewResult: null,
@@ -201,7 +203,7 @@ function flowReducer(state: FlowState, action: FlowAction): FlowState {
     }
 
     case "PROCEED_TO_LETTER_DEMO":
-      return { ...state, step: "letter-demo", currentAttemptResult: null };
+      return { ...state, step: "letter-demo", currentAttemptResult: null, currentLetterAttempts: 0 };
 
     case "START_PRACTICE":
       return { ...state, step: "letter-practice", currentAttemptResult: null };
@@ -211,20 +213,20 @@ function flowReducer(state: FlowState, action: FlowAction): FlowState {
         ...state,
         step: "letter-results",
         currentAttemptResult: action.payload,
+        currentLetterAttempts: state.currentLetterAttempts + 1,
       };
 
     case "RETRY_PRACTICE":
       return { ...state, step: "letter-practice", currentAttemptResult: null };
 
     case "PROCEED_NEXT_LETTER": {
-      // This is called from a sub-lesson context where we know how many letters exist
-      // The actual check happens in the callback; here we just advance
       const nextLetterIndex = state.currentLetterIndex + 1;
       return {
         ...state,
         step: "letter-demo",
         currentLetterIndex: nextLetterIndex,
         currentAttemptResult: null,
+        currentLetterAttempts: 0,
       };
     }
 
@@ -236,6 +238,7 @@ function flowReducer(state: FlowState, action: FlowAction): FlowState {
         currentAssessmentIndex: 0,
         assessmentResults: {},
         currentAssessmentResult: null,
+        currentLetterAttempts: 0,
       };
 
     case "BEGIN_ASSESSMENT":
@@ -259,7 +262,7 @@ function flowReducer(state: FlowState, action: FlowAction): FlowState {
         const letters = state.assessmentLetters;
         const total = letters.reduce((s, l) => s + (results[l] ?? 0), 0);
         const score = letters.length > 0 ? total / letters.length : 0;
-        const passed = score >= 0.6;
+        const passed = score >= 0.75;
         return {
           ...state,
           step: "assessment-complete",
@@ -789,6 +792,25 @@ export default function SubLessonPage() {
     }
   }, [subLesson, state.currentLetterIndex, subLessonId]);
 
+  const handleLetterOverride = useCallback(() => {
+    if (!subLesson) return;
+    const letter = currentLetter();
+    recordLetterAttempt(subLessonId, letter, 0.75, true);
+    const nextIndex = state.currentLetterIndex + 1;
+    if (nextIndex >= subLesson.letters.length) {
+      updateSubLessonProgress(subLessonId, {
+        currentLetterIndex: 0,
+        currentStep: "assessment-intro",
+        status: "in-progress",
+      });
+      const shuffled = shuffleArray([...subLesson.letters]);
+      dispatch({ type: "START_ASSESSMENT", assessmentLetters: shuffled });
+    } else {
+      dispatch({ type: "PROCEED_NEXT_LETTER" });
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [subLesson, state.currentLetterIndex, subLessonId]);
+
   const handleProceedToSubLessonComplete = useCallback(() => {
     dispatch({ type: "PROCEED_TO_SUB_LESSON_COMPLETE" });
   }, []);
@@ -1041,22 +1063,25 @@ export default function SubLessonPage() {
   if (state.step === "letter-results") {
     const letter = subLesson!.letters[state.currentLetterIndex] ?? "";
     const isLast = state.currentLetterIndex >= subLesson!.letters.length - 1;
+    const attemptResult = state.currentAttemptResult ?? {
+      letter,
+      confidence: 0,
+      isMatch: false,
+      detectedClass: "No detection",
+      aiResults: [],
+      isVisualOnly: false,
+    };
+    const canProceed = attemptResult.isVisualOnly || attemptResult.confidence >= 0.75;
     return (
       <LetterResults
-        result={
-          state.currentAttemptResult ?? {
-            letter,
-            confidence: 0,
-            isMatch: false,
-            detectedClass: "No detection",
-            aiResults: [],
-            isVisualOnly: false,
-          }
-        }
+        result={attemptResult}
         context="lesson"
         isLastInSequence={isLast}
         onProceed={handleProceedNextLetter}
         onRetry={() => dispatch({ type: "RETRY_PRACTICE" })}
+        letterAttempts={state.currentLetterAttempts}
+        canProceed={canProceed}
+        onOverride={handleLetterOverride}
       />
     );
   }
@@ -1081,7 +1106,7 @@ export default function SubLessonPage() {
             </h2>
             <p className="text-gray-400 mb-2">
               Sign each letter to test what you&apos;ve learned. You need{" "}
-              <span className="text-purple-300 font-semibold">60%</span> to
+              <span className="text-purple-300 font-semibold">75%</span> to
               pass.
             </p>
             <p className="text-gray-500 text-sm mb-6">
@@ -1162,7 +1187,7 @@ export default function SubLessonPage() {
               <p className="text-gray-500 text-sm">
                 {state.assessmentPassed
                   ? `You scored ${percent}% — excellent work!`
-                  : `You scored ${percent}% — you need 60% to pass.`}
+                  : `You scored ${percent}% — you need 75% to pass.`}
               </p>
             </div>
 
@@ -1190,7 +1215,7 @@ export default function SubLessonPage() {
               </div>
               <div className="flex justify-between text-xs text-gray-400 mt-1">
                 <span>0%</span>
-                <span className="text-gray-600">60% required</span>
+                <span className="text-gray-600">75% required</span>
                 <span>100%</span>
               </div>
             </div>

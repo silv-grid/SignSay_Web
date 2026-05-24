@@ -20,6 +20,9 @@ interface LetterResultsProps {
   isLastInSequence: boolean;
   onProceed: () => void;
   onRetry?: () => void;
+  letterAttempts?: number;
+  canProceed?: boolean;
+  onOverride?: () => void;
 }
 
 function formatConfidence(c: number) {
@@ -56,6 +59,9 @@ export function LetterResults({
   isLastInSequence,
   onProceed,
   onRetry,
+  letterAttempts = 0,
+  canProceed,
+  onOverride,
 }: LetterResultsProps) {
   const { letter, confidence, isMatch, detectedClass, isVisualOnly } = result;
   const noDetection =
@@ -218,22 +224,46 @@ export function LetterResults({
 
           {/* Action buttons */}
           <div className="space-y-3">
-            <button
-              onClick={onProceed}
-              className="w-full py-4 bg-gradient-to-r from-green-500 to-green-600 text-white font-bold rounded-2xl shadow-lg shadow-green-200 hover:shadow-xl hover:from-green-600 hover:to-green-700 transition-all flex items-center justify-center gap-2"
-            >
-              <ArrowRight size={20} />
-              {proceedLabel(context, isLastInSequence, isMatch)}
-            </button>
+            {context === "lesson" && canProceed === false ? (
+              <>
+                <button
+                  onClick={onRetry}
+                  className="w-full py-4 bg-gradient-to-r from-purple-500 to-purple-600 text-white font-bold rounded-2xl shadow-lg hover:from-purple-600 hover:to-purple-700 transition-all flex items-center justify-center gap-2"
+                >
+                  <RefreshCw size={20} />
+                  {letterAttempts < 3
+                    ? `Try Again (${3 - letterAttempts} left)`
+                    : "Try Again"}
+                </button>
+                {letterAttempts >= 3 && onOverride && (
+                  <button
+                    onClick={onOverride}
+                    className="w-full py-2 text-xs text-gray-400 underline text-center hover:text-gray-500 transition-colors"
+                  >
+                    I&apos;m correct — AI might be having issues
+                  </button>
+                )}
+              </>
+            ) : (
+              <>
+                <button
+                  onClick={onProceed}
+                  className="w-full py-4 bg-gradient-to-r from-green-500 to-green-600 text-white font-bold rounded-2xl shadow-lg shadow-green-200 hover:shadow-xl hover:from-green-600 hover:to-green-700 transition-all flex items-center justify-center gap-2"
+                >
+                  <ArrowRight size={20} />
+                  {proceedLabel(context, isLastInSequence, isMatch)}
+                </button>
 
-            {context === "lesson" && onRetry && (
-              <button
-                onClick={onRetry}
-                className="w-full py-3 bg-gray-100 text-gray-700 font-semibold rounded-xl hover:bg-gray-200 transition-colors flex items-center justify-center gap-2"
-              >
-                <RefreshCw size={18} />
-                Try Again
-              </button>
+                {context === "lesson" && onRetry && (
+                  <button
+                    onClick={onRetry}
+                    className="w-full py-3 bg-gray-100 text-gray-700 font-semibold rounded-xl hover:bg-gray-200 transition-colors flex items-center justify-center gap-2"
+                  >
+                    <RefreshCw size={18} />
+                    Try Again
+                  </button>
+                )}
+              </>
             )}
           </div>
         </div>
