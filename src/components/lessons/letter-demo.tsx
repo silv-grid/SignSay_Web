@@ -9,6 +9,7 @@ interface LetterDemoProps {
   totalLetters: number;
   subLessonNumber: string;
   onStartPractice: () => void;
+  lessonType?: "alphabet" | "words";
 }
 
 export function LetterDemo({
@@ -17,6 +18,7 @@ export function LetterDemo({
   totalLetters,
   subLessonNumber,
   onStartPractice,
+  lessonType,
 }: LetterDemoProps) {
   return (
     <div className="flex flex-col min-h-screen bg-gray-900">
@@ -147,6 +149,15 @@ export function LetterDemo({
                 thumb placement and finger position.
               </p>
             </div>
+          )}
+
+          {lessonType && (
+            <p className="text-xs text-gray-400 text-center mb-4">
+              Sign demonstration sourced from the{" "}
+              {lessonType === "alphabet"
+                ? "In-the-Wild FSL Alphabet Dataset (Roboflow)"
+                : "FSL 105 Dataset (Mendeley Data / SEACrowd)"}
+            </p>
           )}
 
           <button

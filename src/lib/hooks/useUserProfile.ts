@@ -8,9 +8,7 @@ import {
 } from "@/lib/user-profile";
 
 export function useUserProfile(): UserProfile | null {
-  const [profile, setProfile] = useState<UserProfile | null>(() =>
-    getUserProfile(),
-  );
+  const [profile, setProfile] = useState<UserProfile | null>(null);
 
   useEffect(() => {
     setProfile(getUserProfile());

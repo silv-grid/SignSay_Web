@@ -2,25 +2,20 @@
 
 import { useState, useEffect } from "react";
 import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { ProgressRing } from "@/components/ui/progress";
 import { Avatar } from "@/components/ui/avatar";
-import { continuelearningCourses } from "@/lib/constants";
 import { useUserProfile } from "@/lib/hooks";
 import {
   Play,
-  Sparkles,
-  MessageCircle,
   Lock,
-  ChevronRight,
   Trophy,
   Zap,
   BookOpen,
   Target,
-  Users,
   ArrowRight,
 } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 import {
   getLessonProgress,
   getOverallProgressPercent,
@@ -28,6 +23,12 @@ import {
   type LessonProgress,
 } from "@/lib/lesson-progress";
 import { alphabetLesson } from "@/lib/constants/lessons";
+import {
+  getDailyMissionStatus,
+  getDaysActive,
+  getWeakestLetter,
+  getAICoachMessage,
+} from "@/lib/daily-activity";
 
 export default function LearnerHomePage() {
   const [progress, setProgress] = useState<LessonProgress | null>(null);
@@ -53,6 +54,17 @@ export default function LearnerHomePage() {
   const resumeHref = latestSubLessonId
     ? `/learner/learn/the-alphabet/${latestSubLessonId}`
     : "/learner/learn/the-alphabet";
+
+  const missionStatus = progress
+    ? getDailyMissionStatus(progress)
+    : { studiedToday: false, reviewedToday: false, assessedToday: false, completedCount: 0 };
+
+  const daysActive = progress
+    ? getDaysActive(progress, profile?.memberSince ?? undefined)
+    : 0;
+
+  const weakestLetter = progress ? getWeakestLetter(progress) : null;
+  const aiMessage = getAICoachMessage(latestSubLesson);
 
   return (
     <div className="min-h-screen bg-white">
@@ -80,13 +92,7 @@ export default function LearnerHomePage() {
                 </h1>
               </div>
             </div>
-            <div className="flex items-center gap-2">
-              {/* Status Toggle */}
-              <div className="flex items-center gap-2 bg-white/80 backdrop-blur-sm px-3 py-1.5 rounded-full shadow-soft">
-                <span className="w-2 h-2 rounded-full bg-gray-400"></span>
-                <span className="text-xs text-muted font-medium">Offline</span>
-              </div>
-            </div>
+            <Image src="/logo.png" alt="SignSay" width={40} height={40} className="rounded-xl" />
           </div>
 
           {/* Current Level Badge */}
@@ -126,10 +132,9 @@ export default function LearnerHomePage() {
               color="primary"
               glow={true}
             />
-            {/* Decorative sparkles */}
             <div className="absolute -top-2 -right-2 animate-float">
-              <div className="w-8 h-8 rounded-full bg-linear-to-br from-secondary to-secondary-light flex items-center justify-center shadow-glow-yellow">
-                <Sparkles size={14} className="text-white" />
+              <div className="w-10 h-10 rounded-xl overflow-hidden shadow-glow-yellow">
+                <Image src="/logo.png" alt="SignSay" width={40} height={40} />
               </div>
             </div>
           </div>
@@ -158,8 +163,7 @@ export default function LearnerHomePage() {
                 <span className="font-bold text-lg">AI Coach Ready</span>
               </div>
               <p className="text-sm text-white/80 leading-relaxed">
-                Time to practice your greetings? Our AI coach can check your
-                signs in real-time.
+                {aiMessage}
               </p>
             </div>
             <Link
@@ -181,7 +185,7 @@ export default function LearnerHomePage() {
         <div className="grid grid-cols-2 gap-4">
           {/* Daily Mission Card */}
           <Link
-            href="/learner/missions"
+            href="/learner/learn"
             className="animate-slide-up stagger-4"
             style={{ animationFillMode: "both" }}
           >
@@ -200,19 +204,19 @@ export default function LearnerHomePage() {
                 </span>
                 <div className="flex items-center gap-2">
                   <div className="flex gap-1">
-                    <span className="w-2.5 h-2.5 rounded-full bg-secondary"></span>
-                    <span className="w-2.5 h-2.5 rounded-full bg-secondary"></span>
-                    <span className="w-2.5 h-2.5 rounded-full bg-border"></span>
+                    <span className={`w-2.5 h-2.5 rounded-full ${missionStatus.studiedToday ? "bg-secondary" : "bg-border"}`}></span>
+                    <span className={`w-2.5 h-2.5 rounded-full ${missionStatus.reviewedToday ? "bg-secondary" : "bg-border"}`}></span>
+                    <span className={`w-2.5 h-2.5 rounded-full ${missionStatus.assessedToday ? "bg-secondary" : "bg-border"}`}></span>
                   </div>
-                  <span className="text-xs font-medium text-muted">2/3</span>
+                  <span className="text-xs font-medium text-muted">{missionStatus.completedCount}/3</span>
                 </div>
               </div>
             </div>
           </Link>
 
-          {/* Ask Community Card */}
+          {/* Practice Challenge Card */}
           <Link
-            href="/learner/community"
+            href="/learner/learn"
             className="animate-slide-up stagger-5"
             style={{ animationFillMode: "both" }}
           >
@@ -224,19 +228,24 @@ export default function LearnerHomePage() {
 
               <div className="flex flex-col items-center text-center relative z-10">
                 <div className="w-12 h-12 rounded-2xl bg-linear-to-br from-primary to-primary-light flex items-center justify-center mb-3 shadow-glow-green">
-                  <Users size={22} className="text-white" />
+                  <Target size={22} className="text-white" />
                 </div>
                 <span className="font-bold text-foreground text-sm mb-1">
-                  Ask Community
+                  Practice Challenge
                 </span>
                 <div className="flex items-center gap-1">
-                  <span className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
-                  </span>
-                  <span className="text-xs font-medium text-primary">
-                    3 new replies
-                  </span>
+                  {weakestLetter ? (
+                    <>
+                      <span className="text-xs font-bold text-primary">
+                        {weakestLetter.letter}
+                      </span>
+                      <span className="text-xs text-muted">needs work</span>
+                    </>
+                  ) : (
+                    <span className="text-xs font-medium text-primary">
+                      Start Learning!
+                    </span>
+                  )}
                 </div>
               </div>
             </div>
@@ -264,7 +273,7 @@ export default function LearnerHomePage() {
             <div className="flex items-center justify-center gap-1 mb-1">
               <Zap size={16} className="text-primary" />
               <span className="text-xl font-bold text-foreground">
-                {completedCount}
+                {daysActive}
               </span>
             </div>
             <span className="text-xs text-muted">Days Active</span>

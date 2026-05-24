@@ -900,6 +900,7 @@ export default function WordSubLessonPage() {
           totalLetters={subLesson!.letters.length}
           subLessonNumber={subLesson!.number}
           onStartPractice={() => dispatch({ type: "START_PRACTICE" })}
+          lessonType="words"
         />
       </div>
     );

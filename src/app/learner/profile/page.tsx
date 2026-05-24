@@ -1,10 +1,7 @@
 "use client";
 
-import { certificates } from "@/lib/constants";
 import {
   ChevronRight,
-  Download,
-  Wifi,
   Bell,
   LogOut,
   Award,
@@ -12,27 +9,41 @@ import {
   CheckCircle,
   BookOpen,
   Calendar,
+  Info,
+  Lock,
+  ExternalLink,
 } from "lucide-react";
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { useUserProfile } from "@/lib/hooks";
 import { formatMemberSince } from "@/lib/user-profile";
+import { getLessonProgress } from "@/lib/lesson-progress";
 import {
-  getLessonProgress,
-  getOverallProgressPercent,
-} from "@/lib/lesson-progress";
+  getWordLessonProgress,
+  areAllWordSubLessonsComplete,
+} from "@/lib/word-lesson-progress";
 
 export default function ProfilePage() {
-  const [offlineMode, setOfflineMode] = useState(false);
   const profile = useUserProfile();
   const [lessonsCompleted, setLessonsCompleted] = useState(0);
+  const [hasAlphabetCert, setHasAlphabetCert] = useState(false);
+  const [hasWordsCert, setHasWordsCert] = useState(false);
+  const [alphabetScore, setAlphabetScore] = useState(0);
 
   useEffect(() => {
-    const p = getLessonProgress();
-    const done = Object.values(p.subLessons).filter(
+    const ap = getLessonProgress();
+    const wp = getWordLessonProgress();
+
+    const alphaDone = Object.values(ap.subLessons).filter(
       (s) => s.status === "completed",
     ).length;
-    setLessonsCompleted(done);
+    const wordsDone = Object.values(wp.subLessons).filter(
+      (s) => s.status === "completed",
+    ).length;
+    setLessonsCompleted(alphaDone + wordsDone);
+    setHasAlphabetCert(ap.finalAssessmentPassed);
+    setAlphabetScore(Math.round(ap.finalAssessmentScore * 100));
+    setHasWordsCert(areAllWordSubLessonsComplete(wp));
   }, []);
 
   const displayName = profile?.name ?? "Guest";
@@ -191,47 +202,118 @@ export default function ProfilePage() {
         <div className="flex items-center justify-between mb-4">
           <h3 className="font-bold text-gray-900">Certificates</h3>
           <span className="text-sm text-gray-500">
-            {certificates.length} Available
+            {[hasAlphabetCert, hasWordsCert].filter(Boolean).length} Earned
           </span>
         </div>
 
-        {certificates.map((cert, index) => (
-          <div
-            key={cert.id}
-            className="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm mb-3"
-            style={{ animationDelay: `${index * 0.1}s` }}
-          >
+        {/* Empty state */}
+        {!hasAlphabetCert && !hasWordsCert && (
+          <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm mb-3 text-center">
+            <div className="w-14 h-14 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-3">
+              <Award size={28} className="text-gray-400" strokeWidth={1.5} />
+            </div>
+            <p className="text-sm font-semibold text-gray-700 mb-1">No certificates yet</p>
+            <p className="text-xs text-gray-400">
+              Complete a lesson module and pass its final assessment to earn your first certificate.
+            </p>
+          </div>
+        )}
+
+        {/* FSL Alphabet cert */}
+        {hasAlphabetCert && (
+          <div className="bg-white rounded-2xl p-4 border border-amber-100 shadow-sm mb-3">
             <div className="flex items-start gap-4">
-              {/* Certificate Icon */}
-              <div className="w-16 h-16 rounded-xl bg-linear-to-br from-amber-100 to-yellow-200 flex items-center justify-center shadow-sm">
+              <div className="w-16 h-16 rounded-xl bg-linear-to-br from-amber-100 to-yellow-200 flex items-center justify-center shadow-sm shrink-0">
                 <Award size={32} className="text-amber-600" strokeWidth={1.5} />
               </div>
-
               <div className="flex-1 min-w-0">
-                {/* Passed Badge */}
                 <div className="flex items-center gap-1.5 mb-1">
                   <CheckCircle size={14} className="text-green-600" />
-                  <span className="text-xs text-green-600 font-semibold uppercase">
-                    Passed
-                  </span>
+                  <span className="text-xs text-green-600 font-semibold uppercase">Passed {alphabetScore}%</span>
                 </div>
-
-                <span className="text-xs text-gray-400 uppercase tracking-wider">
-                  CERTIFIED
-                </span>
-                <h4 className="font-bold text-gray-900 mt-0.5">{cert.title}</h4>
-                <p className="text-xs text-gray-500 mt-1">
-                  Completed on {cert.completedDate}
-                </p>
+                <span className="text-xs text-gray-400 uppercase tracking-wider">CERTIFIED</span>
+                <h4 className="font-bold text-gray-900 mt-0.5">FSL Alphabet</h4>
+                <p className="text-xs text-gray-500 mt-1">Lesson 1 — All 27 letters including Ng</p>
               </div>
             </div>
-
-            <button className="w-full mt-4 py-2.5 bg-white border-2 border-green-200 text-green-600 font-semibold rounded-xl flex items-center justify-center gap-2 hover:bg-green-50 hover:border-green-300 transition-all">
-              <Download size={16} />
-              Download PDF
-            </button>
+            <Link href="/learner/learn/the-alphabet/certificate">
+              <button className="w-full mt-4 py-2.5 bg-amber-50 border-2 border-amber-200 text-amber-700 font-semibold rounded-xl flex items-center justify-center gap-2 hover:bg-amber-100 hover:border-amber-300 transition-all">
+                <ExternalLink size={16} />
+                View & Download Certificate
+              </button>
+            </Link>
           </div>
-        ))}
+        )}
+
+        {/* FSL Words cert */}
+        {hasWordsCert && (
+          <div className="bg-white rounded-2xl p-4 border border-blue-100 shadow-sm mb-3">
+            <div className="flex items-start gap-4">
+              <div className="w-16 h-16 rounded-xl bg-linear-to-br from-blue-100 to-blue-200 flex items-center justify-center shadow-sm shrink-0">
+                <Award size={32} className="text-blue-600" strokeWidth={1.5} />
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-1.5 mb-1">
+                  <CheckCircle size={14} className="text-green-600" />
+                  <span className="text-xs text-green-600 font-semibold uppercase">Completed</span>
+                </div>
+                <span className="text-xs text-gray-400 uppercase tracking-wider">CERTIFIED</span>
+                <h4 className="font-bold text-gray-900 mt-0.5">FSL 105 Words</h4>
+                <p className="text-xs text-gray-500 mt-1">Lesson 2 — 105 signs across 7 categories</p>
+              </div>
+            </div>
+            <Link href="/learner/learn/fsl-words/certificate">
+              <button className="w-full mt-4 py-2.5 bg-blue-50 border-2 border-blue-200 text-blue-700 font-semibold rounded-xl flex items-center justify-center gap-2 hover:bg-blue-100 hover:border-blue-300 transition-all">
+                <ExternalLink size={16} />
+                View & Download Certificate
+              </button>
+            </Link>
+          </div>
+        )}
+
+        {/* Grand Certificate — always shown, locked or unlocked */}
+        <div className={`bg-white rounded-2xl p-4 border shadow-sm mb-3 ${hasAlphabetCert && hasWordsCert ? "border-green-200" : "border-gray-100"}`}>
+          <div className="flex items-start gap-4">
+            <div className={`w-16 h-16 rounded-xl flex items-center justify-center shadow-sm shrink-0 ${hasAlphabetCert && hasWordsCert ? "bg-linear-to-br from-green-100 to-emerald-200" : "bg-gray-100"}`}>
+              {hasAlphabetCert && hasWordsCert
+                ? <Award size={32} className="text-green-600" strokeWidth={1.5} />
+                : <Lock size={28} className="text-gray-400" strokeWidth={1.5} />
+              }
+            </div>
+            <div className="flex-1 min-w-0">
+              {hasAlphabetCert && hasWordsCert ? (
+                <div className="flex items-center gap-1.5 mb-1">
+                  <CheckCircle size={14} className="text-green-600" />
+                  <span className="text-xs text-green-600 font-semibold uppercase">Unlocked</span>
+                </div>
+              ) : (
+                <div className="flex items-center gap-1.5 mb-1">
+                  <Lock size={12} className="text-gray-400" />
+                  <span className="text-xs text-gray-400 font-semibold uppercase">Locked</span>
+                </div>
+              )}
+              <span className="text-xs text-gray-400 uppercase tracking-wider">GRAND CERTIFICATE</span>
+              <h4 className="font-bold text-gray-900 mt-0.5">SignSay Foundation Complete</h4>
+              {hasAlphabetCert && hasWordsCert
+                ? <p className="text-xs text-gray-500 mt-1">All lessons complete — 132 signs mastered</p>
+                : <p className="text-xs text-gray-400 mt-1">Earn both the Alphabet and FSL Words certificates to unlock</p>
+              }
+            </div>
+          </div>
+          {hasAlphabetCert && hasWordsCert ? (
+            <Link href="/learner/grand-certificate">
+              <button className="w-full mt-4 py-2.5 bg-green-50 border-2 border-green-200 text-green-700 font-semibold rounded-xl flex items-center justify-center gap-2 hover:bg-green-100 hover:border-green-300 transition-all">
+                <ExternalLink size={16} />
+                View Grand Certificate
+              </button>
+            </Link>
+          ) : (
+            <div className="w-full mt-4 py-2.5 bg-gray-50 border-2 border-gray-100 text-gray-400 font-semibold rounded-xl flex items-center justify-center gap-2 cursor-not-allowed">
+              <Lock size={16} />
+              Complete Both Modules First
+            </div>
+          )}
+        </div>
       </section>
 
       {/* Preferences Section */}
@@ -239,53 +321,21 @@ export default function ProfilePage() {
         <h3 className="font-bold text-gray-900 mb-4">Preferences</h3>
 
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-          {/* Offline Mode */}
-          <div className="flex items-center justify-between p-4 border-b border-gray-100">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center">
-                <Wifi size={20} className="text-blue-600" />
-              </div>
-              <div>
-                <span className="font-medium text-gray-900">Offline Mode</span>
-                <p className="text-xs text-gray-500">
-                  Download lessons for offline use
-                </p>
-              </div>
-            </div>
-            {/* Toggle Switch */}
-            <button
-              onClick={() => setOfflineMode(!offlineMode)}
-              className={`relative w-12 h-7 rounded-full transition-colors duration-300 ${
-                offlineMode ? "bg-green-500" : "bg-gray-200"
-              }`}
-            >
-              <span
-                className={`absolute right-7 top-1 w-5 h-5 rounded-full bg-white shadow-md transition-transform duration-300 ${
-                  offlineMode ? "translate-x-6" : "translate-x-1"
-                }`}
-              />
-            </button>
-          </div>
-
-          {/* Accessibility */}
-          {/* <Link href="/learner/profile/accessibility">
+          {/* Credits & Sources */}
+          <Link href="/learner/credits">
             <div className="flex items-center justify-between p-4 border-b border-gray-100 hover:bg-gray-50 transition-colors">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-purple-100 flex items-center justify-center">
-                  <Accessibility size={20} className="text-purple-600" />
+                <div className="w-10 h-10 rounded-xl bg-green-100 flex items-center justify-center">
+                  <Info size={20} className="text-green-600" />
                 </div>
                 <div>
-                  <span className="font-medium text-gray-900">
-                    Accessibility
-                  </span>
-                  <p className="text-xs text-gray-500">
-                    Adjust display settings
-                  </p>
+                  <span className="font-medium text-gray-900">Credits & Sources</span>
+                  <p className="text-xs text-gray-500">Dataset attributions & licenses</p>
                 </div>
               </div>
               <ChevronRight size={20} className="text-gray-400" />
             </div>
-          </Link> */}
+          </Link>
 
           {/* Notifications */}
           <Link href="/learner/profile/notifications">

@@ -291,6 +291,13 @@ export function areAllWordSubLessonsComplete(progress: LessonProgress): boolean 
   );
 }
 
+export function markWordCertificateGenerated(): LessonProgress {
+  const progress = getWordLessonProgress();
+  progress.certificateGenerated = true;
+  saveWordLessonProgress(progress);
+  return progress;
+}
+
 export function getWordOverallProgressPercent(progress: LessonProgress): number {
   const subLessons = wordLesson.subLessons;
   const N = subLessons.length;
