@@ -38,28 +38,37 @@ export function LetterDemo({
         </p>
       </div>
 
-      {/* Demo video area */}
+      {/* Demo video/image area */}
       <section className="px-4 pb-4 flex-shrink-0">
         <div className="relative rounded-2xl overflow-hidden bg-gray-800 shadow-2xl">
-          {/* Speed badge */}
-          <div className="absolute top-3 right-3 z-10">
-            <div className="bg-black/60 backdrop-blur-sm rounded-full px-2.5 py-1">
-              <span className="text-white text-xs font-medium">1x</span>
-            </div>
-          </div>
-
-          {/* Video */}
           {definition.videoSrc ? (
-            <video
-              key={definition.videoSrc}
-              src={definition.videoSrc}
-              className="w-full aspect-video object-cover"
-              autoPlay
-              muted
-              loop
-              playsInline
-              controls
-            />
+            <>
+              {/* Speed badge — only for video */}
+              <div className="absolute top-3 right-3 z-10">
+                <div className="bg-black/60 backdrop-blur-sm rounded-full px-2.5 py-1">
+                  <span className="text-white text-xs font-medium">1x</span>
+                </div>
+              </div>
+              <video
+                key={definition.videoSrc}
+                src={definition.videoSrc}
+                className="w-full aspect-video object-cover"
+                autoPlay
+                muted
+                loop
+                playsInline
+                controls
+              />
+            </>
+          ) : definition.imageSrc ? (
+            <div className="aspect-video bg-gray-950 flex items-center justify-center">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={definition.imageSrc}
+                alt={`FSL hand sign for letter ${definition.letter}`}
+                className="h-full w-full object-contain"
+              />
+            </div>
           ) : (
             <div className="aspect-video bg-gradient-to-br from-amber-50 to-amber-100 flex items-center justify-center relative">
               <div className="text-center">

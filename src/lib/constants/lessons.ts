@@ -5,6 +5,7 @@ export interface LetterDefinition {
   order: number;
   visualOnly: boolean;
   videoSrc?: string;
+  imageSrc?: string;
 }
 
 export interface SubLesson {
@@ -33,6 +34,7 @@ export const letterDefinitions: Record<string, LetterDefinition> = {
     description: "Form a closed fist with your thumb resting alongside your index finger.",
     order: 0,
     visualOnly: false,
+    imageSrc: "/letters/a.jpg",
   },
   E: {
     letter: "E",
@@ -40,6 +42,7 @@ export const letterDefinitions: Record<string, LetterDefinition> = {
     description: "Bend all fingers at the top knuckles so fingertips curl into the palm.",
     order: 1,
     visualOnly: false,
+    imageSrc: "/letters/e.JPG",
   },
   S: {
     letter: "S",
@@ -47,6 +50,7 @@ export const letterDefinitions: Record<string, LetterDefinition> = {
     description: "Make a fist with your thumb folded over the bent fingers.",
     order: 2,
     visualOnly: false,
+    imageSrc: "/letters/s.jpg",
   },
   M: {
     letter: "M",
@@ -54,6 +58,7 @@ export const letterDefinitions: Record<string, LetterDefinition> = {
     description: "Fold your index, middle, and ring fingers down over your thumb.",
     order: 3,
     visualOnly: false,
+    imageSrc: "/letters/m.jpg",
   },
   N: {
     letter: "N",
@@ -61,6 +66,7 @@ export const letterDefinitions: Record<string, LetterDefinition> = {
     description: "Fold your index and middle fingers down over your thumb.",
     order: 4,
     visualOnly: false,
+    imageSrc: "/letters/n.JPG",
   },
   B: {
     letter: "B",
@@ -68,6 +74,7 @@ export const letterDefinitions: Record<string, LetterDefinition> = {
     description: "Hold all four fingers straight up together with thumb tucked in.",
     order: 5,
     visualOnly: false,
+    imageSrc: "/letters/b.JPG",
   },
   C: {
     letter: "C",
@@ -75,6 +82,7 @@ export const letterDefinitions: Record<string, LetterDefinition> = {
     description: "Curve your hand into a C shape with fingers and thumb forming a partial circle.",
     order: 6,
     visualOnly: false,
+    imageSrc: "/letters/c.jpg",
   },
   F: {
     letter: "F",
@@ -82,6 +90,7 @@ export const letterDefinitions: Record<string, LetterDefinition> = {
     description: "Touch your index finger to your thumb making an OK circle; other three fingers point up.",
     order: 7,
     visualOnly: false,
+    imageSrc: "/letters/f.jpg",
   },
   O: {
     letter: "O",
@@ -89,6 +98,7 @@ export const letterDefinitions: Record<string, LetterDefinition> = {
     description: "Round all fingers to meet the thumb, forming a complete O circle.",
     order: 8,
     visualOnly: false,
+    imageSrc: "/letters/o.jpg",
   },
   W: {
     letter: "W",
@@ -96,6 +106,7 @@ export const letterDefinitions: Record<string, LetterDefinition> = {
     description: "Extend and spread your index, middle, and ring fingers upward.",
     order: 9,
     visualOnly: false,
+    imageSrc: "/letters/w.jpg",
   },
   D: {
     letter: "D",
@@ -103,6 +114,7 @@ export const letterDefinitions: Record<string, LetterDefinition> = {
     description: "Point your index finger upward while other fingers and thumb form a circle below it.",
     order: 10,
     visualOnly: false,
+    imageSrc: "/letters/d.jpg",
   },
   G: {
     letter: "G",
@@ -110,6 +122,7 @@ export const letterDefinitions: Record<string, LetterDefinition> = {
     description: "Extend your index finger and thumb horizontally, pointing to the side.",
     order: 11,
     visualOnly: false,
+    imageSrc: "/letters/g.jpg",
   },
   L: {
     letter: "L",
@@ -117,6 +130,7 @@ export const letterDefinitions: Record<string, LetterDefinition> = {
     description: "Point your index finger up and extend your thumb out — forming an L shape.",
     order: 12,
     visualOnly: false,
+    imageSrc: "/letters/l.jpg",
   },
   X: {
     letter: "X",
@@ -124,6 +138,7 @@ export const letterDefinitions: Record<string, LetterDefinition> = {
     description: "Bend your index finger into a hook shape, other fingers curled in.",
     order: 13,
     visualOnly: false,
+    imageSrc: "/letters/x.jpg",
   },
   Z: {
     letter: "Z",
@@ -131,6 +146,7 @@ export const letterDefinitions: Record<string, LetterDefinition> = {
     description: "Extend your index finger and trace the letter Z in the air.",
     order: 14,
     visualOnly: false,
+    imageSrc: "/letters/z.jpg",
   },
   H: {
     letter: "H",
@@ -138,6 +154,7 @@ export const letterDefinitions: Record<string, LetterDefinition> = {
     description: "Extend your index and middle fingers together horizontally to the side.",
     order: 15,
     visualOnly: false,
+    imageSrc: "/letters/h.jpg",
   },
   K: {
     letter: "K",
@@ -145,6 +162,7 @@ export const letterDefinitions: Record<string, LetterDefinition> = {
     description: "Extend index and middle fingers up with thumb between them in a scissors-like shape.",
     order: 16,
     visualOnly: false,
+    imageSrc: "/letters/k.jpg",
   },
   R: {
     letter: "R",
@@ -152,6 +170,7 @@ export const letterDefinitions: Record<string, LetterDefinition> = {
     description: "Cross your index finger over your middle finger, both pointing upward.",
     order: 17,
     visualOnly: false,
+    imageSrc: "/letters/r.jpg",
   },
   U: {
     letter: "U",
@@ -159,6 +178,7 @@ export const letterDefinitions: Record<string, LetterDefinition> = {
     description: "Hold your index and middle fingers together pointing straight up.",
     order: 18,
     visualOnly: false,
+    imageSrc: "/letters/u.jpg",
   },
   V: {
     letter: "V",
@@ -166,6 +186,7 @@ export const letterDefinitions: Record<string, LetterDefinition> = {
     description: "Extend your index and middle fingers apart in a V or peace sign shape.",
     order: 19,
     visualOnly: false,
+    imageSrc: "/letters/v.jpg",
   },
   I: {
     letter: "I",
@@ -173,6 +194,7 @@ export const letterDefinitions: Record<string, LetterDefinition> = {
     description: "Extend only your pinky finger upward; other fingers curl into a fist.",
     order: 20,
     visualOnly: false,
+    imageSrc: "/letters/i.jpg",
   },
   J: {
     letter: "J",
@@ -180,6 +202,7 @@ export const letterDefinitions: Record<string, LetterDefinition> = {
     description: "Extend your pinky like I, then trace a J shape downward and curve.",
     order: 21,
     visualOnly: false,
+    imageSrc: "/letters/j.JPG",
   },
   P: {
     letter: "P",
@@ -187,6 +210,7 @@ export const letterDefinitions: Record<string, LetterDefinition> = {
     description: "Like K but rotate your wrist so the hand points downward.",
     order: 22,
     visualOnly: false,
+    imageSrc: "/letters/p.jpg",
   },
   Q: {
     letter: "Q",
@@ -194,6 +218,7 @@ export const letterDefinitions: Record<string, LetterDefinition> = {
     description: "Like G but point your index finger and thumb downward.",
     order: 23,
     visualOnly: false,
+    imageSrc: "/letters/q.jpg",
   },
   Y: {
     letter: "Y",
@@ -201,6 +226,7 @@ export const letterDefinitions: Record<string, LetterDefinition> = {
     description: "Extend your thumb and pinky finger out while curling the other fingers in.",
     order: 24,
     visualOnly: false,
+    imageSrc: "/letters/y.jpg",
   },
   T: {
     letter: "T",
@@ -208,6 +234,7 @@ export const letterDefinitions: Record<string, LetterDefinition> = {
     description: "Make a fist with your thumb tucked between your index and middle fingers.",
     order: 25,
     visualOnly: false,
+    imageSrc: "/letters/t.jpg",
   },
   NG: {
     letter: "NG",
@@ -215,6 +242,7 @@ export const letterDefinitions: Record<string, LetterDefinition> = {
     description: "A Filipino-specific sign for the Ng digraph. Study the hand shape carefully and practice the position.",
     order: 26,
     visualOnly: true,
+    imageSrc: "/letters/enye.jpg",
   },
 };
 
