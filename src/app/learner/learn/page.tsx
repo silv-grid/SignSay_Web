@@ -96,9 +96,9 @@ export default function LearnPage() {
             <p className="text-sm text-gray-500 mt-1">{today}</p>
           </div>
           <div className="flex items-center gap-2">
-            <button className="w-10 h-10 rounded-full bg-white shadow-sm border border-gray-100 flex items-center justify-center hover:bg-gray-50 transition-colors">
+            <Link href="/learner/profile" className="w-10 h-10 rounded-full bg-white shadow-sm border border-gray-100 flex items-center justify-center hover:bg-gray-50 transition-colors">
               <span className="text-gray-500">👤</span>
-            </button>
+            </Link>
           </div>
         </div>
       </header>
