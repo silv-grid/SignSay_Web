@@ -58,6 +58,7 @@ interface FlowState {
   subLessonId: string;
   currentLetterIndex: number;
   currentAttemptResult: ActiveAttemptResult | null;
+  currentLetterAttempts: number;
   reviewLetters: string[];
   currentReviewIndex: number;
   currentReviewResult: ActiveAttemptResult | null;
@@ -105,6 +106,7 @@ function initialFlowState(subLessonId: string): FlowState {
     subLessonId,
     currentLetterIndex: 0,
     currentAttemptResult: null,
+    currentLetterAttempts: 0,
     reviewLetters: [],
     currentReviewIndex: 0,
     currentReviewResult: null,
@@ -181,13 +183,13 @@ function flowReducer(state: FlowState, action: FlowAction): FlowState {
     }
 
     case "PROCEED_TO_LETTER_DEMO":
-      return { ...state, step: "letter-demo", currentAttemptResult: null };
+      return { ...state, step: "letter-demo", currentAttemptResult: null, currentLetterAttempts: 0 };
 
     case "START_PRACTICE":
       return { ...state, step: "letter-practice", currentAttemptResult: null };
 
     case "PRACTICE_COMPLETE":
-      return { ...state, step: "letter-results", currentAttemptResult: action.payload };
+      return { ...state, step: "letter-results", currentAttemptResult: action.payload, currentLetterAttempts: state.currentLetterAttempts + 1 };
 
     case "RETRY_PRACTICE":
       return { ...state, step: "letter-practice", currentAttemptResult: null };
@@ -198,6 +200,7 @@ function flowReducer(state: FlowState, action: FlowAction): FlowState {
         step: "letter-demo",
         currentLetterIndex: state.currentLetterIndex + 1,
         currentAttemptResult: null,
+        currentLetterAttempts: 0,
       };
 
     case "START_ASSESSMENT":
@@ -208,6 +211,7 @@ function flowReducer(state: FlowState, action: FlowAction): FlowState {
         currentAssessmentIndex: 0,
         assessmentResults: {},
         currentAssessmentResult: null,
+        currentLetterAttempts: 0,
       };
 
     case "BEGIN_ASSESSMENT":
@@ -234,7 +238,7 @@ function flowReducer(state: FlowState, action: FlowAction): FlowState {
           ...state,
           step: "assessment-complete",
           currentAssessmentResult: null,
-          assessmentPassed: score >= 0.6,
+          assessmentPassed: score >= 0.75,
           assessmentScore: score,
         };
       }
@@ -683,6 +687,25 @@ export default function WordSubLessonPage() {
     }
   }, [subLesson, state.currentLetterIndex, subLessonId]);
 
+  const handleLetterOverride = useCallback(() => {
+    if (!subLesson) return;
+    const word = currentWord();
+    recordWordAttempt(subLessonId, word, 0.75, true);
+    const nextIndex = state.currentLetterIndex + 1;
+    if (nextIndex >= subLesson.letters.length) {
+      updateWordSubLessonProgress(subLessonId, {
+        currentLetterIndex: 0,
+        currentStep: "assessment-intro",
+        status: "in-progress",
+      });
+      const shuffled = shuffleArray([...subLesson.letters]);
+      dispatch({ type: "START_ASSESSMENT", assessmentLetters: shuffled });
+    } else {
+      dispatch({ type: "PROCEED_NEXT_LETTER" });
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [subLesson, state.currentLetterIndex, subLessonId]);
+
   const handleProceedToSubLessonComplete = useCallback(() => {
     dispatch({ type: "PROCEED_TO_SUB_LESSON_COMPLETE" });
   }, []);
@@ -920,22 +943,25 @@ export default function WordSubLessonPage() {
   if (state.step === "letter-results") {
     const word = subLesson!.letters[state.currentLetterIndex] ?? "";
     const isLast = state.currentLetterIndex >= subLesson!.letters.length - 1;
+    const attemptResult = state.currentAttemptResult ?? {
+      letter: word,
+      confidence: 0,
+      isMatch: false,
+      detectedClass: "No detection",
+      aiResults: [],
+      isVisualOnly: false,
+    };
+    const canProceed = attemptResult.isVisualOnly || attemptResult.confidence >= 0.75;
     return (
       <LetterResults
-        result={
-          state.currentAttemptResult ?? {
-            letter: word,
-            confidence: 0,
-            isMatch: false,
-            detectedClass: "No detection",
-            aiResults: [],
-            isVisualOnly: false,
-          }
-        }
+        result={attemptResult}
         context="lesson"
         isLastInSequence={isLast}
         onProceed={handleProceedNextLetter}
         onRetry={() => dispatch({ type: "RETRY_PRACTICE" })}
+        letterAttempts={state.currentLetterAttempts}
+        canProceed={canProceed}
+        onOverride={handleLetterOverride}
       />
     );
   }
@@ -958,7 +984,7 @@ export default function WordSubLessonPage() {
             <h2 className="text-2xl font-bold text-white mb-2">Sub-lesson Assessment</h2>
             <p className="text-gray-400 mb-2">
               Sign each word to test what you&apos;ve learned. You need{" "}
-              <span className="text-purple-300 font-semibold">60%</span> to pass.
+              <span className="text-purple-300 font-semibold">75%</span> to pass.
             </p>
             <p className="text-gray-500 text-sm mb-6">
               {state.assessmentLetters.length} words in random order
@@ -1031,7 +1057,7 @@ export default function WordSubLessonPage() {
               <p className="text-gray-500 text-sm">
                 {state.assessmentPassed
                   ? `You scored ${percent}% — excellent work!`
-                  : `You scored ${percent}% — you need 60% to pass.`}
+                  : `You scored ${percent}% — you need 75% to pass.`}
               </p>
             </div>
 
@@ -1050,7 +1076,7 @@ export default function WordSubLessonPage() {
               </div>
               <div className="flex justify-between text-xs text-gray-400 mt-1">
                 <span>0%</span>
-                <span className="text-gray-600">60% required</span>
+                <span className="text-gray-600">75% required</span>
                 <span>100%</span>
               </div>
             </div>
