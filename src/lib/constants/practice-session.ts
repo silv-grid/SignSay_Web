@@ -23,6 +23,9 @@ export const POSTROLL_FRAME_COUNT = 3;
 /** Milliseconds of continuous inactivity before triggering analysis */
 export const INACTIVITY_TIMEOUT_MS = 3000;
 
+/** Hard wall-clock limit per session — forces stop if no natural end condition fires */
+export const SESSION_MAX_DURATION_MS = 15000;
+
 /** Maximum frames kept in the assessment buffer (guards against runaway sessions) */
 export const MAX_BUFFER_FRAMES = 60;
 

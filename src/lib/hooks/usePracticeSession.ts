@@ -18,6 +18,7 @@ import {
   MAX_BUFFER_FRAMES,
   ANALYSIS_FRAME_STEP,
   ANALYSIS_MAX_FRAMES,
+  SESSION_MAX_DURATION_MS,
 } from "@/lib/constants/practice-session";
 
 export type SessionPhase =
@@ -92,6 +93,7 @@ export function usePracticeSession({
   const motionOffscreenCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const prevImageDataRef = useRef<ImageData | null>(null);
   const isAnalyzingRef = useRef(false);
+  const sessionTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Stable refs for callbacks so poll interval never needs to be recreated
   const getExpectedSignRef = useRef(getExpectedSign);
@@ -130,12 +132,20 @@ export function usePracticeSession({
     }
   }
 
+  function clearSessionTimeout() {
+    if (sessionTimeoutRef.current) {
+      clearTimeout(sessionTimeoutRef.current);
+      sessionTimeoutRef.current = null;
+    }
+  }
+
   // ── Analysis trigger (shared by timeout + manual stop) ──
   // Uses stable refs so the poll interval never needs to be recreated.
   const runAnalysis = useCallback(async () => {
     if (isAnalyzingRef.current) return;
     isAnalyzingRef.current = true;
     stopPollInterval();
+    clearSessionTimeout();
     transitionTo("analyzing");
 
     const buffer = assessmentBufferRef.current;
@@ -351,7 +361,13 @@ export function usePracticeSession({
 
     stopPollInterval();
     pollIntervalRef.current = setInterval(pollTick, MONITOR_POLL_INTERVAL_MS);
-  }, [pollTick]);
+
+    clearSessionTimeout();
+    sessionTimeoutRef.current = setTimeout(() => {
+      console.log(`[PracticeSession] Max duration ${SESSION_MAX_DURATION_MS}ms reached, forcing stop`);
+      stopSession();
+    }, SESSION_MAX_DURATION_MS);
+  }, [pollTick, stopSession]);
 
   const stopSession = useCallback(() => {
     const currentPhase = phaseRef.current;
@@ -370,6 +386,7 @@ export function usePracticeSession({
     if (assessmentBufferRef.current.length === 0) {
       // Nothing buffered — treat as "no sign detected"
       stopPollInterval();
+      clearSessionTimeout();
       const sign = getExpectedSignRef.current();
       if (subLessonId) recordLetterAttempt(subLessonId, sign, 0, false);
       const result: ActiveAttemptResult = {
@@ -391,6 +408,7 @@ export function usePracticeSession({
 
   const resetSession = useCallback(() => {
     stopPollInterval();
+    clearSessionTimeout();
     assessmentBufferRef.current = [];
     prerollBufferRef.current = [];
     consecutiveMotionCountRef.current = 0;
@@ -415,6 +433,7 @@ export function usePracticeSession({
   useEffect(() => {
     return () => {
       stopPollInterval();
+      clearSessionTimeout();
     };
   }, []);
 
