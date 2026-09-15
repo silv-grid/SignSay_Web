@@ -1,0 +1,50 @@
+import { chromium } from "playwright";
+import assert from "node:assert/strict";
+const browser = await chromium.launch({channel:"chrome",headless:true});
+const base="http://127.0.0.1:4330";
+const context = await browser.newContext({viewport:{width:390,height:844},reducedMotion:"reduce"});
+await context.addInitScript(()=>{
+ localStorage.setItem("signsay_user_profile",JSON.stringify({name:"Review",fullName:"Review",role:"Learner",memberSince:"2026-09-16T00:00:00Z"}));
+ window.cameraMode="denied"; window.streams=[];
+ navigator.mediaDevices.getUserMedia=async()=>{
+  if(window.cameraMode==="denied")throw new DOMException("Denied","NotAllowedError");
+  const canvas=document.createElement("canvas");canvas.width=320;canvas.height=240;
+  const ctx=canvas.getContext("2d");ctx.fillStyle="#e4ebe7";ctx.fillRect(0,0,320,240);
+  const stream=canvas.captureStream(10); window.streams.push(stream);
+  if(window.cameraMode==="delayed")await new Promise(resolve=>window.releaseCamera=resolve);
+  return stream;
+ };
+});
+const page=await context.newPage();const errors=[];page.on("pageerror",e=>errors.push(e.message));
+try {
+ await page.goto(base+"/learner/learn/the-alphabet/1-1");
+ await page.getByRole("button",{name:"Start Practice",exact:true}).click();
+ await page.getByText("Camera Error",{exact:true}).waitFor();
+ assert.match(await page.locator("body").innerText(),/denied|permission/i);
+ await page.evaluate(()=>window.cameraMode="ready");
+ await page.getByRole("button",{name:"Try Again",exact:true}).click();
+ await page.getByText("Show your sign when ready",{exact:true}).waitFor();
+ await page.getByRole("button",{name:"Stop recording",exact:true}).click();
+ await page.getByRole("button",{name:"Start recording",exact:true}).waitFor();
+ let saved=await page.evaluate(()=>JSON.parse(localStorage.getItem("signsay_lesson_progress")));
+ assert.deepEqual(saved?.subLessons["1-1"].letterScores ?? {},{});
+ await page.getByRole("button",{name:"Start recording",exact:true}).click();
+ await page.getByText("REC 1s",{exact:true}).first().waitFor({timeout:12000});
+ await page.getByRole("button",{name:"Stop recording",exact:true}).click();
+ await page.getByRole("alert").filter({hasText:"not configured"}).waitFor();
+ saved=await page.evaluate(()=>JSON.parse(localStorage.getItem("signsay_lesson_progress")));
+ assert.deepEqual(saved?.subLessons["1-1"].letterScores ?? {},{});
+ await page.getByRole("button",{name:"Exit practice",exact:true}).click();
+ await page.waitForTimeout(200);
+ assert.equal(await page.evaluate(()=>window.streams.every(s=>s.getTracks().every(t=>t.readyState==="ended"))),true);
+ console.log("Denied camera, retry, empty capture and unavailable recognition leave attempts ungraded; exit stops tracks.");
+ await page.goto(base+"/learner/learn/the-alphabet/1-1");
+ await page.evaluate(()=>window.cameraMode="delayed");
+ await page.getByRole("button",{name:"Start Practice",exact:true}).click();
+ await page.waitForFunction(()=>typeof window.releaseCamera==="function");
+ await page.getByRole("button",{name:"Exit practice",exact:true}).click();
+ await page.evaluate(()=>window.releaseCamera());await page.waitForTimeout(200);
+ assert.equal(await page.evaluate(()=>window.streams.every(s=>s.getTracks().every(t=>t.readyState==="ended"))),true);
+ console.log("Permission granted after exit is immediately released.");
+ assert.deepEqual(errors,[]);
+} finally {await browser.close();}

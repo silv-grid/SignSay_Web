@@ -1,21 +1,18 @@
 "use client";
 
 import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/avatar";
 import { ProgressBar, ProgressRing } from "@/components/ui/progress";
-import { organizationClassrooms, organizationStats } from "@/lib/constants";
+import { organizationClassrooms } from "@/lib/constants";
 import {
   Plus,
   Users,
   TrendingUp,
-  TrendingDown,
   AlertTriangle,
   ChevronRight,
   Building2,
   GraduationCap,
-  Clock,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -36,7 +33,7 @@ export default function OrganizationDashboardPage() {
               <p className="text-xs text-muted">Organization Admin</p>
             </div>
           </div>
-          <Button variant="primary" size="sm">
+          <Button disabled title="Sample preview only" variant="primary" size="sm">
             <Plus size={16} className="mr-1" />
             Add Class
           </Button>
@@ -75,12 +72,11 @@ export default function OrganizationDashboardPage() {
       <section className="px-5 pb-4">
         <div className="flex items-center justify-between mb-3">
           <h2 className="font-semibold text-foreground">My Classrooms</h2>
-          <Link
-            href="/organization/classrooms"
+          <div
             className="text-sm text-primary font-medium flex items-center gap-1"
           >
             View All <ChevronRight size={16} />
-          </Link>
+          </div>
         </div>
 
         <div className="space-y-3">
@@ -155,7 +151,7 @@ export default function OrganizationDashboardPage() {
                 3 learners haven&apos;t logged in for 7+ days
               </p>
               <Link href="/organization/learners?filter=at-risk">
-                <Button
+                <Button disabled title="Sample preview only"
                   variant="outline"
                   size="sm"
                   className="mt-3 border-amber-300 text-amber-700"

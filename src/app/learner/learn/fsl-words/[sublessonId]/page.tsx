@@ -1,5 +1,7 @@
 "use client";
 
+import { matchedScore, assessmentAverage, passesAttempt } from "@/lib/assessment-scoring";
+
 import { useParams, useRouter } from "next/navigation";
 import { useReducer, useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
@@ -17,14 +19,13 @@ import {
 } from "lucide-react";
 
 import { useCamera } from "@/lib/hooks/useCamera";
-import { useAIAnalysis, getBestPrediction } from "@/lib/hooks/useAIAnalysis";
+import { useAIAnalysis } from "@/lib/hooks/useAIAnalysis";
 import { usePracticeSession } from "@/lib/hooks/usePracticeSession";
 import type { RecordingPhase as RecordingPhaseType } from "@/components/lessons/letter-practice";
 import {
   getWordSubLesson,
   getWordDefinition,
   getNextWordSubLesson,
-  wordLesson,
 } from "@/lib/constants/word-lessons";
 import {
   getWordLessonProgress,
@@ -36,7 +37,6 @@ import {
   unlockNextWordSubLesson,
   areAllWordSubLessonsComplete,
   updateWordSubLessonProgress,
-  resetWordSubLessonProgress,
   type FlowStep,
   type ActiveAttemptResult,
   type SubLessonProgress,
@@ -144,14 +144,14 @@ function flowReducer(state: FlowState, action: FlowAction): FlowState {
           ...state,
           step: reviewLetters.length > 0 ? "review-intro" : "letter-demo",
           reviewLetters,
-          currentLetterIndex: 0,
+          currentLetterIndex: subLessonProgress.currentLetterIndex,
         };
       }
       return {
         ...state,
         step: "letter-demo",
         reviewLetters,
-        currentLetterIndex: 0,
+        currentLetterIndex: subLessonProgress.currentLetterIndex,
       };
     }
 
@@ -218,12 +218,12 @@ function flowReducer(state: FlowState, action: FlowAction): FlowState {
       return { ...state, step: "assessment-practice" };
 
     case "ASSESSMENT_ATTEMPT_COMPLETE": {
-      const { letter, confidence } = action.payload;
+      const { letter } = action.payload;
       return {
         ...state,
         step: "assessment-results",
         currentAssessmentResult: action.payload,
-        assessmentResults: { ...state.assessmentResults, [letter]: confidence },
+        assessmentResults: { ...state.assessmentResults, [letter]: matchedScore(action.payload) },
       };
     }
 
@@ -232,8 +232,7 @@ function flowReducer(state: FlowState, action: FlowAction): FlowState {
       if (nextIdx >= state.assessmentLetters.length) {
         const results = state.assessmentResults;
         const letters = state.assessmentLetters;
-        const total = letters.reduce((s, l) => s + (results[l] ?? 0), 0);
-        const score = letters.length > 0 ? total / letters.length : 0;
+        const score = assessmentAverage(results, letters);
         return {
           ...state,
           step: "assessment-complete",
@@ -316,7 +315,7 @@ export default function WordSubLessonPage() {
     videoRef, canvasRef, state: cameraState,
     startCamera, stopCamera, startRecording, stopRecording, captureFrame,
   } = useCamera();
-  const { analyzeSequence } = useAIAnalysis();
+  const { analyzeSequence, error: analysisError, clearError } = useAIAnalysis();
 
   // ── Stable getter for usePracticeSession ──
   const expectedWordRef = useRef<string>("");
@@ -332,8 +331,8 @@ export default function WordSubLessonPage() {
 
   const handleAutoDetectionComplete = useCallback(
     (result: ActiveAttemptResult) => {
+      recordWordAttempt(subLessonId, result.letter, result.confidence, result.isMatch);
       const activeStep = currentStepRef.current;
-      console.log(`[WordPage] Dispatching ${activeStep} result for ${result.letter}`);
       setTimeout(() => {
         if (activeStep === "letter-practice")
           dispatch({ type: "PRACTICE_COMPLETE", payload: result });
@@ -343,8 +342,8 @@ export default function WordSubLessonPage() {
           dispatch({ type: "ASSESSMENT_ATTEMPT_COMPLETE", payload: result });
       }, 300);
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [],
+
+    [subLessonId],
   );
 
   const practiceSession = usePracticeSession({
@@ -355,7 +354,6 @@ export default function WordSubLessonPage() {
     getExpectedSign: () => expectedWordRef.current,
     onComplete: handleAutoDetectionComplete,
     analyzeMultipleFrames: analyzeFramesForSession,
-    subLessonId,
     subsampleFrames: false, // send all frames to the Keras sequence model
   });
 
@@ -375,8 +373,8 @@ export default function WordSubLessonPage() {
     if (!subLesson || initializedRef.current) return;
     initializedRef.current = true;
 
-    let progress = getWordLessonProgress();
-    let subLessonProgress = progress.subLessons[subLessonId];
+    const progress = getWordLessonProgress();
+    const subLessonProgress = progress.subLessons[subLessonId];
 
     if (!subLessonProgress) {
       router.replace("/learner/learn/fsl-words");
@@ -387,14 +385,8 @@ export default function WordSubLessonPage() {
       return;
     }
 
-    const assessmentReady = isAssessmentStep(subLessonProgress.currentStep);
-    if (subLessonProgress.status === "in-progress" && !assessmentReady) {
-      resetWordSubLessonProgress(subLessonId);
-      progress = getWordLessonProgress();
-      subLessonProgress = progress.subLessons[subLessonId];
-    }
 
-    if (subLessonProgress?.currentStep && isAssessmentStep(subLessonProgress.currentStep)) {
+    if (subLessonProgress.status !== "completed" && subLessonProgress?.currentStep && isAssessmentStep(subLessonProgress.currentStep)) {
       const shuffled = shuffleArray([...subLesson.letters]);
       dispatch({ type: "START_ASSESSMENT", assessmentLetters: shuffled });
       return;
@@ -441,7 +433,6 @@ export default function WordSubLessonPage() {
       practiceSession.phase === "idle"
     ) {
       practiceSession.startMonitoring();
-      console.log("[WordPage] Camera ready, auto-monitoring started for:", currentWord());
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cameraState.isReady, state.step, practiceSession.phase]);
@@ -486,34 +477,16 @@ export default function WordSubLessonPage() {
     }
   }, [state.step, state.assessmentScore, state.assessmentPassed, state.assessmentResults, subLessonId]);
 
+  // Persist the study position; leaving a practice page never deletes attempts.
   useEffect(() => {
-    if (state.step === "assessment-intro" && subLessonId) {
-      updateWordSubLessonProgress(subLessonId, {
-        currentLetterIndex: 0,
-        currentStep: "assessment-intro",
-        status: "in-progress",
-      });
-    }
-  }, [state.step, subLessonId]);
-
-  const keepProgressRef = useRef(false);
-  useEffect(() => {
-    keepProgressRef.current =
-      isAssessmentStep(state.step) ||
-      state.step === "sub-lesson-complete" ||
-      state.step === "already-completed";
-  }, [state.step]);
-
-  useEffect(() => {
-    const handlePageHide = () => {
-      if (!keepProgressRef.current) resetWordSubLessonProgress(subLessonId);
-    };
-    window.addEventListener("pagehide", handlePageHide);
-    return () => {
-      window.removeEventListener("pagehide", handlePageHide);
-      if (!keepProgressRef.current) resetWordSubLessonProgress(subLessonId);
-    };
-  }, [subLessonId]);
+    if (!subLessonId || !["letter-demo", "assessment-intro"].includes(state.step)) return;
+    if (getWordLessonProgress().subLessons[subLessonId]?.status === "completed") return;
+    updateWordSubLessonProgress(subLessonId, {
+      currentLetterIndex: state.step === "assessment-intro" ? 0 : state.currentLetterIndex,
+      currentStep: state.step,
+      status: "in-progress",
+    });
+  }, [state.step, state.currentLetterIndex, subLessonId]);
 
   function clearAllTimersImperative() {
     if (frameIntervalRef.current) { clearInterval(frameIntervalRef.current); frameIntervalRef.current = null; }
@@ -557,10 +530,11 @@ export default function WordSubLessonPage() {
   }, [cameraState.isReady, recordingPhase]);
 
   const startActualRecording = useCallback(() => {
+    clearError();
+    if (!startRecording()) { setRecordingPhase("setup"); return; }
     setRecordingPhase("recording");
     setRecordingTime(0);
     setCapturedFrames([]);
-    startRecording();
 
     let elapsed = 0;
 
@@ -620,6 +594,7 @@ export default function WordSubLessonPage() {
       setAnalysisProgress(80);
     }
 
+    if (!seqResult) { setRecordingPhase("setup"); return; }
     const best = seqResult?.topPrediction ?? null;
     const confidence = best?.confidence ?? 0;
     const detectedClass = best?.class ?? "No detection";
@@ -651,24 +626,8 @@ export default function WordSubLessonPage() {
   }, [practiceSession, stopRecording, captureFrame, analyzeSequence, subLessonId]);
 
   const handleVisualOnlyConfirm = useCallback(() => {
-    // Word signs are never visual-only — this handler is a safety fallback
-    const activeStep = currentStepRef.current;
-    const word = currentWord();
-    recordWordAttempt(subLessonId, word, 0.75, true);
-    const result: ActiveAttemptResult = {
-      letter: word,
-      confidence: 0.75,
-      isMatch: true,
-      detectedClass: word,
-      aiResults: [],
-      isVisualOnly: true,
-    };
-    if (activeStep === "letter-practice")
-      dispatch({ type: "PRACTICE_COMPLETE", payload: result });
-    else if (activeStep === "assessment-practice")
-      dispatch({ type: "ASSESSMENT_ATTEMPT_COMPLETE", payload: result });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [subLessonId]);
+    // Word assessments always require a recognition result.
+  }, []);
 
   // ── Navigation ──
   const handleProceedNextLetter = useCallback(() => {
@@ -689,8 +648,7 @@ export default function WordSubLessonPage() {
 
   const handleLetterOverride = useCallback(() => {
     if (!subLesson) return;
-    const word = currentWord();
-    recordWordAttempt(subLessonId, word, 0.75, true);
+    // Continue to the next study guide without fabricating a successful attempt.
     const nextIndex = state.currentLetterIndex + 1;
     if (nextIndex >= subLesson.letters.length) {
       updateWordSubLessonProgress(subLessonId, {
@@ -703,7 +661,7 @@ export default function WordSubLessonPage() {
     } else {
       dispatch({ type: "PROCEED_NEXT_LETTER" });
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+
   }, [subLesson, state.currentLetterIndex, subLessonId]);
 
   const handleProceedToSubLessonComplete = useCallback(() => {
@@ -737,6 +695,7 @@ export default function WordSubLessonPage() {
   if (!subLesson && state.step !== "loading") return null;
 
   const cameraPracticeProps = {
+    analysisError,
     videoRef,
     canvasRef,
     cameraState,
@@ -770,11 +729,9 @@ export default function WordSubLessonPage() {
     return (
       <div className="min-h-screen bg-gradient-to-b from-blue-900 via-gray-900 to-gray-900 flex flex-col">
         <header className="px-4 pt-4 pb-2">
-          <Link href="/learner/learn/fsl-words">
-            <button className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors">
+          <Link href="/learner/learn/fsl-words" className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors">
               <ChevronLeft size={20} className="text-white" />
-            </button>
-          </Link>
+            </Link>
         </header>
         <div className="flex-1 flex items-center justify-center px-6">
           <div className="text-center">
@@ -804,12 +761,10 @@ export default function WordSubLessonPage() {
                     </button>
                   </Link>
                 ) : (
-                  <Link href="/learner/learn/fsl-words">
-                    <button className="w-full py-4 bg-gradient-to-r from-blue-500 to-blue-600 text-white font-bold rounded-2xl shadow-lg hover:from-blue-600 hover:to-blue-700 transition-all flex items-center justify-center gap-2">
+                  <Link href="/learner/learn/fsl-words" className="w-full py-4 bg-gradient-to-r from-blue-500 to-blue-600 text-white font-bold rounded-2xl shadow-lg hover:from-blue-600 hover:to-blue-700 transition-all flex items-center justify-center gap-2">
                       <Star size={20} />
                       View All Word Lessons
-                    </button>
-                  </Link>
+                    </Link>
                 );
               })()}
               <button
@@ -830,11 +785,9 @@ export default function WordSubLessonPage() {
     return (
       <div className="min-h-screen bg-gradient-to-b from-blue-900 via-gray-900 to-gray-900 flex flex-col">
         <header className="px-4 pt-4 pb-2">
-          <Link href="/learner/learn/fsl-words">
-            <button className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors">
+          <Link href="/learner/learn/fsl-words" className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors">
               <ChevronLeft size={20} className="text-white" />
-            </button>
-          </Link>
+            </Link>
         </header>
         <div className="flex-1 flex items-center justify-center px-6">
           <div className="text-center">
@@ -911,11 +864,9 @@ export default function WordSubLessonPage() {
     return (
       <div>
         <div className="px-4 pt-4 pb-0 bg-gray-900 absolute top-0 left-0 right-0 z-10">
-          <Link href="/learner/learn/fsl-words">
-            <button className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors">
+          <Link href="/learner/learn/fsl-words" className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors">
               <ChevronLeft size={20} className="text-white" />
-            </button>
-          </Link>
+            </Link>
         </div>
         <LetterDemo
           definition={definition}
@@ -951,7 +902,7 @@ export default function WordSubLessonPage() {
       aiResults: [],
       isVisualOnly: false,
     };
-    const canProceed = attemptResult.isVisualOnly || attemptResult.confidence >= 0.75;
+    const canProceed = attemptResult.isVisualOnly || passesAttempt(attemptResult);
     return (
       <LetterResults
         result={attemptResult}
@@ -970,11 +921,9 @@ export default function WordSubLessonPage() {
     return (
       <div className="min-h-screen bg-gradient-to-b from-purple-900 via-gray-900 to-gray-900 flex flex-col">
         <header className="px-4 pt-4 pb-2">
-          <Link href="/learner/learn/fsl-words">
-            <button className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors">
+          <Link href="/learner/learn/fsl-words" className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors">
               <ChevronLeft size={20} className="text-white" />
-            </button>
-          </Link>
+            </Link>
         </header>
         <div className="flex-1 flex items-center justify-center px-6">
           <div className="text-center">
@@ -1001,7 +950,7 @@ export default function WordSubLessonPage() {
             </div>
             <button
               onClick={() => dispatch({ type: "BEGIN_ASSESSMENT" })}
-              className="w-full max-w-xs py-4 bg-gradient-to-r from-purple-500 to-purple-600 text-white font-bold rounded-2xl shadow-lg hover:from-purple-600 hover:to-purple-700 transition-all flex items-center justify-center gap-2 mx-auto"
+              className="w-full max-w-xs py-4 bg-green-700 text-white font-bold rounded-2xl shadow-lg hover:bg-green-800 transition-all flex items-center justify-center gap-2 mx-auto"
             >
               <ArrowRight size={20} />
               Begin Assessment
@@ -1029,11 +978,9 @@ export default function WordSubLessonPage() {
     return (
       <div className="min-h-screen bg-gradient-to-b from-gray-900 via-gray-900 to-gray-800 flex flex-col">
         <header className="px-4 pt-4 pb-2">
-          <Link href="/learner/learn/fsl-words">
-            <button className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors">
+          <Link href="/learner/learn/fsl-words" className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors">
               <ChevronLeft size={20} className="text-white" />
-            </button>
-          </Link>
+            </Link>
         </header>
         <div className="flex-1 flex items-center justify-center px-4">
           <div className="bg-white rounded-3xl p-6 shadow-2xl w-full max-w-sm">
@@ -1093,17 +1040,15 @@ export default function WordSubLessonPage() {
               ) : (
                 <button
                   onClick={handleRetryAssessment}
-                  className="w-full py-4 bg-gradient-to-r from-purple-500 to-purple-600 text-white font-bold rounded-2xl shadow-lg hover:from-purple-600 hover:to-purple-700 transition-all flex items-center justify-center gap-2"
+                  className="w-full py-4 bg-green-700 text-white font-bold rounded-2xl shadow-lg hover:bg-green-800 transition-all flex items-center justify-center gap-2"
                 >
                   <RefreshCw size={20} />
                   Retry Assessment
                 </button>
               )}
-              <Link href="/learner/learn/fsl-words">
-                <button className="w-full py-3 bg-gray-100 text-gray-700 font-semibold rounded-xl hover:bg-gray-200 transition-colors">
+              <Link href="/learner/learn/fsl-words" className="w-full py-3 bg-gray-100 text-gray-700 font-semibold rounded-xl hover:bg-gray-200 transition-colors">
                   Back to Word Lessons
-                </button>
-              </Link>
+                </Link>
             </div>
           </div>
         </div>
@@ -1136,12 +1081,10 @@ export default function WordSubLessonPage() {
 
           <div className="space-y-3">
             {allDone ? (
-              <Link href="/learner/learn/fsl-words">
-                <button className="w-full py-4 bg-gradient-to-r from-blue-500 to-blue-600 text-white font-bold rounded-2xl shadow-lg hover:from-blue-600 hover:to-blue-700 transition-all flex items-center justify-center gap-2">
+              <Link href="/learner/learn/fsl-words" className="w-full py-4 bg-gradient-to-r from-blue-500 to-blue-600 text-white font-bold rounded-2xl shadow-lg hover:from-blue-600 hover:to-blue-700 transition-all flex items-center justify-center gap-2">
                   <Star size={20} />
                   All Word Lessons Complete!
-                </button>
-              </Link>
+                </Link>
             ) : nextSL ? (
               <Link href={`/learner/learn/fsl-words/${nextSL.id}`}>
                 <button className="w-full py-4 bg-gradient-to-r from-blue-500 to-blue-600 text-white font-bold rounded-2xl shadow-lg hover:from-blue-600 hover:to-blue-700 transition-all flex items-center justify-center gap-2">
@@ -1151,11 +1094,9 @@ export default function WordSubLessonPage() {
               </Link>
             ) : null}
 
-            <Link href="/learner/learn/fsl-words">
-              <button className="w-full py-3 bg-white/10 text-white font-semibold rounded-xl hover:bg-white/20 transition-colors">
+            <Link href="/learner/learn/fsl-words" className="w-full py-3 bg-white/10 text-white font-semibold rounded-xl hover:bg-white/20 transition-colors">
                 Back to Word Lessons
-              </button>
-            </Link>
+              </Link>
           </div>
         </div>
       </div>

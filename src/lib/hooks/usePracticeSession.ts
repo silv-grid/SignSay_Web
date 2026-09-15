@@ -37,7 +37,7 @@ const STATUS_LABELS: Record<SessionPhase, string> = {
   paused: "Hold on... still watching",
   analyzing: "Analyzing your sign...",
   completed: "Done!",
-  error: "Something went wrong",
+  error: "No result saved. Retry the camera or recording.",
 };
 
 interface PracticeSessionInput {
@@ -93,6 +93,7 @@ export function usePracticeSession({
   const motionOffscreenCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const prevImageDataRef = useRef<ImageData | null>(null);
   const isAnalyzingRef = useRef(false);
+  const generationRef = useRef(0);
   const sessionTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Stable refs for callbacks so poll interval never needs to be recreated
@@ -144,16 +145,13 @@ export function usePracticeSession({
   const runAnalysis = useCallback(async () => {
     if (isAnalyzingRef.current) return;
     isAnalyzingRef.current = true;
+    const generation = generationRef.current;
     stopPollInterval();
     clearSessionTimeout();
     transitionTo("analyzing");
 
-    const buffer = assessmentBufferRef.current;
+    const buffer = assessmentBufferRef.current.slice(0, MAX_BUFFER_FRAMES);
     const sign = getExpectedSignRef.current();
-
-    console.log(
-      `[PracticeSession] Inactivity ${INACTIVITY_TIMEOUT_MS}ms reached, analyzing ${buffer.length} frames for sign: ${sign}`,
-    );
 
     const subsampled = subsampleFrames
       ? buffer.filter((_, i) => i % ANALYSIS_FRAME_STEP === 0).slice(0, ANALYSIS_MAX_FRAMES)
@@ -168,10 +166,12 @@ export function usePracticeSession({
       }
     }
 
+    if (generation !== generationRef.current) return;
+    if (!results.length) { isAnalyzingRef.current = false; transitionTo("error"); return; }
     const best = getBestPrediction(results);
     const confidence = best?.confidence ?? 0;
     const detectedClass = best?.class ?? "No detection";
-    const isMatch = detectedClass.toLowerCase() === sign.toLowerCase();
+    const isMatch = detectedClass.trim().toUpperCase() === sign.trim().toUpperCase();
 
     if (subLessonId) recordLetterAttempt(subLessonId, sign, confidence, isMatch);
 
@@ -184,15 +184,11 @@ export function usePracticeSession({
       isVisualOnly: false,
     };
 
-    console.log(
-      `[PracticeSession] Done — ${detectedClass} @ ${(confidence * 100).toFixed(1)}%, match=${isMatch}`,
-    );
-
     transitionTo("completed");
     setFrameCount(0);
     isAnalyzingRef.current = false;
     onCompleteRef.current(result);
-  }, [subLessonId]); // stable — callbacks accessed via refs
+  }, [subLessonId, subsampleFrames]); // stable — callbacks accessed via refs
 
   // ── Poll tick ──
   const pollTick = useCallback(() => {
@@ -255,9 +251,6 @@ export function usePracticeSession({
             consecutiveStillCountRef.current = 0;
             setFrameCount(assessmentBufferRef.current.length);
             transitionTo("buffering");
-            console.log(
-              `[PracticeSession] Sign confirmed after ${consecutiveMotionCountRef.current} frames; ${prerollBufferRef.current.length} pre-roll included`,
-            );
           }
         } else {
           consecutiveMotionCountRef.current = 0;
@@ -273,19 +266,11 @@ export function usePracticeSession({
             setFrameCount(assessmentBufferRef.current.length);
           }
           if (assessmentBufferRef.current.length >= MAX_BUFFER_FRAMES) {
-            console.log(
-              `[PracticeSession] Buffer cap (${MAX_BUFFER_FRAMES} frames) reached, triggering analysis`,
-            );
             void runAnalysis();
           }
         } else {
           consecutiveStillCountRef.current++;
           transitionTo("paused");
-          const pausedMs =
-            consecutiveStillCountRef.current * MONITOR_POLL_INTERVAL_MS;
-          console.log(
-            `[PracticeSession] Pause detected, debouncing (${pausedMs}ms elapsed)`,
-          );
         }
         break;
       }
@@ -298,9 +283,6 @@ export function usePracticeSession({
             setFrameCount(assessmentBufferRef.current.length);
           }
           transitionTo("buffering");
-          console.log(
-            `[PracticeSession] Motion resumed, buffer: ${assessmentBufferRef.current.length} frames`,
-          );
         } else {
           consecutiveStillCountRef.current++;
 
@@ -344,32 +326,17 @@ export function usePracticeSession({
       return;
     }
 
-    console.log(
-      `[PracticeSession] Manual stop, analyzing ${assessmentBufferRef.current.length} frames immediately`,
-    );
-
     if (assessmentBufferRef.current.length === 0) {
-      // Nothing buffered — treat as "no sign detected"
+      // No usable frames is an ungraded attempt; let the learner retry.
       stopPollInterval();
       clearSessionTimeout();
-      const sign = getExpectedSignRef.current();
-      if (subLessonId) recordLetterAttempt(subLessonId, sign, 0, false);
-      const result: ActiveAttemptResult = {
-        letter: sign,
-        confidence: 0,
-        isMatch: false,
-        detectedClass: "No detection",
-        aiResults: [],
-        isVisualOnly: false,
-      };
-      transitionTo("completed");
+      transitionTo("error");
       setFrameCount(0);
-      onCompleteRef.current(result);
       return;
     }
 
     void runAnalysis();
-  }, [runAnalysis, subLessonId]);
+  }, [runAnalysis]);
 
   const startMonitoring = useCallback(() => {
     if (
@@ -380,9 +347,7 @@ export function usePracticeSession({
       return; // already running
     }
 
-    const sign = getExpectedSignRef.current();
-    console.log(`[PracticeSession] Monitoring for: ${sign}`);
-
+    generationRef.current++;
     // Reset all state
     assessmentBufferRef.current = [];
     prerollBufferRef.current = [];
@@ -401,12 +366,12 @@ export function usePracticeSession({
 
     clearSessionTimeout();
     sessionTimeoutRef.current = setTimeout(() => {
-      console.log(`[PracticeSession] Max duration ${SESSION_MAX_DURATION_MS}ms reached, forcing stop`);
       stopSession();
     }, SESSION_MAX_DURATION_MS);
   }, [pollTick, stopSession]);
 
   const resetSession = useCallback(() => {
+    generationRef.current++;
     stopPollInterval();
     clearSessionTimeout();
     assessmentBufferRef.current = [];
@@ -425,6 +390,8 @@ export function usePracticeSession({
   useEffect(() => {
     if (!cameraState.isReady && phaseRef.current !== "idle") {
       // Camera lost — reset
+      // Synchronize the recording state machine with loss of the external camera stream.
+
       resetSession();
     }
   }, [cameraState.isReady, resetSession]);
@@ -432,6 +399,9 @@ export function usePracticeSession({
   // Cleanup on unmount
   useEffect(() => {
     return () => {
+      // This counter intentionally invalidates the latest async session on unmount.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      generationRef.current++;
       stopPollInterval();
       clearSessionTimeout();
     };

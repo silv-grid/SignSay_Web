@@ -51,6 +51,8 @@ export function Avatar({
   }
 
   return (
+    // Arbitrary user-provided avatar URLs remain plain images; no remote optimizer allowlist.
+    // eslint-disable-next-line @next/next/no-img-element
     <img
       src={src}
       alt={alt}

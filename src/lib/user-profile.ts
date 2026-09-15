@@ -1,145 +1,45 @@
-const USER_PROFILE_KEY = "signsay_user_profile";
-const PROFILE_EVENT = "signsay_profile_updated";
-const COOKIE_MAX_AGE_DAYS = 30;
-
-export interface UserProfile {
-  name: string;
-  fullName: string;
-  role: string;
-  memberSince: string; // ISO date string
+import { localWrite, readLocalJson } from "./local-storage";
+const KEY = "signsay_user_profile";
+const EVENT = "signsay_profile_updated";
+export interface UserProfile { name:string; fullName:string; role:string; memberSince:string; }
+const object = (value:unknown): value is Record<string,unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
+function validProfile(value:unknown): value is UserProfile {
+  return object(value) && ["name","fullName","role"].every(key=>typeof value[key] === "string" && (value[key] as string).trim().length > 0 && (value[key] as string).length <= 100) && typeof value.memberSince === "string" && Number.isFinite(Date.parse(value.memberSince));
 }
-
-const DEFAULT_PROFILE: UserProfile = {
-  name: "Guest",
-  fullName: "Guest",
-  role: "Learner",
-  memberSince: new Date().toISOString(),
-};
-
-function normalizeProfile(profile: Partial<UserProfile>): UserProfile {
-  const name = (profile.name ?? "").trim() || "Guest";
-  const fullName = (profile.fullName ?? "").trim() || name;
-  const role = (profile.role ?? "").trim() || "Learner";
-  const memberSince = profile.memberSince || new Date().toISOString();
-  return {
-    name,
-    fullName,
-    role,
-    memberSince,
-  };
-}
-
-function parseProfile(raw: string | null): UserProfile | null {
-  if (!raw) return null;
-  try {
-    return normalizeProfile(JSON.parse(raw) as Partial<UserProfile>);
-  } catch {
-    return null;
-  }
-}
-
-function readCookieValue(key: string): string | null {
-  if (typeof document === "undefined") return null;
-  const entries = document.cookie.split("; ");
-  const found = entries.find((entry) => entry.startsWith(`${key}=`));
-  if (!found) return null;
-  return found.slice(key.length + 1);
-}
-
-function readProfileFromCookie(): UserProfile | null {
-  const raw = readCookieValue(USER_PROFILE_KEY);
-  if (!raw) return null;
-  try {
-    return parseProfile(decodeURIComponent(raw));
-  } catch {
-    return null;
-  }
-}
-
-function writeProfileCookie(raw: string): void {
-  if (typeof document === "undefined") return;
-  const maxAge = COOKIE_MAX_AGE_DAYS * 24 * 60 * 60;
-  document.cookie = `${USER_PROFILE_KEY}=${encodeURIComponent(raw)}; Max-Age=${maxAge}; Path=/; SameSite=Lax`;
-}
-
-function dispatchProfileUpdate(): void {
-  if (typeof window === "undefined") return;
-  window.dispatchEvent(new Event(PROFILE_EVENT));
-}
-
 export function getUserProfile(): UserProfile | null {
   if (typeof window === "undefined") return null;
-  const localProfile = parseProfile(localStorage.getItem(USER_PROFILE_KEY));
-  if (localProfile) return localProfile;
-
-  const sessionProfile = parseProfile(sessionStorage.getItem(USER_PROFILE_KEY));
-  if (sessionProfile) {
-    saveUserProfile(sessionProfile, { silent: true });
-    return sessionProfile;
-  }
-
-  const cookieProfile = readProfileFromCookie();
-  if (cookieProfile) {
-    saveUserProfile(cookieProfile, { silent: true });
-    return cookieProfile;
-  }
-
+  const local = readLocalJson(KEY,validProfile);
+  if (local) return local;
+  // Migrate the original redundant browser copies without requiring them going forward.
+  try {
+    const cookie = document.cookie.split("; ").find(entry=>entry.startsWith(KEY+"="))?.slice(KEY.length+1);
+    const raw = window.sessionStorage.getItem(KEY) || (cookie ? decodeURIComponent(cookie) : null);
+    const legacy:unknown = raw ? JSON.parse(raw) : null;
+    if (validProfile(legacy)) { saveUserProfile(legacy,{silent:true}); return legacy; }
+  } catch {}
   return null;
 }
-
-export function saveUserProfile(
-  profile: UserProfile,
-  options?: { silent?: boolean },
-): void {
+export function saveUserProfile(profile:UserProfile, options?:{silent?:boolean}) {
   if (typeof window === "undefined") return;
-  const normalized = normalizeProfile(profile);
-  const raw = JSON.stringify(normalized);
-  localStorage.setItem(USER_PROFILE_KEY, raw);
-  sessionStorage.setItem(USER_PROFILE_KEY, raw);
-  writeProfileCookie(raw);
-  if (!options?.silent) {
-    dispatchProfileUpdate();
+  const normalized = {name:profile.name.trim() || "Guest",fullName:profile.fullName.trim() || profile.name.trim() || "Guest",role:profile.role.trim() || "Learner",memberSince:profile.memberSince};
+  if (!validProfile(normalized)) throw new Error("Use a name and role of at most 100 characters and a valid profile date.");
+  if (localWrite(KEY,JSON.stringify(normalized))) {
+    try { window.sessionStorage.removeItem(KEY); document.cookie = `${KEY}=; Max-Age=0; Path=/; SameSite=Lax`; } catch {}
   }
+  if (!options?.silent) window.dispatchEvent(new Event(EVENT));
 }
-
-export function hasCompletedOnboarding(): boolean {
-  return getUserProfile() !== null;
+export const hasCompletedOnboarding = () => getUserProfile() !== null;
+export function skipOnboarding():UserProfile {
+  const profile = {name:"Guest",fullName:"Guest",role:"Learner",memberSince:new Date().toISOString()};
+  saveUserProfile(profile); return profile;
 }
-
-export function skipOnboarding(): UserProfile {
-  const profile: UserProfile = {
-    ...DEFAULT_PROFILE,
-    memberSince: new Date().toISOString(),
-  };
-  saveUserProfile(profile);
-  return profile;
+export function subscribeToUserProfileUpdates(callback:()=>void) {
+  if (typeof window === "undefined") return ()=>{};
+  const onStorage = (event:StorageEvent) => { if (event.key === KEY || event.key === null) callback(); };
+  window.addEventListener(EVENT,callback); window.addEventListener("storage",onStorage);
+  return ()=>{window.removeEventListener(EVENT,callback);window.removeEventListener("storage",onStorage);};
 }
-
-export function subscribeToUserProfileUpdates(
-  callback: () => void,
-): () => void {
-  if (typeof window === "undefined") return () => {};
-  const handleUpdate = () => callback();
-  const handleStorage = (event: StorageEvent) => {
-    if (event.key === USER_PROFILE_KEY) {
-      callback();
-    }
-  };
-  window.addEventListener(PROFILE_EVENT, handleUpdate);
-  window.addEventListener("storage", handleStorage);
-  return () => {
-    window.removeEventListener(PROFILE_EVENT, handleUpdate);
-    window.removeEventListener("storage", handleStorage);
-  };
-}
-
-export function formatMemberSince(iso: string): string {
-  try {
-    return new Date(iso).toLocaleDateString("en-US", {
-      month: "long",
-      year: "numeric",
-    });
-  } catch {
-    return "Recently";
-  }
+export function formatMemberSince(iso:string) {
+  const date = new Date(iso);
+  return Number.isFinite(date.getTime()) ? date.toLocaleDateString("en-US",{month:"long",year:"numeric"}) : "Recently";
 }

@@ -92,7 +92,7 @@ export default function OrganizationLearnersPage() {
       <header className="px-5 pt-6 pb-4">
         <div className="flex items-center gap-3 mb-4">
           <Link href="/organization">
-            <button className="w-9 h-9 rounded-full bg-surface flex items-center justify-center hover:bg-surface-hover transition-colors">
+            <button aria-label="Back" className="w-9 h-9 rounded-full bg-surface flex items-center justify-center hover:bg-surface-hover transition-colors">
               <ChevronLeft size={20} className="text-foreground" />
             </button>
           </Link>
@@ -100,10 +100,10 @@ export default function OrganizationLearnersPage() {
             Learners
           </h1>
           <div className="ml-auto flex items-center gap-2">
-            <button className="w-9 h-9 rounded-full bg-surface flex items-center justify-center">
+            <button disabled aria-label="Sample preview control" title="Sample preview only" className="w-9 h-9 rounded-full bg-surface flex items-center justify-center">
               <Search size={18} className="text-muted" />
             </button>
-            <button className="w-9 h-9 rounded-full bg-surface flex items-center justify-center">
+            <button disabled aria-label="Sample preview control" title="Sample preview only" className="w-9 h-9 rounded-full bg-surface flex items-center justify-center">
               <Filter size={18} className="text-muted" />
             </button>
           </div>
@@ -178,7 +178,7 @@ export default function OrganizationLearnersPage() {
                     <h3 className="font-medium text-foreground">
                       {learner.name}
                     </h3>
-                    <button className="p-1">
+                    <button disabled aria-label="Sample preview control" title="Sample preview only" className="p-1">
                       <MoreVertical size={16} className="text-muted" />
                     </button>
                   </div>
@@ -240,11 +240,11 @@ export default function OrganizationLearnersPage() {
 
               {/* Action Buttons */}
               <div className="flex gap-2 mt-3 pt-3 border-t border-border">
-                <Button variant="outline" size="sm" fullWidth>
+                <Button disabled title="Sample preview only" variant="outline" size="sm" fullWidth>
                   <Mail size={14} className="mr-1" />
                   Send Reminder
                 </Button>
-                <Button variant="ghost" size="sm">
+                <Button disabled title="Sample preview only" variant="ghost" size="sm">
                   View
                 </Button>
               </div>

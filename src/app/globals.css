@@ -536,3 +536,18 @@ body {
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
+
+:root { --font-geist-sans: "Geist Variable", sans-serif; --font-geist-mono: "Geist Mono Variable", monospace; }
+
+/* Keep the original mint-and-yellow identity, with quieter surfaces and motion. */
+.app-frame { background: #d9f1df; }
+.app-card { background: #fff; animation: none; }
+.app-card::before { content: none; }
+.gradient-mesh { background-image: none; }
+.shadow-glow-green, .shadow-glow-yellow { box-shadow: none; }
+.animate-float, .animate-pulse-slow, .animate-shimmer { animation: none; }
+:focus-visible { outline: 3px solid #166534; outline-offset: 3px; }
+button:disabled { cursor: not-allowed; opacity: .6; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

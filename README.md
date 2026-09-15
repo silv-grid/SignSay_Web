@@ -1,36 +1,87 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SignSay
 
-## Getting Started
+A Filipino Sign Language learning web app with alphabet lessons, everyday-word demonstrations, camera practice and a personal progress record. It runs locally in a browser. The reference library works without an account, database or AI service.
 
-First, run the development server:
+![SignSay lesson library](docs/screenshots/guide-desktop.png)
 
-```bash
+## What this project explores
+
+SignSay brings demonstration, repetition and feedback into one learning flow. Instead of treating every sign as an isolated quiz, the alphabet lessons group similar hand shapes so learners can compare finger and thumb positions. The word lessons organise everyday vocabulary into seven categories.
+
+The project combines a Next.js interface with optional recognition services. Keeping study material and progress available locally makes it useful to explore before connecting a model. Recognition is practice feedback, not an accredited assessment of language proficiency.
+
+## What you can do
+
+- **Browse the reference library:** search the 27 alphabet signs and 105 word entries, filter by category, and view the supplied images or play videos with controls.
+- **Follow lessons:** study demonstrations, practise, review earlier signs and take module assessments. Later guided lessons unlock through assessment completion.
+- **Try camera feedback:** connect an alphabet recognizer or a compatible word-sequence engine, then record a sign. Wrong labels do not earn points just because the model is confident. Service failures leave the attempt ungraded.
+- **Keep local progress:** resume lessons, inspect practice milestones, and generate printable personal practice records after completing the relevant modules.
+- **Manage your data:** storage failures are visible, damaged data is preserved until you choose to reset it, and profile reset affects only SignSay data in that browser.
+
+The mentor and organization routes preserve the original dashboard concepts as **labelled sample previews**. Their people, classes and conversations are examples; they are not connected accounts or live messages.
+
+## A look around
+
+| Lessons | Sign demonstration |
+| --- | --- |
+| ![Lesson selection with study-mode explanation](docs/screenshots/lessons-phone.png) | ![Alphabet demonstration and practice entry](docs/screenshots/letter-phone.png) |
+
+| Home | Local profile |
+| --- | --- |
+| ![Learner home](docs/screenshots/home-phone.png) | ![Local profile and progress controls](docs/screenshots/profile-phone.png) |
+
+## Run locally
+
+Use Node.js **22.13 or newer** and npm.
+
+```sh
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open **http://127.0.0.1:3000**. Enter a display name or continue as Guest. Your name is a local profile, not a login. No environment file is needed to browse the reference library or lesson guides.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+To run the compiled app locally:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```sh
+npm run build
+npm start
+```
 
-## Learn More
+Both commands bind to the local computer. For camera practice, open the app on localhost or use a secure browser context. Permission is requested when you enter practice; you can decline it and keep studying the guides.
 
-To learn more about Next.js, take a look at the following resources:
+## Using SignSay
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Open **Learn ? Browse every sign** to explore the reference library. Search by word or description, or narrow it to a category. Videos start only when you play them.
+2. For structured study, choose **The Alphabet** or **FSL Words**. Compare the demonstration with your own hand shape before starting practice.
+3. With a recognizer configured, allow the camera and follow the capture instructions. Automatic motion capture and manual recording both submit frames for feedback. Leave practice to release the camera.
+4. A matching prediction needs at least 75% confidence to complete a scored practice step. Alphabet signs marked for visual study are self-confirmed and excluded from recognition averages. A study override never fabricates a model score.
+5. Open **Profile** for local completion records and milestone notifications. Use **Reset local profile and progress** only when you want to remove this browser's SignSay data.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Certificates are printable practice records stored and generated locally. They are not externally verified qualifications. Clearing browser storage removes your local history, and progress does not sync between devices.
 
-## Deploy on Vercel
+## Optional camera recognition
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Copy `.env.example` to `.env.local` and configure the services you own or have access to:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```dotenv
+ROBOFLOW_API_KEY=
+ROBOFLOW_MODEL_URL=
+SIGNSAY_ENGINE_URL=
+```
+
+`ROBOFLOW_API_KEY` enables the original alphabet model; its URL can be overridden. `SIGNSAY_ENGINE_URL` points to a compatible word-recognition engine. Neither credentials nor model weights are included. Restart the app after changing settings.
+
+The [recognition setup guide](docs/BACKEND_SETUP.md) explains the request contracts and data flow. Camera frames pass through the local Next.js server to the configured provider during an attempt. The app does not save frames or video in browser storage.
+
+## How it is built
+
+- **Next.js App Router, React and TypeScript** provide pages, lesson state and server-side recognition routes.
+- **Tailwind CSS and locally bundled Geist fonts** support the original mint-green, yellow and dark-camera interface.
+- **Browser media APIs** handle permission, capture and recording. Pending requests and streams are cleaned up when practice ends.
+- **Browser storage** holds validated profile and progress data, with an in-memory fallback and recovery notice when writes fail.
+- **Server adapters** validate image payloads, bound request sizes, time out upstream calls and reject malformed predictions before they can become scores.
+
+Useful starting points are `src/lib/constants/lessons.ts` and `word-lessons.ts` for learning material, `src/app/learner/guide` for the reference browser, `src/components/lessons` for the learning UI, and `src/app/api/ai` for recognition adapters. The [design notes](DESIGN.md) describe the interface conventions.
+
+To adapt the project, start with the lesson definitions and their matching local assets. Keep label names aligned with your recognizer, preserve existing source notices, and make any new scoring rules explicit to learners.

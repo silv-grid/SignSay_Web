@@ -1,5 +1,7 @@
 "use client";
 
+import { matchedScore, assessmentAverage, passesAttempt } from "@/lib/assessment-scoring";
+
 import { useParams, useRouter } from "next/navigation";
 import { useReducer, useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
@@ -23,7 +25,6 @@ import {
   getSubLesson,
   getLetterDefinition,
   getNextSubLesson,
-  alphabetLesson,
 } from "@/lib/constants/lessons";
 import {
   getLessonProgress,
@@ -31,11 +32,11 @@ import {
   generateReviewSet,
   shuffleArray,
   recordLetterAttempt,
+  recordLetterStudy,
   completeSubLesson,
   unlockNextSubLesson,
   areAllSubLessonsComplete,
   updateSubLessonProgress,
-  resetSubLessonProgress,
   type FlowStep,
   type ActiveAttemptResult,
   type SubLessonProgress,
@@ -149,14 +150,14 @@ function flowReducer(state: FlowState, action: FlowAction): FlowState {
           ...state,
           step: reviewLetters.length > 0 ? "review-intro" : "letter-demo",
           reviewLetters,
-          currentLetterIndex: 0,
+          currentLetterIndex: subLessonProgress.currentLetterIndex,
         };
       }
       return {
         ...state,
         step: "letter-demo",
         reviewLetters,
-        currentLetterIndex: 0,
+        currentLetterIndex: subLessonProgress.currentLetterIndex,
       };
     }
 
@@ -245,12 +246,12 @@ function flowReducer(state: FlowState, action: FlowAction): FlowState {
       return { ...state, step: "assessment-practice" };
 
     case "ASSESSMENT_ATTEMPT_COMPLETE": {
-      const { letter, confidence } = action.payload;
+      const { letter } = action.payload;
       return {
         ...state,
         step: "assessment-results",
         currentAssessmentResult: action.payload,
-        assessmentResults: { ...state.assessmentResults, [letter]: confidence },
+        assessmentResults: { ...state.assessmentResults, [letter]: matchedScore(action.payload) },
       };
     }
 
@@ -260,8 +261,7 @@ function flowReducer(state: FlowState, action: FlowAction): FlowState {
         // Compute score from collected results
         const results = state.assessmentResults;
         const letters = state.assessmentLetters;
-        const total = letters.reduce((s, l) => s + (results[l] ?? 0), 0);
-        const score = letters.length > 0 ? total / letters.length : 0;
+        const score = assessmentAverage(results, letters.filter(letter => !getLetterDefinition(letter)?.visualOnly));
         const passed = score >= 0.75;
         return {
           ...state,
@@ -366,7 +366,7 @@ export default function SubLessonPage() {
     stopRecording,
     captureFrame,
   } = useCamera();
-  const { analyzeMultipleFrames } = useAIAnalysis();
+  const { analyzeMultipleFrames, error: analysisError, clearError } = useAIAnalysis();
 
   // ── Expected-sign ref — stable getter for usePracticeSession ──
   const expectedSignRef = useRef<string>("");
@@ -376,7 +376,6 @@ export default function SubLessonPage() {
   const handleAutoDetectionComplete = useCallback(
     (result: ActiveAttemptResult) => {
       const activeStep = currentStepRef.current;
-      console.log(`[Page] Dispatching ${activeStep} result for ${result.letter}`);
       setTimeout(() => {
         if (activeStep === "letter-practice")
           dispatch({ type: "PRACTICE_COMPLETE", payload: result });
@@ -387,7 +386,7 @@ export default function SubLessonPage() {
       }, 300);
     },
     // dispatch is stable; currentStepRef is a ref (no dep needed)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+
     [],
   );
 
@@ -422,8 +421,8 @@ export default function SubLessonPage() {
     if (!subLesson || initializedRef.current) return;
     initializedRef.current = true;
 
-    let progress = getLessonProgress();
-    let subLessonProgress = progress.subLessons[subLessonId];
+    const progress = getLessonProgress();
+    const subLessonProgress = progress.subLessons[subLessonId];
 
     if (!subLessonProgress) {
       router.replace("/learner/learn/the-alphabet");
@@ -434,15 +433,9 @@ export default function SubLessonPage() {
       return;
     }
 
-    const assessmentReady = isAssessmentStep(subLessonProgress.currentStep);
-    if (subLessonProgress.status === "in-progress" && !assessmentReady) {
-      resetSubLessonProgress(subLessonId);
-      progress = getLessonProgress();
-      subLessonProgress = progress.subLessons[subLessonId];
-    }
 
     if (
-      subLessonProgress?.currentStep &&
+      subLessonProgress.status !== "completed" && subLessonProgress?.currentStep &&
       isAssessmentStep(subLessonProgress.currentStep)
     ) {
       const shuffled = shuffleArray([...subLesson.letters]);
@@ -471,13 +464,7 @@ export default function SubLessonPage() {
   // ── Camera lifecycle ──
   useEffect(() => {
     if (PRACTICE_STEPS.includes(state.step)) {
-      const letter = subLesson?.letters[
-        state.step === "letter-practice" || state.step === "letter-results" || state.step === "letter-demo"
-          ? state.currentLetterIndex
-          : state.step === "review-practice" || state.step === "review-results"
-            ? state.currentReviewIndex
-            : state.currentAssessmentIndex
-      ] ?? "";
+      const letter = currentLetter();
       const def = getLetterDefinition(letter);
       const isVisual = def?.visualOnly ?? false;
 
@@ -515,7 +502,6 @@ export default function SubLessonPage() {
       const def = getLetterDefinition(letter);
       if (!def?.visualOnly) {
         practiceSession.startMonitoring();
-        console.log("[Page] Camera ready, auto-monitoring started for:", letter);
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -568,39 +554,16 @@ export default function SubLessonPage() {
     subLessonId,
   ]);
 
-  // ── Save current letter index for resume ──
+  // Persist the study position; leaving a practice page never deletes attempts.
   useEffect(() => {
-    if (state.step === "assessment-intro" && subLessonId) {
-      updateSubLessonProgress(subLessonId, {
-        currentLetterIndex: 0,
-        currentStep: "assessment-intro",
-        status: "in-progress",
-      });
-    }
-  }, [state.step, subLessonId]);
-
-  const keepProgressRef = useRef(false);
-  useEffect(() => {
-    keepProgressRef.current =
-      isAssessmentStep(state.step) ||
-      state.step === "sub-lesson-complete" ||
-      state.step === "already-completed";
-  }, [state.step]);
-
-  useEffect(() => {
-    const handlePageHide = () => {
-      if (!keepProgressRef.current) {
-        resetSubLessonProgress(subLessonId);
-      }
-    };
-    window.addEventListener("pagehide", handlePageHide);
-    return () => {
-      window.removeEventListener("pagehide", handlePageHide);
-      if (!keepProgressRef.current) {
-        resetSubLessonProgress(subLessonId);
-      }
-    };
-  }, [subLessonId]);
+    if (!subLessonId || !["letter-demo", "assessment-intro"].includes(state.step)) return;
+    if (getLessonProgress().subLessons[subLessonId]?.status === "completed") return;
+    updateSubLessonProgress(subLessonId, {
+      currentLetterIndex: state.step === "assessment-intro" ? 0 : state.currentLetterIndex,
+      currentStep: state.step,
+      status: "in-progress",
+    });
+  }, [state.step, state.currentLetterIndex, subLessonId]);
 
   // ── Timer helpers (imperative refs, no useCallback needed) ──
   function clearAllTimersImperative() {
@@ -638,10 +601,11 @@ export default function SubLessonPage() {
   }, [cameraState.isReady, recordingPhase]);
 
   const startActualRecording = useCallback(() => {
+    clearError();
+    if (!startRecording()) { setRecordingPhase("setup"); return; }
     setRecordingPhase("recording");
     setRecordingTime(0);
     setCapturedFrames([]);
-    startRecording();
 
     let elapsed = 0;
 
@@ -703,11 +667,12 @@ export default function SubLessonPage() {
       setAnalysisProgress(80);
     }
 
+    if (!results.length) { setRecordingPhase("setup"); return; }
     const best = getBestPrediction(results);
     const confidence = best?.confidence ?? 0;
     const detectedClass = best?.class ?? "No detection";
     const isMatch =
-      detectedClass.toLowerCase() === currentLetter().toLowerCase();
+      detectedClass.trim().toUpperCase() === currentLetter().trim().toUpperCase();
 
     // Persist to localStorage
     recordLetterAttempt(subLessonId, currentLetter(), confidence, isMatch);
@@ -738,10 +703,10 @@ export default function SubLessonPage() {
   const handleVisualOnlyConfirm = useCallback(() => {
     const activeStep = currentStepRef.current;
     const letter = currentLetter();
-    recordLetterAttempt(subLessonId, letter, 0.75, true);
+    recordLetterStudy(subLessonId, letter);
     const result: ActiveAttemptResult = {
       letter,
-      confidence: 0.75,
+      confidence: 0,
       isMatch: true,
       detectedClass: letter,
       aiResults: [],
@@ -795,7 +760,7 @@ export default function SubLessonPage() {
   const handleLetterOverride = useCallback(() => {
     if (!subLesson) return;
     const letter = currentLetter();
-    recordLetterAttempt(subLessonId, letter, 0.75, true);
+    recordLetterStudy(subLessonId, letter);
     const nextIndex = state.currentLetterIndex + 1;
     if (nextIndex >= subLesson.letters.length) {
       updateSubLessonProgress(subLessonId, {
@@ -846,6 +811,7 @@ export default function SubLessonPage() {
 
   // ── Shared camera props (passed to practice components) ──
   const cameraPracticeProps = {
+    analysisError,
     videoRef,
     canvasRef,
     cameraState,
@@ -883,11 +849,9 @@ export default function SubLessonPage() {
     return (
       <div className="min-h-screen bg-gradient-to-b from-green-900 via-gray-900 to-gray-900 flex flex-col">
         <header className="px-4 pt-4 pb-2">
-          <Link href="/learner/learn/the-alphabet">
-            <button className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors">
+          <Link href="/learner/learn/the-alphabet" className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors">
               <ChevronLeft size={20} className="text-white" />
-            </button>
-          </Link>
+            </Link>
         </header>
         <div className="flex-1 flex items-center justify-center px-6">
           <div className="text-center">
@@ -917,12 +881,10 @@ export default function SubLessonPage() {
                     </button>
                   </Link>
                 ) : (
-                  <Link href="/learner/learn/the-alphabet/final-assessment">
-                    <button className="w-full py-4 bg-gradient-to-r from-green-500 to-green-600 text-white font-bold rounded-2xl shadow-lg hover:from-green-600 hover:to-green-700 transition-all flex items-center justify-center gap-2">
+                  <Link href="/learner/learn/the-alphabet/final-assessment" className="w-full py-4 bg-gradient-to-r from-green-500 to-green-600 text-white font-bold rounded-2xl shadow-lg hover:from-green-600 hover:to-green-700 transition-all flex items-center justify-center gap-2">
                       <Star size={20} />
                       Take Final Assessment
-                    </button>
-                  </Link>
+                    </Link>
                 );
               })()}
               <button
@@ -943,11 +905,9 @@ export default function SubLessonPage() {
     return (
       <div className="min-h-screen bg-gradient-to-b from-blue-900 via-gray-900 to-gray-900 flex flex-col">
         <header className="px-4 pt-4 pb-2">
-          <Link href="/learner/learn/the-alphabet">
-            <button className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors">
+          <Link href="/learner/learn/the-alphabet" className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors">
               <ChevronLeft size={20} className="text-white" />
-            </button>
-          </Link>
+            </Link>
         </header>
         <div className="flex-1 flex items-center justify-center px-6">
           <div className="text-center">
@@ -1030,11 +990,9 @@ export default function SubLessonPage() {
     return (
       <div>
         <div className="px-4 pt-4 pb-0 bg-gray-900 absolute top-0 left-0 right-0 z-10">
-          <Link href="/learner/learn/the-alphabet">
-            <button className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors">
+          <Link href="/learner/learn/the-alphabet" className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors">
               <ChevronLeft size={20} className="text-white" />
-            </button>
-          </Link>
+            </Link>
         </div>
         <LetterDemo
           definition={definition}
@@ -1071,7 +1029,7 @@ export default function SubLessonPage() {
       aiResults: [],
       isVisualOnly: false,
     };
-    const canProceed = attemptResult.isVisualOnly || attemptResult.confidence >= 0.75;
+    const canProceed = attemptResult.isVisualOnly || passesAttempt(attemptResult);
     return (
       <LetterResults
         result={attemptResult}
@@ -1090,11 +1048,9 @@ export default function SubLessonPage() {
     return (
       <div className="min-h-screen bg-gradient-to-b from-purple-900 via-gray-900 to-gray-900 flex flex-col">
         <header className="px-4 pt-4 pb-2">
-          <Link href="/learner/learn/the-alphabet">
-            <button className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors">
+          <Link href="/learner/learn/the-alphabet" className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors">
               <ChevronLeft size={20} className="text-white" />
-            </button>
-          </Link>
+            </Link>
         </header>
         <div className="flex-1 flex items-center justify-center px-6">
           <div className="text-center">
@@ -1124,7 +1080,7 @@ export default function SubLessonPage() {
             </div>
             <button
               onClick={() => dispatch({ type: "BEGIN_ASSESSMENT" })}
-              className="w-full max-w-xs py-4 bg-gradient-to-r from-purple-500 to-purple-600 text-white font-bold rounded-2xl shadow-lg hover:from-purple-600 hover:to-purple-700 transition-all flex items-center justify-center gap-2 mx-auto"
+              className="w-full max-w-xs py-4 bg-green-700 text-white font-bold rounded-2xl shadow-lg hover:bg-green-800 transition-all flex items-center justify-center gap-2 mx-auto"
             >
               <ArrowRight size={20} />
               Begin Assessment
@@ -1159,11 +1115,9 @@ export default function SubLessonPage() {
     return (
       <div className="min-h-screen bg-gradient-to-b from-gray-900 via-gray-900 to-gray-800 flex flex-col">
         <header className="px-4 pt-4 pb-2">
-          <Link href="/learner/learn/the-alphabet">
-            <button className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors">
+          <Link href="/learner/learn/the-alphabet" className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors">
               <ChevronLeft size={20} className="text-white" />
-            </button>
-          </Link>
+            </Link>
         </header>
         <div className="flex-1 flex items-center justify-center px-4">
           <div className="bg-white rounded-3xl p-6 shadow-2xl w-full max-w-sm">
@@ -1232,17 +1186,15 @@ export default function SubLessonPage() {
               ) : (
                 <button
                   onClick={handleRetryAssessment}
-                  className="w-full py-4 bg-gradient-to-r from-purple-500 to-purple-600 text-white font-bold rounded-2xl shadow-lg hover:from-purple-600 hover:to-purple-700 transition-all flex items-center justify-center gap-2"
+                  className="w-full py-4 bg-green-700 text-white font-bold rounded-2xl shadow-lg hover:bg-green-800 transition-all flex items-center justify-center gap-2"
                 >
                   <RefreshCw size={20} />
                   Retry Assessment
                 </button>
               )}
-              <Link href="/learner/learn/the-alphabet">
-                <button className="w-full py-3 bg-gray-100 text-gray-700 font-semibold rounded-xl hover:bg-gray-200 transition-colors">
+              <Link href="/learner/learn/the-alphabet" className="w-full py-3 bg-gray-100 text-gray-700 font-semibold rounded-xl hover:bg-gray-200 transition-colors">
                   Back to Lesson Map
-                </button>
-              </Link>
+                </Link>
             </div>
           </div>
         </div>
@@ -1283,12 +1235,10 @@ export default function SubLessonPage() {
 
           <div className="space-y-3">
             {allDone ? (
-              <Link href="/learner/learn/the-alphabet/final-assessment">
-                <button className="w-full py-4 bg-gradient-to-r from-amber-500 to-amber-600 text-white font-bold rounded-2xl shadow-lg hover:from-amber-600 hover:to-amber-700 transition-all flex items-center justify-center gap-2">
+              <Link href="/learner/learn/the-alphabet/final-assessment" className="w-full py-4 bg-gradient-to-r from-amber-500 to-amber-600 text-white font-bold rounded-2xl shadow-lg hover:from-amber-600 hover:to-amber-700 transition-all flex items-center justify-center gap-2">
                   <Star size={20} />
                   Take Final Assessment
-                </button>
-              </Link>
+                </Link>
             ) : nextSL ? (
               <Link href={`/learner/learn/the-alphabet/${nextSL.id}`}>
                 <button className="w-full py-4 bg-gradient-to-r from-green-500 to-green-600 text-white font-bold rounded-2xl shadow-lg hover:from-green-600 hover:to-green-700 transition-all flex items-center justify-center gap-2">
@@ -1298,11 +1248,9 @@ export default function SubLessonPage() {
               </Link>
             ) : null}
 
-            <Link href="/learner/learn/the-alphabet">
-              <button className="w-full py-3 bg-white/10 text-white font-semibold rounded-xl hover:bg-white/20 transition-colors">
+            <Link href="/learner/learn/the-alphabet" className="w-full py-3 bg-white/10 text-white font-semibold rounded-xl hover:bg-white/20 transition-colors">
                 Back to Lesson Map
-              </button>
-            </Link>
+              </Link>
           </div>
         </div>
       </div>

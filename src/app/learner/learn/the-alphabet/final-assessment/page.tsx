@@ -1,13 +1,13 @@
 "use client";
 
+import { matchedScore, assessmentAverage } from "@/lib/assessment-scoring";
+
 import { useReducer, useState, useEffect, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   ChevronLeft,
   Star,
-  ArrowRight,
-  CheckCircle,
   XCircle,
   Loader2,
   RefreshCw,
@@ -25,6 +25,7 @@ import {
   getAllLetterScores,
   shuffleArray,
   recordLetterAttempt,
+  recordLetterStudy,
   recordFinalAssessment,
   type ActiveAttemptResult,
 } from "@/lib/lesson-progress";
@@ -59,14 +60,13 @@ function reducer(state: PageState, action: PageAction): PageState {
         ...state,
         step: "results",
         currentResult: action.payload,
-        results: { ...state.results, [action.payload.letter]: action.payload.confidence },
+        results: { ...state.results, [action.payload.letter]: matchedScore(action.payload) },
       };
 
     case "NEXT_LETTER": {
       const nextIdx = state.currentIndex + 1;
       if (nextIdx >= state.letters.length) {
-        const total = state.letters.reduce((s, l) => s + (state.results[l] ?? 0), 0);
-        const score = state.letters.length > 0 ? total / state.letters.length : 0;
+        const score = assessmentAverage(state.results, state.letters.filter(letter => !getLetterDefinition(letter)?.visualOnly));
         const passed = score >= 0.7;
         return { ...state, step: "complete", currentResult: null, finalScore: score, passed };
       }
@@ -114,7 +114,7 @@ export default function FinalAssessmentPage() {
   useEffect(() => { currentStepRef.current = state.step; }, [state.step]);
 
   const { videoRef, canvasRef, state: cameraState, startCamera, stopCamera, startRecording, stopRecording, captureFrame } = useCamera();
-  const { analyzeMultipleFrames } = useAIAnalysis();
+  const { analyzeMultipleFrames, error: analysisError, clearError } = useAIAnalysis();
 
   const startCameraRef = useRef(startCamera);
   const stopCameraRef = useRef(stopCamera);
@@ -134,7 +134,7 @@ export default function FinalAssessmentPage() {
     setTimeout(() => {
       dispatch({ type: "ATTEMPT_COMPLETE", payload: result });
     }, 300);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+
   }, []);
 
   const practiceSession = usePracticeSession({
@@ -159,7 +159,7 @@ export default function FinalAssessmentPage() {
       return;
     }
 
-    // Build shuffled letter list (all 27, visual-only get auto-passed)
+    // Build shuffled letter list (visual-only study steps are excluded from recognition scores)
     const allLetters = getAllLetters();
     const scores = getAllLetterScores(progress);
     // Sort: letters with lower bestConfidence first, then shuffle within tiers
@@ -255,10 +255,11 @@ export default function FinalAssessmentPage() {
   }, [cameraState.isReady, recordingPhase]);
 
   const startActualRecording = useCallback(() => {
+    clearError();
+    if (!startRecording()) { setRecordingPhase("setup"); return; }
     setRecordingPhase("recording");
     setRecordingTime(0);
     setCapturedFrames([]);
-    startRecording();
     let elapsed = 0;
     frameIntervalRef.current = setInterval(() => {
       const frame = captureFrame();
@@ -300,10 +301,11 @@ export default function FinalAssessmentPage() {
     const results = framesToAnalyze.length > 0
       ? await analyzeMultipleFrames(framesToAnalyze, currentLetter)
       : [];
+    if (!results.length) { setRecordingPhase("setup"); return; }
     const best = getBestPrediction(results);
     const confidence = best?.confidence ?? 0;
     const detectedClass = best?.class ?? "No detection";
-    const isMatch = detectedClass.toLowerCase() === currentLetter.toLowerCase();
+    const isMatch = detectedClass.trim().toUpperCase() === currentLetter.trim().toUpperCase();
 
     // Find which sub-lesson this letter belongs to
     const subLesson = alphabetLesson.subLessons.find((sl) => sl.letters.includes(currentLetter));
@@ -316,16 +318,16 @@ export default function FinalAssessmentPage() {
       type: "ATTEMPT_COMPLETE",
       payload: { letter: currentLetter, confidence, isMatch, detectedClass, aiResults: results, isVisualOnly: false },
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+
   }, [practiceSession, stopRecording, captureFrame, analyzeMultipleFrames, state.letters, state.currentIndex]);
 
   const handleVisualOnlyConfirm = useCallback(() => {
     const currentLetter = state.letters[state.currentIndex] ?? "";
     const subLesson = alphabetLesson.subLessons.find((sl) => sl.letters.includes(currentLetter));
-    if (subLesson) recordLetterAttempt(subLesson.id, currentLetter, 0.75, true);
+    if (subLesson) recordLetterStudy(subLesson.id, currentLetter);
     dispatch({
       type: "ATTEMPT_COMPLETE",
-      payload: { letter: currentLetter, confidence: 0.75, isMatch: true, detectedClass: currentLetter, aiResults: [], isVisualOnly: true },
+      payload: { letter: currentLetter, confidence: 0, isMatch: true, detectedClass: currentLetter, aiResults: [], isVisualOnly: true },
     });
   }, [state.letters, state.currentIndex]);
 
@@ -349,11 +351,9 @@ export default function FinalAssessmentPage() {
         {/* Assessment header */}
         <div className="px-4 pt-4 pb-2">
           <div className="flex items-center justify-between">
-            <Link href="/learner/learn/the-alphabet">
-              <button className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors">
+            <Link href="/learner/learn/the-alphabet" className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors">
                 <ChevronLeft size={20} className="text-white" />
-              </button>
-            </Link>
+              </Link>
             <div className="flex items-center gap-2 bg-amber-500/20 px-3 py-1.5 rounded-full">
               <Star size={14} className="text-amber-400" />
               <span className="text-amber-400 text-xs font-semibold">
@@ -379,6 +379,7 @@ export default function FinalAssessmentPage() {
           videoRef={videoRef}
           canvasRef={canvasRef}
           cameraState={cameraState}
+          analysisError={analysisError}
           phase={recordingPhase}
           countdown={countdown}
           recordingTime={recordingTime}
@@ -421,11 +422,9 @@ export default function FinalAssessmentPage() {
     return (
       <div className="min-h-screen bg-gradient-to-b from-gray-900 via-gray-900 to-gray-800 flex flex-col">
         <header className="px-4 pt-4 pb-2">
-          <Link href="/learner/learn/the-alphabet">
-            <button className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors">
+          <Link href="/learner/learn/the-alphabet" className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors">
               <ChevronLeft size={20} className="text-white" />
-            </button>
-          </Link>
+            </Link>
         </header>
 
         <div className="flex-1 flex items-center justify-center px-4">
@@ -496,12 +495,10 @@ export default function FinalAssessmentPage() {
 
             <div className="space-y-3">
               {state.passed ? (
-                <Link href="/learner/learn/the-alphabet/certificate">
-                  <button className="w-full py-4 bg-gradient-to-r from-amber-500 to-amber-600 text-white font-bold rounded-2xl shadow-lg hover:from-amber-600 hover:to-amber-700 transition-all flex items-center justify-center gap-2">
+                <Link href="/learner/learn/the-alphabet/certificate" className="w-full py-4 bg-gradient-to-r from-amber-500 to-amber-600 text-white font-bold rounded-2xl shadow-lg hover:from-amber-600 hover:to-amber-700 transition-all flex items-center justify-center gap-2">
                     <Award size={20} />
                     Get Certificate
-                  </button>
-                </Link>
+                  </Link>
               ) : (
                 <button
                   onClick={() => {
@@ -511,17 +508,15 @@ export default function FinalAssessmentPage() {
                     const sorted = [...getAllLetters()].sort((a, b) => (scores[a]?.bestConfidence ?? 0) - (scores[b]?.bestConfidence ?? 0));
                     dispatch({ type: "RETRY", letters: shuffleArray(sorted) });
                   }}
-                  className="w-full py-4 bg-gradient-to-r from-purple-500 to-purple-600 text-white font-bold rounded-2xl shadow-lg hover:from-purple-600 hover:to-purple-700 transition-all flex items-center justify-center gap-2"
+                  className="w-full py-4 bg-green-700 text-white font-bold rounded-2xl shadow-lg hover:bg-green-800 transition-all flex items-center justify-center gap-2"
                 >
                   <RefreshCw size={20} />
                   Try Again
                 </button>
               )}
-              <Link href="/learner/learn/the-alphabet">
-                <button className="w-full py-3 bg-gray-100 text-gray-700 font-semibold rounded-xl hover:bg-gray-200 transition-colors">
+              <Link href="/learner/learn/the-alphabet" className="w-full py-3 bg-gray-100 text-gray-700 font-semibold rounded-xl hover:bg-gray-200 transition-colors">
                   Back to Lesson Map
-                </button>
-              </Link>
+                </Link>
             </div>
           </div>
         </div>

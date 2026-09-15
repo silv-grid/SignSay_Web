@@ -1,13 +1,12 @@
 "use client";
+import { useLocalProgress } from "@/lib/hooks/useProgress";
 
-import { useState, useEffect } from "react";
 import { Card } from "@/components/ui/card";
 import { ProgressRing } from "@/components/ui/progress";
 import { Avatar } from "@/components/ui/avatar";
 import { useUserProfile } from "@/lib/hooks";
 import {
   Play,
-  Lock,
   Trophy,
   Zap,
   BookOpen,
@@ -17,26 +16,23 @@ import {
 import Link from "next/link";
 import Image from "next/image";
 import {
-  getLessonProgress,
   getOverallProgressPercent,
   getLatestActiveSubLesson,
-  type LessonProgress,
 } from "@/lib/lesson-progress";
 import { alphabetLesson } from "@/lib/constants/lessons";
 import {
   getDailyMissionStatus,
   getDaysActive,
   getWeakestLetter,
-  getAICoachMessage,
+  getStudyGuidance,
 } from "@/lib/daily-activity";
 
 export default function LearnerHomePage() {
-  const [progress, setProgress] = useState<LessonProgress | null>(null);
+  const localProgress = useLocalProgress();
+  const progress = localProgress?.alphabet ?? null;
   const profile = useUserProfile();
 
-  useEffect(() => {
-    setProgress(getLessonProgress());
-  }, []);
+
 
   const displayName = profile?.name ?? "Guest";
   const overallProgress = progress ? getOverallProgressPercent(progress) : 0;
@@ -60,19 +56,17 @@ export default function LearnerHomePage() {
     : { studiedToday: false, reviewedToday: false, assessedToday: false, completedCount: 0 };
 
   const daysActive = progress
-    ? getDaysActive(progress, profile?.memberSince ?? undefined)
+    ? getDaysActive(progress)
     : 0;
 
   const weakestLetter = progress ? getWeakestLetter(progress) : null;
-  const aiMessage = getAICoachMessage(latestSubLesson);
+  const aiMessage = getStudyGuidance(latestSubLesson);
 
   return (
     <div className="min-h-screen bg-white">
       {/* Hero Section with Gradient Background */}
       <div className="gradient-hero gradient-mesh relative overflow-hidden">
         {/* Decorative Elements */}
-        <div className="absolute top-0 right-0 w-32 h-32 bg-linear-to-br from-secondary/10 to-transparent rounded-full blur-3xl" />
-        <div className="absolute top-20 left-0 w-24 h-24 bg-linear-to-br from-primary/10 to-transparent rounded-full blur-2xl" />
 
         {/* Header */}
         <header className="px-5 pt-6 pb-4 relative z-10 animate-fade-in">
@@ -160,7 +154,7 @@ export default function LearnerHomePage() {
                 <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center">
                   <Zap size={16} className="text-secondary" />
                 </div>
-                <span className="font-bold text-lg">AI Coach Ready</span>
+                <span className="font-bold text-lg">Your next practice</span>
               </div>
               <p className="text-sm text-white/80 leading-relaxed">
                 {aiMessage}
@@ -168,6 +162,7 @@ export default function LearnerHomePage() {
             </div>
             <Link
               href="/learner/learn"
+              aria-label="Open lessons"
               className="w-14 h-14 rounded-full bg-secondary flex items-center justify-center ml-4 hover:scale-105 active:scale-95 transition-transform shadow-glow-yellow group"
             >
               <Play
@@ -276,7 +271,7 @@ export default function LearnerHomePage() {
                 {daysActive}
               </span>
             </div>
-            <span className="text-xs text-muted">Days Active</span>
+            <span className="text-xs text-muted">Practice Dates</span>
           </div>
         </div>
       </section>
@@ -331,73 +326,17 @@ export default function LearnerHomePage() {
               <div className="shrink-0">
                 <Link href={resumeHref} className="inline-block">
                   <button className="px-4 py-2 rounded-full bg-primary text-white font-semibold text-xs shadow hover:bg-primary-dark transition">
-                    Resume
+                    {completedCount > 0 || overallProgress > 0 ? "Resume" : "Start"}
                   </button>
                 </Link>
               </div>
             </Card>
           </div>
-          {/* Locked modules */}
-          <div
-            className="animate-slide-up opacity-60 cursor-not-allowed"
-            style={{ animationDelay: `${0.8}s`, animationFillMode: "both" }}
-          >
-            <Card
-              variant="elevated"
-              padding="sm"
-              className="flex items-center gap-4 bg-white border border-border/50"
-            >
-              <div className="w-16 h-16 rounded-xl overflow-hidden shrink-0 relative">
-                <div className="w-full h-full bg-linear-to-br from-primary/20 via-(--secondary)/10 to-primary/20 flex items-center justify-center">
-                  <span className="text-2xl">💼</span>
-                </div>
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-[10px] text-primary font-bold uppercase tracking-wider mb-0.5">
-                  Workplace
-                </p>
-                <h3 className="font-semibold text-foreground text-sm truncate mb-1">
-                  Common Office Phrases
-                </h3>
-                <p className="text-xs text-muted">Locked</p>
-              </div>
-              <div className="shrink-0">
-                <div className="w-9 h-9 rounded-full bg-surface flex items-center justify-center">
-                  <Lock size={16} className="text-muted" />
-                </div>
-              </div>
-            </Card>
-          </div>
-          <div
-            className="animate-slide-up opacity-60 cursor-not-allowed"
-            style={{ animationDelay: `${0.9}s`, animationFillMode: "both" }}
-          >
-            <Card
-              variant="elevated"
-              padding="sm"
-              className="flex items-center gap-4 bg-white border border-border/50"
-            >
-              <div className="w-16 h-16 rounded-xl overflow-hidden shrink-0 relative">
-                <div className="w-full h-full bg-linear-to-br from-primary/20 via-(--secondary)/10 to-primary/20 flex items-center justify-center">
-                  <span className="text-2xl">🏫</span>
-                </div>
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-[10px] text-primary font-bold uppercase tracking-wider mb-0.5">
-                  School
-                </p>
-                <h3 className="font-semibold text-foreground text-sm truncate mb-1">
-                  Intro to School Phrases
-                </h3>
-                <p className="text-xs text-muted">Locked</p>
-              </div>
-              <div className="shrink-0">
-                <div className="w-9 h-9 rounded-full bg-surface flex items-center justify-center">
-                  <Lock size={16} className="text-muted" />
-                </div>
-              </div>
-            </Card>
-          </div>
+          <Link href="/learner/learn/fsl-words" className="block rounded-2xl border border-green-200 bg-green-50 p-5 transition-colors hover:bg-green-100">
+            <p className="text-xs font-semibold text-green-800">LESSON 2</p>
+            <h3 className="mt-1 font-semibold text-foreground">Everyday FSL words</h3>
+            <p className="mt-2 text-sm text-green-950">105 signs across seven categories. Open the word lesson roadmap.</p>
+          </Link>
         </div>
       </section>
     </div>

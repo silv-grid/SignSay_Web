@@ -9,11 +9,9 @@ export default function CreditsPage() {
       {/* Header */}
       <header className="px-5 pt-6 pb-4">
         <div className="flex items-center gap-3 mb-2 animate-slide-up">
-          <Link href="/learner/profile">
-            <button className="w-10 h-10 rounded-full bg-white shadow-sm border border-gray-100 flex items-center justify-center hover:bg-gray-50 transition-colors">
+          <Link href="/learner/profile" className="w-10 h-10 rounded-full bg-white shadow-sm border border-gray-100 flex items-center justify-center hover:bg-gray-50 transition-colors">
               <ChevronLeft size={20} className="text-gray-600" />
-            </button>
-          </Link>
+            </Link>
           <h1 className="text-2xl font-bold text-gray-900">Credits & Sources</h1>
         </div>
         <p className="text-sm text-gray-500 mt-1 ml-13">

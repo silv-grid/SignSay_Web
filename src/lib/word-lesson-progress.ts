@@ -1,3 +1,6 @@
+import { matchedScore, passesAttempt } from "./assessment-scoring";
+import { readLocalJson, localWrite } from "./local-storage";
+import { validProgress } from "./progress-validation";
 import { wordLesson, getAllWords } from "@/lib/constants/word-lessons";
 import type { AIResult } from "@/lib/session";
 
@@ -103,35 +106,18 @@ function defaultWordLessonProgress(): LessonProgress {
 }
 
 export function getWordLessonProgress(): LessonProgress {
-  if (typeof window === "undefined") return defaultWordLessonProgress();
-  const raw = localStorage.getItem(LESSON_PROGRESS_KEY);
-  if (!raw) {
-    const fresh = defaultWordLessonProgress();
-    saveWordLessonProgress(fresh);
-    return fresh;
-  }
-  try {
-    const parsed = JSON.parse(raw) as LessonProgress;
-    wordLesson.subLessons.forEach((sl, idx) => {
-      if (!parsed.subLessons[sl.id]) {
-        parsed.subLessons[sl.id] = defaultSubLessonProgress(
-          sl.id,
-          idx === 0 ? "available" : "locked",
-        );
-      }
-    });
-    return parsed;
-  } catch {
-    const fresh = defaultWordLessonProgress();
-    saveWordLessonProgress(fresh);
-    return fresh;
-  }
+  const parsed = readLocalJson(LESSON_PROGRESS_KEY, (value): value is LessonProgress => validProgress(value, { id: "fsl-words", subLessons: wordLesson.subLessons }));
+  const progress = parsed ?? defaultWordLessonProgress();
+  wordLesson.subLessons.forEach((sl, index) => {
+    if (!progress.subLessons[sl.id]) progress.subLessons[sl.id] = defaultSubLessonProgress(sl.id, index === 0 ? "available" : "locked");
+  });
+  return progress;
 }
 
 export function saveWordLessonProgress(progress: LessonProgress): void {
   if (typeof window === "undefined") return;
   progress.updatedAt = new Date().toISOString();
-  localStorage.setItem(LESSON_PROGRESS_KEY, JSON.stringify(progress));
+  localWrite(LESSON_PROGRESS_KEY, JSON.stringify(progress));
 }
 
 export function getWordSubLessonProgress(id: string): SubLessonProgress | null {
@@ -181,13 +167,13 @@ export function recordWordAttempt(
   const existing = sub.letterScores[key];
   sub.letterScores[key] = {
     letter: key,
-    bestConfidence: Math.max(confidence, existing?.bestConfidence ?? 0),
+    bestConfidence: Math.max(matchedScore({ confidence, isMatch }), existing?.bestConfidence ?? 0),
     attempts: (existing?.attempts ?? 0) + 1,
-    isCompleted: isMatch || (existing?.isCompleted ?? false),
+    isCompleted: passesAttempt({ confidence, isMatch }) || (existing?.isCompleted ?? false),
     lastAttemptAt: new Date().toISOString(),
   };
 
-  if (isMatch && !sub.lettersCompleted.includes(key)) {
+  if (passesAttempt({ confidence, isMatch }) && !sub.lettersCompleted.includes(key)) {
     sub.lettersCompleted = [...sub.lettersCompleted, key];
   }
 
@@ -308,7 +294,7 @@ export function getWordOverallProgressPercent(progress: LessonProgress): number 
     const sub = progress.subLessons[sl.id];
     if (!sub) continue;
     const activityScore =
-      sl.letters.length > 0 ? sub.lettersCompleted.length / sl.letters.length : 0;
+      sl.letters.length > 0 ? new Set(sub.lettersCompleted.filter(letter => sl.letters.some(known => known.trim().toUpperCase() === letter.trim().toUpperCase()))).size / sl.letters.length : 0;
     const assessmentScore = sub.assessmentPassed ? 1 : 0;
     earned += activityScore + assessmentScore;
   }

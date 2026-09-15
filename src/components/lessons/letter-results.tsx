@@ -86,8 +86,8 @@ export function LetterResults({
 
             <div className="bg-blue-50 rounded-2xl p-4 mb-5">
               <p className="text-sm text-blue-700">
-                This sign is marked as studied. Practice it whenever you can to
-                build muscle memory.
+                This sign is marked as studied, without an AI score. It is excluded
+                from recognition assessments.
               </p>
             </div>
 
@@ -198,7 +198,7 @@ export function LetterResults({
                       : "text-amber-500"
                 }`}
               >
-                {noDetection ? "None" : isMatch ? "Yes" : "Close"}
+                {noDetection ? "None" : isMatch ? "Yes" : "No"}
               </p>
             </div>
           </div>
@@ -228,7 +228,7 @@ export function LetterResults({
               <>
                 <button
                   onClick={onRetry}
-                  className="w-full py-4 bg-gradient-to-r from-purple-500 to-purple-600 text-white font-bold rounded-2xl shadow-lg hover:from-purple-600 hover:to-purple-700 transition-all flex items-center justify-center gap-2"
+                  className="w-full py-4 bg-green-700 text-white font-bold rounded-2xl shadow-lg hover:bg-green-800 transition-all flex items-center justify-center gap-2"
                 >
                   <RefreshCw size={20} />
                   {letterAttempts < 3

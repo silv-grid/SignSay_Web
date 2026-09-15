@@ -1,24 +1,23 @@
 "use client";
+import { RecognitionStatus } from "@/components/lessons/recognition-status";
+import { useLocalProgress } from "@/lib/hooks/useProgress";
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
-  getLessonProgress,
   areAllSubLessonsComplete,
-  type LessonProgress,
 } from "@/lib/lesson-progress";
 import { alphabetLesson } from "@/lib/constants/lessons";
 import {
-  getWordLessonProgress,
   areAllWordSubLessonsComplete,
-  type LessonProgress as WordLessonProgress,
 } from "@/lib/word-lesson-progress";
 import { wordLesson } from "@/lib/constants/word-lessons";
 
 export default function LearnPage() {
-  const [progress, setProgress] = useState<LessonProgress | null>(null);
-  const [wordProgress, setWordProgress] = useState<WordLessonProgress | null>(null);
+  const localProgress = useLocalProgress();
+  const progress = localProgress?.alphabet ?? null;
+  const wordProgress = localProgress?.words ?? null;
   const [today] = useState(() =>
     new Date().toLocaleDateString("en-PH", {
       weekday: "long",
@@ -27,10 +26,7 @@ export default function LearnPage() {
     }),
   );
 
-  useEffect(() => {
-    setProgress(getLessonProgress());
-    setWordProgress(getWordLessonProgress());
-  }, []);
+
 
   const completedSubLessons = progress
     ? Object.values(progress.subLessons).filter((s) => s.status === "completed")
@@ -102,6 +98,8 @@ export default function LearnPage() {
           </div>
         </div>
       </header>
+      <RecognitionStatus />
+      <Link href="/learner/guide" className="mx-5 mb-6 block rounded-xl border border-green-800 bg-green-800 p-5 text-white hover:bg-green-900"><strong className="block text-lg">Browse every sign</strong><span className="mt-1 block text-sm">Search all supplied alphabet and word demonstrations. No camera needed.</span></Link>
 
       {/* Certificate Progress Card */}
       <section className="px-5 pt-6">

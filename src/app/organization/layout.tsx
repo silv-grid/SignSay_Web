@@ -2,24 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  LayoutDashboard,
-  Users,
-  GraduationCap,
-  BarChart3,
-  Settings,
-} from "lucide-react";
+import { LayoutDashboard, Users, GraduationCap } from "lucide-react";
 
 const orgNavItems = [
   { href: "/organization", icon: LayoutDashboard, label: "Dashboard" },
-  {
-    href: "/organization/classrooms",
-    icon: GraduationCap,
-    label: "Classrooms",
-  },
-  { href: "/organization/learners", icon: Users, label: "Learners" },
-  { href: "/organization/analytics", icon: BarChart3, label: "Analytics" },
-  { href: "/organization/settings", icon: Settings, label: "Settings" },
+  { href: "/organization/learners", icon: Users, label: "Sample learners" },
+  { href: "/learner", icon: GraduationCap, label: "Lessons" },
 ];
 
 export default function OrganizationLayout({
@@ -32,6 +20,7 @@ export default function OrganizationLayout({
   return (
     <div className="min-h-screen bg-background">
       <div className="mobile-container relative pb-safe">
+        <aside className="m-4 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950"><strong>Design preview.</strong> Names, activity, classes and conversations below are sample data. Account management, messaging and video sessions are not connected. <Link href="/learner" className="underline">Open the working learner app</Link>.</aside>
         {children}
 
         {/* Bottom Navigation */}

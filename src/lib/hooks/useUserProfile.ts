@@ -1,22 +1,8 @@
 "use client";
-
-import { useEffect, useState } from "react";
-import {
-  getUserProfile,
-  subscribeToUserProfileUpdates,
-  type UserProfile,
-} from "@/lib/user-profile";
-
+import { useMemo, useSyncExternalStore } from "react";
+import { getUserProfile, subscribeToUserProfileUpdates, type UserProfile } from "@/lib/user-profile";
+const snapshot = () => JSON.stringify(getUserProfile());
 export function useUserProfile(): UserProfile | null {
-  const [profile, setProfile] = useState<UserProfile | null>(null);
-
-  useEffect(() => {
-    setProfile(getUserProfile());
-    const unsubscribe = subscribeToUserProfileUpdates(() => {
-      setProfile(getUserProfile());
-    });
-    return unsubscribe;
-  }, []);
-
-  return profile;
+  const raw = useSyncExternalStore(subscribeToUserProfileUpdates,snapshot,()=>"null");
+  return useMemo(()=>JSON.parse(raw) as UserProfile | null,[raw]);
 }

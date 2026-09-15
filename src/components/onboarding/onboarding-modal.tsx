@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { saveUserProfile, skipOnboarding, type UserProfile } from "@/lib/user-profile";
 
 const ROLES = ["Student", "Healthcare Worker", "Teacher", "Other"];
@@ -10,6 +10,8 @@ interface OnboardingModalProps {
 }
 
 export function OnboardingModal({ onComplete }: OnboardingModalProps) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  useEffect(() => { dialogRef.current?.showModal(); }, []);
   const [name, setName] = useState("");
   const [role, setRole] = useState("Student");
 
@@ -31,14 +33,14 @@ export function OnboardingModal({ onComplete }: OnboardingModalProps) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm px-6">
+    <dialog ref={dialogRef} aria-labelledby="welcome-title" onCancel={(event) => { event.preventDefault(); handleSkip(); }} className="fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-sm rounded-3xl p-0 backdrop:bg-black/40">
       <div className="w-full max-w-sm bg-white rounded-3xl shadow-2xl p-6 animate-fade-in">
         {/* Logo mark */}
         <div className="w-12 h-12 rounded-2xl bg-green-500 flex items-center justify-center mb-4 mx-auto">
           <span className="text-white text-xl font-bold">S</span>
         </div>
 
-        <h2 className="text-xl font-bold text-gray-900 text-center mb-1">
+        <h2 id="welcome-title" className="text-xl font-bold text-gray-900 text-center mb-1">
           Welcome to SignSay
         </h2>
         <p className="text-sm text-gray-500 text-center mb-6">
@@ -47,10 +49,12 @@ export function OnboardingModal({ onComplete }: OnboardingModalProps) {
 
         {/* Name input */}
         <div className="mb-4">
-          <label className="block text-xs font-semibold text-gray-600 mb-1.5 uppercase tracking-wide">
+          <label htmlFor="first-name" className="block text-xs font-semibold text-gray-600 mb-1.5 uppercase tracking-wide">
             Your first name
           </label>
           <input
+            id="first-name"
+            autoComplete="given-name"
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -64,13 +68,14 @@ export function OnboardingModal({ onComplete }: OnboardingModalProps) {
 
         {/* Role chips */}
         <div className="mb-6">
-          <label className="block text-xs font-semibold text-gray-600 mb-2 uppercase tracking-wide">
+          <p className="block text-xs font-semibold text-gray-600 mb-2 uppercase tracking-wide">
             I am a…
-          </label>
+          </p>
           <div className="flex flex-wrap gap-2">
             {ROLES.map((r) => (
               <button
                 key={r}
+                aria-pressed={role === r}
                 onClick={() => setRole(r)}
                 className={`px-3 py-1.5 rounded-full text-sm font-medium border transition-all ${
                   role === r
@@ -99,6 +104,6 @@ export function OnboardingModal({ onComplete }: OnboardingModalProps) {
           Skip — continue as Guest
         </button>
       </div>
-    </div>
+    </dialog>
   );
 }

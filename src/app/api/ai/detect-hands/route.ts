@@ -1,30 +1,14 @@
-import { NextRequest, NextResponse } from "next/server";
-
-const ENGINE_URL =
-  process.env.SIGNSAY_ENGINE_URL ?? "http://localhost:8000";
-
-export async function POST(request: NextRequest) {
+import { imageFrame, isObject, RecognitionError, serviceUrl } from "@/lib/recognition";
+import { boundedJson, errorResponse, upstreamJson } from "@/lib/recognition-server";
+export async function POST(request: Request) {
   try {
-    const { frame } = await request.json();
-    if (!frame) {
-      return NextResponse.json({ hands_detected: false }, { status: 400 });
-    }
-
-    const res = await fetch(`${ENGINE_URL}/detect-hands`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ frame }),
-    });
-
-    if (!res.ok) {
-      return NextResponse.json({ hands_detected: false }, { status: 503 });
-    }
-
-    return NextResponse.json(await res.json());
-  } catch {
-    return NextResponse.json(
-      { hands_detected: false, error: "unreachable" },
-      { status: 503 },
-    );
-  }
+    const url = serviceUrl(process.env.SIGNSAY_ENGINE_URL);
+    if (!url) throw new RecognitionError("Hand detection is not configured.",503);
+    url.pathname = url.pathname.replace(/\/$/,"") + "/detect-hands";
+    const body = await boundedJson(request,800000);
+    imageFrame(body.frame);
+    const data = await upstreamJson(url,JSON.stringify({frame:body.frame}),"application/json",request);
+    if (!isObject(data) || typeof data.hands_detected !== "boolean") throw new RecognitionError("Hand detection returned an invalid result.",502);
+    return Response.json({hands_detected:data.hands_detected});
+  } catch(error) { return errorResponse(error); }
 }

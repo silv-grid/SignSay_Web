@@ -1,0 +1,40 @@
+import { chromium } from "playwright";
+import assert from "node:assert/strict";
+const browser=await chromium.launch({channel:"chrome",headless:true});
+const base="http://127.0.0.1:4330";
+try{
+ const context=await browser.newContext({viewport:{width:320,height:740}});
+ const page=await context.newPage();const errors=[];page.on("pageerror",e=>errors.push(e.message));
+ await page.goto(base+"/learner");
+ await page.evaluate(()=>{localStorage.setItem("unrelated-data","keep");localStorage.setItem("signsay_lesson_progress","{damaged");});
+ await page.reload();await page.getByRole("button",{name:/Skip/}).click();
+ await page.getByRole("alert").filter({hasText:"preserved"}).waitFor();
+ assert.equal(await page.evaluate(()=>localStorage.getItem("signsay_lesson_progress")),"{damaged");
+ page.once("dialog",d=>d.accept());await page.getByRole("button",{name:"Reset damaged data"}).click();
+ await page.waitForTimeout(350);
+ assert.equal(await page.evaluate(()=>localStorage.getItem("signsay_lesson_progress")),null);
+ assert.equal(await page.evaluate(()=>localStorage.getItem("unrelated-data")),"keep");
+ await page.goto(base+"/learner/profile");
+ page.once("dialog",d=>d.dismiss());await page.getByRole("button",{name:"Reset local profile and progress"}).click();
+ assert.ok(await page.evaluate(()=>localStorage.getItem("signsay_user_profile")));
+ page.once("dialog",d=>d.accept());await page.getByRole("button",{name:"Reset local profile and progress"}).click();
+ await page.getByRole("dialog").waitFor();
+ assert.equal(await page.evaluate(()=>localStorage.getItem("signsay_user_profile")),null);
+ assert.equal(await page.evaluate(()=>localStorage.getItem("unrelated-data")),"keep");
+ assert.deepEqual(errors,[]);
+ await context.close();
+ const blocked=await browser.newContext({viewport:{width:320,height:740}});
+ await blocked.addInitScript(()=>{
+  const write=Storage.prototype.setItem;
+  window.allowWrites=false;
+  Storage.prototype.setItem=function(key,value){if(!window.allowWrites&&key.startsWith("signsay_"))throw new DOMException("Full","QuotaExceededError");return write.call(this,key,value);};
+ });
+ const tab=await blocked.newPage();await tab.goto(base+"/learner");await tab.getByRole("button",{name:/Skip/}).click();
+ await tab.getByRole("alert").filter({hasText:"only in this tab"}).waitFor();
+ await tab.evaluate(()=>window.allowWrites=true);await tab.getByRole("button",{name:"Retry saving"}).click();
+ await tab.getByRole("alert").filter({hasText:"only in this tab"}).waitFor({state:"hidden"});
+ assert.ok(await tab.evaluate(()=>localStorage.getItem("signsay_user_profile")));
+ await tab.reload();assert.equal(await tab.getByRole("dialog").count(),0);
+ console.log("Corrupt-data preservation/reset, cancelled and confirmed profile reset, unrelated-key preservation, full-storage retry and reload passed.");
+ await blocked.close();
+}finally{await browser.close();}

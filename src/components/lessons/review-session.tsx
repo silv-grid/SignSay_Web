@@ -15,6 +15,7 @@ interface ReviewSessionProps {
   videoRef: RefObject<HTMLVideoElement | null>;
   canvasRef: RefObject<HTMLCanvasElement | null>;
   cameraState: CameraState;
+  analysisError?: string | null;
   phase: RecordingPhase;
   countdown: number;
   recordingTime: number;
@@ -35,6 +36,7 @@ export function ReviewSession({
   videoRef,
   canvasRef,
   cameraState,
+  analysisError,
   phase,
   countdown,
   recordingTime,
@@ -85,6 +87,7 @@ export function ReviewSession({
           videoRef={videoRef}
           canvasRef={canvasRef}
           cameraState={cameraState}
+          analysisError={analysisError}
           phase={phase}
           countdown={countdown}
           recordingTime={recordingTime}
