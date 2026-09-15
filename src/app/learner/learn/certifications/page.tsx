@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useLocalProgress } from "@/lib/hooks/useProgress";
 import {
-  getLessonProgress,
+  type LessonProgress,
   getOverallProgressPercent,
 } from "@/lib/lesson-progress";
 import {
-  getWordLessonProgress,
   getWordOverallProgressPercent,
+  areAllWordSubLessonsComplete,
 } from "@/lib/word-lesson-progress";
 import { alphabetLesson } from "@/lib/constants/lessons";
 import { wordLesson } from "@/lib/constants/word-lessons";
@@ -42,9 +42,7 @@ interface BasicFSLProgress {
   status: "earned" | "in-progress" | "not-started";
 }
 
-function computeProgress(): BasicFSLProgress {
-  const alpProgress = getLessonProgress();
-  const wordProgress = getWordLessonProgress();
+function computeProgress(alpProgress: LessonProgress, wordProgress: LessonProgress): BasicFSLProgress {
 
   const alphabetTotal = alphabetLesson.subLessons.length;
   const wordTotal = wordLesson.subLessons.length;
@@ -61,7 +59,7 @@ function computeProgress(): BasicFSLProgress {
   const overallPercent = Math.round((alphabetPercent + wordPercent) / 2);
 
   const alphabetCertEarned = alpProgress.finalAssessmentPassed;
-  const wordCertEarned = wordProgress.finalAssessmentPassed;
+  const wordCertEarned = areAllWordSubLessonsComplete(wordProgress);
   const bothEarned = alphabetCertEarned && wordCertEarned;
 
   const totalCompleted = alphabetCompleted + wordCompleted;
@@ -122,11 +120,8 @@ const futureCerts = [
 ];
 
 export default function CertificationsPage() {
-  const [progress, setProgress] = useState<BasicFSLProgress | null>(null);
-
-  useEffect(() => {
-    setProgress(computeProgress());
-  }, []);
+  const local = useLocalProgress();
+  const progress = local ? computeProgress(local.alphabet, local.words) : null;
 
   const getContinueLink = () => {
     if (!progress) return "/learner/learn/the-alphabet";
@@ -139,11 +134,9 @@ export default function CertificationsPage() {
       {/* Header */}
       <header className="px-5 pt-6 pb-4">
         <div className="flex items-center gap-3 mb-6 animate-slide-up">
-          <Link href="/learner/learn">
-            <button className="w-10 h-10 rounded-full bg-white shadow-sm border border-gray-100 flex items-center justify-center hover:bg-gray-50 hover:shadow-md transition-all">
+          <Link href="/learner/learn" className="w-10 h-10 rounded-full bg-white shadow-sm border border-gray-100 flex items-center justify-center hover:bg-gray-50 hover:shadow-md transition-all">
               <ChevronLeft size={20} className="text-gray-600" />
-            </button>
-          </Link>
+            </Link>
           <h1 className="text-lg font-bold text-gray-900">
             Certification Paths
           </h1>
@@ -281,12 +274,10 @@ export default function CertificationsPage() {
               {/* Action */}
               <div className="mt-4">
                 {progress?.status === "earned" ? (
-                  <Link href="/learner/grand-certificate">
-                    <button className="flex items-center gap-2 px-4 py-2.5 bg-white border-2 border-green-200 text-green-700 text-sm font-semibold rounded-xl hover:bg-green-50 hover:border-green-300 transition-all">
+                  <Link href="/learner/grand-certificate" className="flex items-center gap-2 px-4 py-2.5 bg-white border-2 border-green-200 text-green-700 text-sm font-semibold rounded-xl hover:bg-green-50 hover:border-green-300 transition-all">
                       <Award size={16} />
                       View Certificate
-                    </button>
-                  </Link>
+                    </Link>
                 ) : (
                   <Link href={getContinueLink()}>
                     <button className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-linear-to-r from-green-600 to-green-500 text-white text-sm font-bold rounded-xl shadow-md hover:shadow-lg hover:from-green-700 hover:to-green-600 transition-all group">

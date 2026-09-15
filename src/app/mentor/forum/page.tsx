@@ -31,7 +31,7 @@ export default function MentorForumPage() {
       <header className="px-5 pt-6 pb-4">
         <div className="flex items-center gap-3 mb-4">
           <Link href="/mentor">
-            <button className="w-9 h-9 rounded-full bg-surface flex items-center justify-center hover:bg-surface-hover transition-colors">
+            <button aria-label="Back" className="w-9 h-9 rounded-full bg-surface flex items-center justify-center hover:bg-surface-hover transition-colors">
               <ChevronLeft size={20} className="text-foreground" />
             </button>
           </Link>
@@ -39,7 +39,7 @@ export default function MentorForumPage() {
             Community Forum
           </h1>
           <div className="ml-auto">
-            <button className="w-9 h-9 rounded-full bg-surface flex items-center justify-center">
+            <button disabled aria-label="Sample preview control" title="Sample preview only" className="w-9 h-9 rounded-full bg-surface flex items-center justify-center">
               <Search size={18} className="text-muted" />
             </button>
           </div>
@@ -126,7 +126,7 @@ export default function MentorForumPage() {
               MENTOR QUESTION
             </Badge>
             <div className="absolute inset-0 flex items-center justify-center">
-              <button className="w-14 h-14 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center hover:bg-white/30 transition-colors">
+              <button disabled aria-label="Sample preview control" title="Sample preview only" className="w-14 h-14 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center hover:bg-white/30 transition-colors">
                 <Play
                   size={24}
                   className="text-white ml-1"
@@ -176,11 +176,11 @@ export default function MentorForumPage() {
 
             {/* Reply Section */}
             <div className="mt-4 space-y-3">
-              <Button variant="primary" size="lg" fullWidth>
+              <Button disabled title="Sample preview only" variant="primary" size="lg" fullWidth>
                 <MessageCircle size={18} className="mr-2" />
                 Reply via Video
               </Button>
-              <Button
+              <Button disabled title="Sample preview only"
                 variant="ghost"
                 size="md"
                 fullWidth

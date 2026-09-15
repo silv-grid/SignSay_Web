@@ -1,27 +1,22 @@
 "use client";
+import { useLocalProgress } from "@/lib/hooks/useProgress";
 
-import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { wordLesson } from "@/lib/constants/word-lessons";
 import {
-  getWordLessonProgress,
   getWordOverallProgressPercent,
-  type LessonProgress,
 } from "@/lib/word-lesson-progress";
 import { LessonRoadmap } from "@/components/lessons/lesson-roadmap";
 
 export default function FSLWordsOverviewPage() {
   const router = useRouter();
-  const [progress, setProgress] = useState<LessonProgress | null>(null);
-  const [mounted, setMounted] = useState(false);
+  const localProgress = useLocalProgress();
+  const progress = localProgress?.words ?? null;
+  const mounted = localProgress !== null;
 
-  useEffect(() => {
-    const p = getWordLessonProgress();
-    setProgress(p);
-    setMounted(true);
-  }, []);
+
 
   const progressPercent = progress ? getWordOverallProgressPercent(progress) : 0;
   const completedSubLessons = progress
@@ -33,11 +28,9 @@ export default function FSLWordsOverviewPage() {
       {/* Sticky header */}
       <header className="sticky top-0 z-50 bg-white border-b border-gray-100">
         <div className="px-4 py-3 flex items-center gap-3">
-          <Link href="/learner/learn">
-            <button className="w-9 h-9 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-colors">
+          <Link href="/learner/learn" className="w-9 h-9 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-colors">
               <ChevronLeft size={18} className="text-gray-600" />
-            </button>
-          </Link>
+            </Link>
           <div className="flex-1">
             <h1 className="text-base font-bold text-gray-900 leading-tight">
               {wordLesson.title}

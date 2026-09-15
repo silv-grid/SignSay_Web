@@ -1,202 +1,49 @@
 "use client";
-
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import type { AIResult, Prediction } from "@/lib/session";
-
-export interface UseAIAnalysisReturn {
-  isAnalyzing: boolean;
-  error: string | null;
-  lastResult: AIResult | null;
-  analyzeFrame: (
-    imageBase64: string,
-    expectedSign: string,
-  ) => Promise<AIResult | null>;
-  analyzeMultipleFrames: (
-    frames: { id: string; imageBase64: string }[],
-    expectedSign: string,
-  ) => Promise<AIResult[]>;
-  analyzeSequence: (
-    frames: { id: string; imageBase64: string }[],
-    expectedSign: string,
-  ) => Promise<AIResult | null>;
-}
-
-export function useAIAnalysis(): UseAIAnalysisReturn {
-  const [isAnalyzing, setIsAnalyzing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [lastResult, setLastResult] = useState<AIResult | null>(null);
-
-  // Analyze a single frame
-  const analyzeFrame = useCallback(
-    async (
-      imageBase64: string,
-      expectedSign: string,
-    ): Promise<AIResult | null> => {
-      setIsAnalyzing(true);
-      setError(null);
-
-      try {
-        const response = await fetch("/api/ai/analyze", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            imageBase64,
-            expectedSign,
-            sessionId: crypto.randomUUID(),
-          }),
+type Frame = { id:string; imageBase64:string };
+export function useAIAnalysis() {
+  const [isAnalyzing,setIsAnalyzing] = useState(false);
+  const [error,setError] = useState<string|null>(null);
+  const [lastResult,setLastResult] = useState<AIResult|null>(null);
+  const mounted = useRef(true);
+  const requests = useRef(new Set<AbortController>());
+  useEffect(()=>{mounted.current=true; const active=requests.current; return ()=>{mounted.current=false; active.forEach(controller=>controller.abort()); active.clear();};},[]);
+  const clearError = useCallback(()=>setError(null),[]);
+  const analyze = useCallback(async (frames:Frame[],expectedSign:string,sequence:boolean):Promise<AIResult[]> => {
+    const controller = new AbortController();
+    requests.current.add(controller);
+    setError(null); setIsAnalyzing(true);
+    const signal = AbortSignal.any([controller.signal,AbortSignal.timeout(45000)]);
+    try {
+      if (!frames.length) throw new Error("No camera frames were captured. Your attempt was not assessed; try again.");
+      const results:AIResult[]=[];
+      const groups = sequence ? [frames] : frames.map(frame=>[frame]);
+      for(const group of groups) {
+        const response = await fetch(sequence ? "/api/ai/analyze-sequence" : "/api/ai/analyze",{
+          method:"POST",headers:{"Content-Type":"application/json"},signal,
+          body:JSON.stringify(sequence ? {frames:group.map(frame=>frame.imageBase64),expectedSign} : {imageBase64:group[0].imageBase64,expectedSign}),
         });
-
-        if (!response.ok) {
-          const errorData = await response.json();
-          throw new Error(errorData.error || "AI analysis failed");
-        }
-
         const data = await response.json();
-
-        const result: AIResult = {
-          frameId: crypto.randomUUID(),
-          timestamp: data.timestamp,
-          predictions: data.predictions || [],
-          topPrediction: data.topPrediction,
-          isMatch: data.isMatch,
-        };
-
-        setLastResult(result);
-        return result;
-      } catch (err) {
-        const errorMessage =
-          err instanceof Error ? err.message : "Unknown error";
-        setError(errorMessage);
-        console.error("AI analysis error:", err);
-        return null;
-      } finally {
-        setIsAnalyzing(false);
+        if (!response.ok || data.success !== true || !Array.isArray(data.predictions)) throw new Error(typeof data.error === "string" ? data.error : "Recognition did not return a valid assessment. Try again later.");
+        results.push({frameId:group[0].id,timestamp:data.timestamp,predictions:data.predictions,topPrediction:data.topPrediction,isMatch:data.isMatch});
       }
-    },
-    [],
-  );
-
-  // Analyze multiple frames and return all results
-  const analyzeMultipleFrames = useCallback(
-    async (
-      frames: { id: string; imageBase64: string }[],
-      expectedSign: string,
-    ): Promise<AIResult[]> => {
-      setIsAnalyzing(true);
-      setError(null);
-
-      const results: AIResult[] = [];
-
-      try {
-        // Process frames sequentially to avoid overwhelming the API
-        for (const frame of frames) {
-          const response = await fetch("/api/ai/analyze", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              imageBase64: frame.imageBase64,
-              expectedSign,
-              sessionId: crypto.randomUUID(),
-            }),
-          });
-
-          if (response.ok) {
-            const data = await response.json();
-            results.push({
-              frameId: frame.id,
-              timestamp: data.timestamp,
-              predictions: data.predictions || [],
-              topPrediction: data.topPrediction,
-              isMatch: data.isMatch,
-            });
-          }
-        }
-
-        // Set the best result as the last result
-        if (results.length > 0) {
-          const bestResult = results.reduce((best, current) => {
-            const currentConfidence = current.topPrediction?.confidence || 0;
-            const bestConfidence = best.topPrediction?.confidence || 0;
-            return currentConfidence > bestConfidence ? current : best;
-          });
-          setLastResult(bestResult);
-        }
-
-        return results;
-      } catch (err) {
-        const errorMessage =
-          err instanceof Error ? err.message : "Unknown error";
-        setError(errorMessage);
-        console.error("AI analysis error:", err);
-        return results;
-      } finally {
-        setIsAnalyzing(false);
-      }
-    },
-    [],
-  );
-
-  // Send ALL frames in one request to the Keras sequence endpoint
-  const analyzeSequence = useCallback(
-    async (
-      frames: { id: string; imageBase64: string }[],
-      expectedSign: string,
-    ): Promise<AIResult | null> => {
-      setIsAnalyzing(true);
-      setError(null);
-
-      try {
-        const response = await fetch("/api/ai/analyze-sequence", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            frames: frames.map((f) => f.imageBase64),
-            expectedSign,
-            sessionId: crypto.randomUUID(),
-          }),
-        });
-
-        if (!response.ok) {
-          const errorData = await response.json();
-          throw new Error(errorData.error || "Sequence analysis failed");
-        }
-
-        const data = await response.json();
-        const result: AIResult = {
-          frameId: crypto.randomUUID(),
-          timestamp: data.timestamp,
-          predictions: data.predictions || [],
-          topPrediction: data.topPrediction,
-          isMatch: data.isMatch,
-        };
-
-        setLastResult(result);
-        return result;
-      } catch (err) {
-        const errorMessage =
-          err instanceof Error ? err.message : "Unknown error";
-        setError(errorMessage);
-        console.error("Sequence analysis error:", err);
-        return null;
-      } finally {
-        setIsAnalyzing(false);
-      }
-    },
-    [],
-  );
-
-  return {
-    isAnalyzing,
-    error,
-    lastResult,
-    analyzeFrame,
-    analyzeMultipleFrames,
-    analyzeSequence,
-  };
+      if (!mounted.current || controller.signal.aborted) return [];
+      const best = results.reduce((a,b)=>(b.topPrediction?.confidence??0)>(a.topPrediction?.confidence??0)?b:a);
+      setLastResult(best); return results;
+    } catch(error) {
+      if (mounted.current && !controller.signal.aborted) setError(error instanceof Error && error.name !== "TimeoutError" ? error.message : "Recognition timed out. Your attempt was not assessed; try again later.");
+      // Partial batches must not become a grade when any request failed.
+      return [];
+    } finally {
+      requests.current.delete(controller);
+      if (mounted.current) setIsAnalyzing(requests.current.size>0);
+    }
+  },[]);
+  const analyzeMultipleFrames = useCallback((frames:Frame[],sign:string)=>analyze(frames,sign,false),[analyze]);
+  const analyzeSequence = useCallback(async (frames:Frame[],sign:string)=>(await analyze(frames,sign,true))[0]??null,[analyze]);
+  const analyzeFrame = useCallback(async (imageBase64:string,sign:string)=>(await analyze([{id:crypto.randomUUID(),imageBase64}],sign,false))[0]??null,[analyze]);
+  return {isAnalyzing,error,lastResult,clearError,analyzeFrame,analyzeMultipleFrames,analyzeSequence};
 }
 
 // Helper function to get the best prediction from results
@@ -241,5 +88,5 @@ export function checkSignMatch(
   const bestPrediction = getBestPrediction(results);
   if (!bestPrediction) return false;
 
-  return bestPrediction.class.toLowerCase() === expectedSign.toLowerCase();
+  return bestPrediction.class.trim().toUpperCase() === expectedSign.trim().toUpperCase();
 }

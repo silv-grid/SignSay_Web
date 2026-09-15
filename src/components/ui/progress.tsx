@@ -31,11 +31,7 @@ export function ProgressRing({
     success: "var(--success)",
   };
 
-  const glowColors = {
-    primary: "rgba(22, 101, 52, 0.4)",
-    secondary: "rgba(234, 179, 8, 0.4)",
-    success: "rgba(34, 197, 94, 0.4)",
-  };
+
 
   return (
     <div

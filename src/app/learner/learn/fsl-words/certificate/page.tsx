@@ -79,11 +79,9 @@ export default function WordsCertificatePage() {
       <div className="min-h-screen bg-gradient-to-b from-blue-50 via-white to-blue-50/30 pb-6">
         <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-xl border-b border-gray-100 print:hidden">
           <div className="px-5 py-4 flex items-center justify-between">
-            <Link href="/learner/learn/fsl-words">
-              <button className="w-10 h-10 rounded-full bg-white shadow-sm border border-gray-100 flex items-center justify-center hover:bg-gray-50 transition-colors">
+            <Link href="/learner/learn/fsl-words" className="w-10 h-10 rounded-full bg-white shadow-sm border border-gray-100 flex items-center justify-center hover:bg-gray-50 transition-colors">
                 <ChevronLeft size={20} className="text-gray-600" />
-              </button>
-            </Link>
+              </Link>
             <h1 className="text-lg font-bold text-gray-900">Certificate</h1>
             <div className="w-10" />
           </div>
@@ -148,6 +146,7 @@ export default function WordsCertificatePage() {
               id="certificate"
               className="bg-white rounded-3xl shadow-2xl overflow-hidden max-w-lg mx-auto border-4 border-blue-400"
             >
+              <p className="text-xs text-gray-600 text-center">Personal SignSay practice record. Not an accredited qualification.</p>
               <div className="h-3 bg-gradient-to-r from-blue-500 via-green-500 to-blue-500" />
 
               <div className="px-8 py-10 text-center">
@@ -159,7 +158,7 @@ export default function WordsCertificatePage() {
                   Certificate of Completion
                 </p>
 
-                <p className="text-gray-500 text-sm mb-4">This is to certify that</p>
+                <p className="text-gray-500 text-sm mb-4">This practice record confirms that</p>
 
                 <h1 className="text-3xl font-bold text-gray-900 mb-4 border-b-2 border-blue-200 pb-4">
                   {name}
@@ -219,11 +218,9 @@ export default function WordsCertificatePage() {
               <p className="text-sm text-gray-500 mb-4">
                 Share your achievement and inspire others to learn FSL!
               </p>
-              <Link href="/learner/learn">
-                <button className="py-3 px-6 bg-blue-500 text-white font-semibold rounded-xl hover:bg-blue-600 transition-colors">
+              <Link href="/learner/learn" className="py-3 px-6 bg-blue-500 text-white font-semibold rounded-xl hover:bg-blue-600 transition-colors">
                   Continue Learning
-                </button>
-              </Link>
+                </Link>
             </div>
           </div>
         )}

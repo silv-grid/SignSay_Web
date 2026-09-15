@@ -2,14 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Users, MessageSquare, BookOpen, User } from "lucide-react";
+import { Home, MessageSquare, BookOpen } from "lucide-react";
 
 const mentorNavItems = [
   { href: "/mentor", icon: Home, label: "Dashboard" },
-  { href: "/mentor/mentees", icon: Users, label: "Mentees" },
-  { href: "/mentor/forum", icon: MessageSquare, label: "Forum" },
-  { href: "/mentor/resources", icon: BookOpen, label: "Resources" },
-  { href: "/mentor/profile", icon: User, label: "Profile" },
+  { href: "/mentor/forum", icon: MessageSquare, label: "Sample forum" },
+  { href: "/learner", icon: BookOpen, label: "Lessons" },
 ];
 
 export default function MentorLayout({
@@ -22,6 +20,7 @@ export default function MentorLayout({
   return (
     <div className="min-h-screen bg-background">
       <div className="mobile-container relative pb-safe">
+        <aside className="m-4 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950"><strong>Design preview.</strong> Names, activity, classes and conversations below are sample data. Account management, messaging and video sessions are not connected. <Link href="/learner" className="underline">Open the working learner app</Link>.</aside>
         {children}
 
         {/* Bottom Navigation */}

@@ -5,16 +5,14 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/avatar";
 import { ProgressBar } from "@/components/ui/progress";
-import { mentors, forumQuestions } from "@/lib/constants";
+import { forumQuestions } from "@/lib/constants";
 import {
   Users,
   MessageSquare,
   Star,
-  Clock,
   TrendingUp,
   ChevronRight,
   Video,
-  Calendar,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -99,7 +97,7 @@ export default function MentorDashboardPage() {
               </div>
             </Card>
           </Link>
-          <Link href="/mentor/mentees">
+          <div>
             <Card variant="outlined" padding="md" hoverable>
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-secondary-light flex items-center justify-center">
@@ -111,7 +109,7 @@ export default function MentorDashboardPage() {
                 </div>
               </div>
             </Card>
-          </Link>
+          </div>
         </div>
       </section>
 
@@ -119,12 +117,11 @@ export default function MentorDashboardPage() {
       <section className="px-5 pb-4">
         <div className="flex items-center justify-between mb-3">
           <h2 className="font-semibold text-foreground">Upcoming Sessions</h2>
-          <Link
-            href="/mentor/sessions"
+          <div
             className="text-sm text-primary font-medium flex items-center gap-1"
           >
             View All <ChevronRight size={16} />
-          </Link>
+          </div>
         </div>
 
         <div className="space-y-3">
@@ -144,7 +141,7 @@ export default function MentorDashboardPage() {
                 </div>
                 <div className="text-right">
                   <p className="text-xs text-muted">{session.time}</p>
-                  <Button variant="primary" size="sm" className="mt-1">
+                  <Button disabled title="Sample preview only" variant="primary" size="sm" className="mt-1">
                     Join
                   </Button>
                 </div>

@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useMemo } from "react";
+import { useLocalProgress } from "@/lib/hooks/useProgress";
 import {
   ChevronLeft,
   Bell,
@@ -12,9 +13,7 @@ import {
   Trophy,
   Loader2,
 } from "lucide-react";
-import { getLessonProgress } from "@/lib/lesson-progress";
 import {
-  getWordLessonProgress,
   areAllWordSubLessonsComplete,
 } from "@/lib/word-lesson-progress";
 import { alphabetLesson } from "@/lib/constants/lessons";
@@ -43,12 +42,12 @@ function formatRelativeDate(iso: string): string {
 }
 
 export default function NotificationsPage() {
-  const [notifications, setNotifications] = useState<Notification[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const ap = getLessonProgress();
-    const wp = getWordLessonProgress();
+  const progress = useLocalProgress();
+  const loading = progress === null;
+  const notifications = useMemo(() => {
+    if (!progress) return [];
+    const ap = progress.alphabet;
+    const wp = progress.words;
     const items: Notification[] = [];
 
     // Alphabet sub-lesson completions
@@ -153,19 +152,16 @@ export default function NotificationsPage() {
 
     // Sort newest first
     items.sort((a, b) => b.timestamp - a.timestamp);
-    setNotifications(items);
-    setLoading(false);
-  }, []);
+    return items;
+  }, [progress]);
 
   return (
     <div className="min-h-screen bg-linear-to-b from-gray-50 to-white animate-fade-in">
       <header className="px-5 pt-6 pb-4">
         <div className="flex items-center gap-3 mb-1 animate-slide-up">
-          <Link href="/learner/profile">
-            <button className="w-10 h-10 rounded-full bg-white shadow-sm border border-gray-100 flex items-center justify-center hover:bg-gray-50 transition-colors">
+          <Link href="/learner/profile" className="w-10 h-10 rounded-full bg-white shadow-sm border border-gray-100 flex items-center justify-center hover:bg-gray-50 transition-colors">
               <ChevronLeft size={20} className="text-gray-600" />
-            </button>
-          </Link>
+            </Link>
           <h1 className="text-2xl font-bold text-gray-900">Notifications</h1>
         </div>
         <p className="text-sm text-gray-500 ml-13">Your learning progress and achievements</p>
@@ -186,11 +182,9 @@ export default function NotificationsPage() {
             <p className="text-sm text-gray-400 max-w-xs">
               Start a lesson to see your progress milestones and achievements here.
             </p>
-            <Link href="/learner/learn">
-              <button className="mt-6 py-3 px-6 bg-green-500 text-white font-semibold rounded-xl hover:bg-green-600 transition-colors">
+            <Link href="/learner/learn" className="mt-6 py-3 px-6 bg-green-500 text-white font-semibold rounded-xl hover:bg-green-600 transition-colors">
                 Start Learning
-              </button>
-            </Link>
+              </Link>
           </div>
         ) : (
           <div className="space-y-3 animate-slide-up">

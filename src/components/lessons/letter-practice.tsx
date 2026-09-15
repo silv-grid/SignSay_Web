@@ -27,6 +27,7 @@ interface LetterPracticeProps {
   videoRef: RefObject<HTMLVideoElement | null>;
   canvasRef: RefObject<HTMLCanvasElement | null>;
   cameraState: CameraState;
+  analysisError?: string | null;
   phase: RecordingPhase;
   countdown: number;
   recordingTime: number;
@@ -46,6 +47,7 @@ export function LetterPractice({
   videoRef,
   canvasRef,
   cameraState,
+  analysisError,
   phase,
   countdown,
   recordingTime,
@@ -62,6 +64,7 @@ export function LetterPractice({
     return (
       <div className="min-h-screen bg-gray-900 flex flex-col items-center justify-center px-6">
         <canvas ref={canvasRef} className="hidden" />
+        <button onClick={onExit} className="mb-8 min-h-11 text-sm text-white underline">Back to lesson</button>
         <div className="text-center">
           <div className="w-24 h-24 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 mx-auto mb-6 flex items-center justify-center shadow-2xl">
             <span className="text-4xl font-bold text-white">{letter}</span>
@@ -88,9 +91,11 @@ export function LetterPractice({
     <div className="min-h-screen bg-gray-900 flex flex-col">
       <canvas ref={canvasRef} className="hidden" />
 
+      {analysisError && <p role="alert" className="mx-4 mt-4 rounded-lg border border-amber-400 bg-amber-950 p-4 text-sm text-amber-100">{analysisError}</p>}
       {/* Header */}
       <header className="px-4 pt-4 pb-2 flex items-center justify-between z-20 relative">
         <button
+          aria-label="Exit practice"
           onClick={onExit}
           className="w-10 h-10 rounded-full bg-white/10 backdrop-blur-sm flex items-center justify-center hover:bg-white/20 transition-colors"
         >
@@ -187,7 +192,7 @@ export function LetterPractice({
           {phase === "countdown" && (
             <div className="absolute inset-0 flex items-center justify-center bg-black/70">
               <div className="text-center">
-                <div className="w-28 h-28 rounded-full bg-gradient-to-br from-green-400 to-green-600 flex items-center justify-center shadow-2xl animate-bounce mx-auto">
+                <div className="w-28 h-28 rounded-full bg-gradient-to-br from-green-400 to-green-600 flex items-center justify-center shadow-2xl mx-auto">
                   <span className="text-6xl font-bold text-white">{countdown}</span>
                 </div>
                 <p className="text-white mt-4 font-medium">Get ready!</p>
@@ -259,6 +264,7 @@ export function LetterPractice({
           <div className="flex items-center justify-center gap-6">
             {phase === "setup" && (
               <button
+                aria-label="Start recording"
                 onClick={onStartRecording}
                 disabled={!cameraState.isReady}
                 className="w-20 h-20 rounded-full bg-gradient-to-br from-red-500 to-red-600 flex items-center justify-center shadow-xl hover:scale-105 disabled:opacity-50 disabled:hover:scale-100 transition-transform"
@@ -269,6 +275,7 @@ export function LetterPractice({
 
             {phase === "recording" && (
               <button
+                aria-label="Stop recording"
                 onClick={onStopRecording}
                 className="w-20 h-20 rounded-full bg-white flex items-center justify-center shadow-xl hover:scale-105 transition-transform"
               >
@@ -288,7 +295,8 @@ export function LetterPractice({
                   <span className="w-2.5 h-2.5 rounded-full bg-blue-400 animate-pulse" />
                 </div>
                 <button
-                  onClick={onStopRecording}
+                  aria-label="Stop recording"
+                onClick={onStopRecording}
                   className="text-white/30 text-xs hover:text-white/60 transition-colors underline underline-offset-2"
                 >
                   Stop &amp; submit now

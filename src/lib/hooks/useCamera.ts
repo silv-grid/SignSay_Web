@@ -15,7 +15,7 @@ export interface UseCameraReturn {
   state: CameraState;
   startCamera: () => Promise<void>;
   stopCamera: () => void;
-  startRecording: () => void;
+  startRecording: () => boolean;
   stopRecording: () => Promise<Blob | null>;
   captureFrame: () => string | null;
   recordedChunks: Blob[];
@@ -38,6 +38,9 @@ export function useCamera(): UseCameraReturn {
   const recordedChunksRef = useRef<Blob[]>([]);
   const streamRef = useRef<MediaStream | null>(null);
   const isStartingRef = useRef(false);
+  const generationRef = useRef(0);
+  const mountedRef = useRef(true);
+  const cancelReadyRef = useRef<(() => void) | null>(null);
 
   const [state, setState] = useState<CameraState>({
     isReady: false,
@@ -51,7 +54,8 @@ export function useCamera(): UseCameraReturn {
     // Prevent multiple simultaneous startCamera calls
     if (isStartingRef.current) return;
     isStartingRef.current = true;
-
+    const generation = ++generationRef.current;
+    let acquired: MediaStream | null = null;
     try {
       setState((prev) => ({ ...prev, error: null }));
 
@@ -71,50 +75,38 @@ export function useCamera(): UseCameraReturn {
         audio: false,
       });
 
+      acquired = stream;
+      if (!mountedRef.current || generation !== generationRef.current) {
+        stream.getTracks().forEach(track => track.stop());
+        return;
+      }
       streamRef.current = stream;
 
       // Set the stream to the video element
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
 
-        // Wait for video to be ready before playing
+        const video = videoRef.current;
         await new Promise<void>((resolve, reject) => {
-          const video = videoRef.current!;
-
-          const handleCanPlay = () => {
-            video.removeEventListener("canplay", handleCanPlay);
-            video.removeEventListener("error", handleError);
-            resolve();
+          const cleanup = () => {
+            clearTimeout(timer);
+            video.removeEventListener("canplay", ready);
+            video.removeEventListener("error", failed);
+            cancelReadyRef.current = null;
           };
-
-          const handleError = () => {
-            video.removeEventListener("canplay", handleCanPlay);
-            video.removeEventListener("error", handleError);
-            reject(new Error("Video failed to load"));
-          };
-
-          // If video is already ready, resolve immediately
-          if (video.readyState >= 3) {
-            resolve();
-          } else {
-            video.addEventListener("canplay", handleCanPlay);
-            video.addEventListener("error", handleError);
-          }
+          const ready = () => { cleanup(); resolve(); };
+          const failed = () => { cleanup(); reject(new Error("The camera preview could not start. Retry camera access.")); };
+          cancelReadyRef.current = failed;
+          const timer = setTimeout(failed, 10000);
+          if (video.readyState >= 2) ready();
+          else { video.addEventListener("canplay", ready); video.addEventListener("error", failed); }
         });
-
-        // Play with proper error handling for interrupted play requests
-        try {
-          await videoRef.current.play();
-        } catch (playError) {
-          // Ignore "play() was interrupted" errors - video will autoplay anyway
-          if (
-            playError instanceof Error &&
-            !playError.message.includes("interrupted")
-          ) {
-            throw playError;
-          }
-        }
+        if (!mountedRef.current || generation !== generationRef.current) return;
+        await video.play();
+      } else {
+        throw new Error("The camera preview is not available. Please retry.");
       }
+      if (!mountedRef.current || generation !== generationRef.current) return;
 
       setState({
         isReady: true,
@@ -123,22 +115,26 @@ export function useCamera(): UseCameraReturn {
         stream,
       });
     } catch (error) {
-      console.error("Camera error:", error);
-      setState((prev) => ({
-        ...prev,
-        isReady: false,
-        error:
-          error instanceof Error
-            ? error.message
-            : "Failed to access camera. Please allow camera permissions.",
-      }));
+      acquired?.getTracks().forEach(track => track.stop());
+      if (!mountedRef.current || generation !== generationRef.current) return;
+      streamRef.current = null;
+      const message = error instanceof DOMException && error.name === "NotAllowedError"
+        ? "Camera permission was denied. Allow it in your browser and retry."
+        : error instanceof DOMException && error.name === "NotFoundError"
+          ? "No camera was found. Connect a camera and retry."
+          : error instanceof Error ? error.message : "The camera could not start. Please retry.";
+      setState({ isReady: false, isRecording: false, stream: null, error: message });
     } finally {
-      isStartingRef.current = false;
+      if (generation === generationRef.current) isStartingRef.current = false;
     }
   }, []);
 
   // Stop the camera
   const stopCamera = useCallback(() => {
+    generationRef.current++;
+    isStartingRef.current = false;
+    cancelReadyRef.current?.();
+    if (mediaRecorderRef.current?.state === "recording") mediaRecorderRef.current.stop();
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((track) => track.stop());
       streamRef.current = null;
@@ -155,44 +151,38 @@ export function useCamera(): UseCameraReturn {
   }, []);
 
   // Start recording
-  const startRecording = useCallback(() => {
-    if (!streamRef.current) return;
-
-    if (mediaRecorderRef.current?.state === "recording") {
-      mediaRecorderRef.current.stop();
+  const startRecording = useCallback((): boolean => {
+    if (!streamRef.current) return false;
+    try {
+      if (typeof MediaRecorder === "undefined") throw new Error("Video recording is unavailable in this browser. Try a browser with MediaRecorder support.");
+      if (mediaRecorderRef.current?.state === "recording") mediaRecorderRef.current.stop();
+      const chunks: Blob[] = [];
+      recordedChunksRef.current = chunks;
+      const mimeType = getSupportedMimeType();
+      const mediaRecorder = new MediaRecorder(streamRef.current, mimeType ? { mimeType } : undefined);
+      mediaRecorder.ondataavailable = event => { if (event.data.size > 0) chunks.push(event.data); };
+      mediaRecorderRef.current = mediaRecorder;
+      mediaRecorder.start(100);
+      setState(prev => ({ ...prev, isRecording: true, error: null }));
+      return true;
+    } catch (error) {
+      setState(prev => ({...prev, isRecording:false, error:error instanceof Error ? error.message : "Recording could not start. Please retry."}));
+      return false;
     }
-
-    recordedChunksRef.current = [];
-
-    const mimeType = getSupportedMimeType();
-    const mediaRecorder = new MediaRecorder(
-      streamRef.current,
-      mimeType ? { mimeType } : undefined,
-    );
-
-    mediaRecorder.ondataavailable = (event) => {
-      if (event.data.size > 0) {
-        recordedChunksRef.current.push(event.data);
-      }
-    };
-
-    mediaRecorderRef.current = mediaRecorder;
-    mediaRecorder.start(100); // Capture in 100ms chunks
-
-    setState((prev) => ({ ...prev, isRecording: true }));
-  }, [state.stream]);
+  }, []);
 
   // Stop recording and return the blob
   const stopRecording = useCallback(async (): Promise<Blob | null> => {
     const mediaRecorder = mediaRecorderRef.current;
+    const chunks = recordedChunksRef.current;
 
     const buildBlob = () => {
-      if (!recordedChunksRef.current.length) return null;
+      if (!chunks.length) return null;
       const mimeType =
         mediaRecorder?.mimeType && mediaRecorder.mimeType.length > 0
           ? mediaRecorder.mimeType
           : "video/webm";
-      return new Blob(recordedChunksRef.current, { type: mimeType });
+      return new Blob(chunks, { type: mimeType });
     };
 
     if (!mediaRecorder || mediaRecorder.state === "inactive") {
@@ -200,9 +190,14 @@ export function useCamera(): UseCameraReturn {
     }
 
     return new Promise((resolve) => {
+      const timeout = setTimeout(() => {
+        if (mountedRef.current) setState(prev => ({ ...prev, isRecording: false, error: "Recording did not finish. Please retry." }));
+        resolve(null);
+      }, 5000);
       mediaRecorder.onstop = () => {
+        clearTimeout(timeout);
         const blob = buildBlob();
-        setState((prev) => ({ ...prev, isRecording: false }));
+        if (mountedRef.current) setState((prev) => ({ ...prev, isRecording: false }));
         resolve(blob);
       };
 
@@ -221,7 +216,7 @@ export function useCamera(): UseCameraReturn {
     const video = videoRef.current;
     const canvas = canvasRef.current;
 
-    if (!video || !canvas || !state.isReady) return null;
+    if (!video || !canvas || !state.isReady || video.readyState < 2 || !video.videoWidth || !video.videoHeight) return null;
 
     const context = canvas.getContext("2d");
     if (!context) return null;
@@ -239,7 +234,15 @@ export function useCamera(): UseCameraReturn {
 
   // Cleanup on unmount
   useEffect(() => {
+    mountedRef.current = true;
     return () => {
+      mountedRef.current = false;
+      // Invalidate the latest pending permission request, not a captured render value.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      generationRef.current++;
+      isStartingRef.current = false;
+      cancelReadyRef.current?.();
+      if (mediaRecorderRef.current?.state === "recording") mediaRecorderRef.current.stop();
       if (streamRef.current) {
         streamRef.current.getTracks().forEach((track) => track.stop());
       }
