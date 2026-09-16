@@ -14,6 +14,8 @@ The original default model is `https://serverless.roboflow.com/in-the-wild-fsl-a
 
 Set `SIGNSAY_ENGINE_URL` to a compatible engine base URL. This repository does not contain the model weights or engine. HTTPS is required except for a local loopback URL such as `http://127.0.0.1:8000`.
 
+The companion SignSay_AI repository supplies the original 105-class word model and a local CPU service. If that service requires `SIGNSAY_API_TOKEN`, set the same value here as server-only `SIGNSAY_ENGINE_TOKEN`. Only the sequence and hand-detection adapters forward this bearer token; the alphabet provider does not receive it. The model remains a research prototype: a locally reviewed HELLO clip was predicted as EIGHT, so running the service is not evidence of recognition accuracy.
+
 The engine must implement:
 
 - `POST /predict`, with `{ "frames": ["data:image/jpeg;base64,..."], "expectedSign": "HELLO", "sessionId": "generated-id" }`, returning `{ "success": true, "label": "HELLO", "confidence": 0.9 }`.

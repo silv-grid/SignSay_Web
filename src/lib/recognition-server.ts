@@ -27,10 +27,12 @@ export async function boundedJson(request: Request, limit = 8 * 1024 * 1024) {
     return body;
   } catch { throw new RecognitionError("The practice request is not valid JSON."); }
 }
-export async function upstreamJson(url: URL, body: string, contentType: string, request: Request) {
+export async function upstreamJson(url: URL, body: string, contentType: string, request: Request, bearerToken?: string) {
   let response: Response;
   try {
-    response = await fetch(url, {method:"POST",headers:{"Content-Type":contentType},body,cache:"no-store",signal:AbortSignal.any([request.signal,AbortSignal.timeout(20000)])});
+    const headers: Record<string,string> = {"Content-Type":contentType};
+    if (bearerToken?.trim()) headers.Authorization = `Bearer ${bearerToken.trim()}`;
+    response = await fetch(url, {method:"POST",headers,body,cache:"no-store",signal:AbortSignal.any([request.signal,AbortSignal.timeout(20000)])});
   } catch { throw new RecognitionError("Recognition could not be reached. Your attempt was not assessed; try again later.", 503); }
   if (!response.ok) throw new RecognitionError("Recognition is unavailable. Your attempt was not assessed; try again later.", 503);
   const reader = response.body?.getReader();

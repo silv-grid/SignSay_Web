@@ -2,6 +2,8 @@
 
 ## Scope and verified behavior
 
+Companion-engine follow-up: server-only `SIGNSAY_ENGINE_TOKEN` is forwarded only by the word-sequence and hand-detection routes. Lint, generated route types/TypeScript, seven existing tests and the production build passed after this change. The companion's real authenticated model requests were exercised separately. Automatic approval review blocked launching this web app with the local test connection (only "blocked by policy" was returned), so the live end-to-end web/engine connection remains unverified. No attempt was made to bypass that launch block.
+
 The working product is the local learner application. The original mentor/organization concepts remain labelled sample previews with unavailable actions disabled. No authentication, hosted database, messaging or video-call service has been invented.
 
 Fresh `npm ci`, the TypeScript route/type check, ESLint, seven automated test groups and the production build pass on Windows with Node 24.20.0. npm audit reports zero vulnerabilities. All locally referenced lesson media exist with exact filename case. Fonts are bundled locally.
