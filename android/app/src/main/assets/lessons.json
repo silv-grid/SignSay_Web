@@ -1,0 +1,1322 @@
+[
+  {
+    "id": "letter-A",
+    "label": "A",
+    "title": "Letter A",
+    "description": "Form a closed fist with your thumb resting alongside your index finger.",
+    "category": "Alphabet",
+    "recognition": false,
+    "video": "",
+    "image": "letters/a.jpg"
+  },
+  {
+    "id": "letter-E",
+    "label": "E",
+    "title": "Letter E",
+    "description": "Bend all fingers at the top knuckles so fingertips curl into the palm.",
+    "category": "Alphabet",
+    "recognition": false,
+    "video": "",
+    "image": "letters/e.JPG"
+  },
+  {
+    "id": "letter-S",
+    "label": "S",
+    "title": "Letter S",
+    "description": "Make a fist with your thumb folded over the bent fingers.",
+    "category": "Alphabet",
+    "recognition": false,
+    "video": "",
+    "image": "letters/s.jpg"
+  },
+  {
+    "id": "letter-M",
+    "label": "M",
+    "title": "Letter M",
+    "description": "Fold your index, middle, and ring fingers down over your thumb.",
+    "category": "Alphabet",
+    "recognition": false,
+    "video": "",
+    "image": "letters/m.jpg"
+  },
+  {
+    "id": "letter-N",
+    "label": "N",
+    "title": "Letter N",
+    "description": "Fold your index and middle fingers down over your thumb.",
+    "category": "Alphabet",
+    "recognition": false,
+    "video": "",
+    "image": "letters/n.JPG"
+  },
+  {
+    "id": "letter-B",
+    "label": "B",
+    "title": "Letter B",
+    "description": "Hold all four fingers straight up together with thumb tucked in.",
+    "category": "Alphabet",
+    "recognition": false,
+    "video": "",
+    "image": "letters/b.JPG"
+  },
+  {
+    "id": "letter-C",
+    "label": "C",
+    "title": "Letter C",
+    "description": "Curve your hand into a C shape with fingers and thumb forming a partial circle.",
+    "category": "Alphabet",
+    "recognition": false,
+    "video": "",
+    "image": "letters/c.jpg"
+  },
+  {
+    "id": "letter-F",
+    "label": "F",
+    "title": "Letter F",
+    "description": "Touch your index finger to your thumb making an OK circle; other three fingers point up.",
+    "category": "Alphabet",
+    "recognition": false,
+    "video": "",
+    "image": "letters/f.jpg"
+  },
+  {
+    "id": "letter-O",
+    "label": "O",
+    "title": "Letter O",
+    "description": "Round all fingers to meet the thumb, forming a complete O circle.",
+    "category": "Alphabet",
+    "recognition": false,
+    "video": "",
+    "image": "letters/o.jpg"
+  },
+  {
+    "id": "letter-W",
+    "label": "W",
+    "title": "Letter W",
+    "description": "Extend and spread your index, middle, and ring fingers upward.",
+    "category": "Alphabet",
+    "recognition": false,
+    "video": "",
+    "image": "letters/w.jpg"
+  },
+  {
+    "id": "letter-D",
+    "label": "D",
+    "title": "Letter D",
+    "description": "Point your index finger upward while other fingers and thumb form a circle below it.",
+    "category": "Alphabet",
+    "recognition": false,
+    "video": "",
+    "image": "letters/d.jpg"
+  },
+  {
+    "id": "letter-G",
+    "label": "G",
+    "title": "Letter G",
+    "description": "Extend your index finger and thumb horizontally, pointing to the side.",
+    "category": "Alphabet",
+    "recognition": false,
+    "video": "",
+    "image": "letters/g.jpg"
+  },
+  {
+    "id": "letter-L",
+    "label": "L",
+    "title": "Letter L",
+    "description": "Point your index finger up and extend your thumb out — forming an L shape.",
+    "category": "Alphabet",
+    "recognition": false,
+    "video": "",
+    "image": "letters/l.jpg"
+  },
+  {
+    "id": "letter-X",
+    "label": "X",
+    "title": "Letter X",
+    "description": "Bend your index finger into a hook shape, other fingers curled in.",
+    "category": "Alphabet",
+    "recognition": false,
+    "video": "",
+    "image": "letters/x.jpg"
+  },
+  {
+    "id": "letter-Z",
+    "label": "Z",
+    "title": "Letter Z",
+    "description": "Extend your index finger and trace the letter Z in the air.",
+    "category": "Alphabet",
+    "recognition": false,
+    "video": "",
+    "image": "letters/z.jpg"
+  },
+  {
+    "id": "letter-H",
+    "label": "H",
+    "title": "Letter H",
+    "description": "Extend your index and middle fingers together horizontally to the side.",
+    "category": "Alphabet",
+    "recognition": false,
+    "video": "",
+    "image": "letters/h.jpg"
+  },
+  {
+    "id": "letter-K",
+    "label": "K",
+    "title": "Letter K",
+    "description": "Extend index and middle fingers up with thumb between them in a scissors-like shape.",
+    "category": "Alphabet",
+    "recognition": false,
+    "video": "",
+    "image": "letters/k.jpg"
+  },
+  {
+    "id": "letter-R",
+    "label": "R",
+    "title": "Letter R",
+    "description": "Cross your index finger over your middle finger, both pointing upward.",
+    "category": "Alphabet",
+    "recognition": false,
+    "video": "",
+    "image": "letters/r.jpg"
+  },
+  {
+    "id": "letter-U",
+    "label": "U",
+    "title": "Letter U",
+    "description": "Hold your index and middle fingers together pointing straight up.",
+    "category": "Alphabet",
+    "recognition": false,
+    "video": "",
+    "image": "letters/u.jpg"
+  },
+  {
+    "id": "letter-V",
+    "label": "V",
+    "title": "Letter V",
+    "description": "Extend your index and middle fingers apart in a V or peace sign shape.",
+    "category": "Alphabet",
+    "recognition": false,
+    "video": "",
+    "image": "letters/v.jpg"
+  },
+  {
+    "id": "letter-I",
+    "label": "I",
+    "title": "Letter I",
+    "description": "Extend only your pinky finger upward; other fingers curl into a fist.",
+    "category": "Alphabet",
+    "recognition": false,
+    "video": "",
+    "image": "letters/i.jpg"
+  },
+  {
+    "id": "letter-J",
+    "label": "J",
+    "title": "Letter J",
+    "description": "Extend your pinky like I, then trace a J shape downward and curve.",
+    "category": "Alphabet",
+    "recognition": false,
+    "video": "",
+    "image": "letters/j.JPG"
+  },
+  {
+    "id": "letter-P",
+    "label": "P",
+    "title": "Letter P",
+    "description": "Like K but rotate your wrist so the hand points downward.",
+    "category": "Alphabet",
+    "recognition": false,
+    "video": "",
+    "image": "letters/p.jpg"
+  },
+  {
+    "id": "letter-Q",
+    "label": "Q",
+    "title": "Letter Q",
+    "description": "Like G but point your index finger and thumb downward.",
+    "category": "Alphabet",
+    "recognition": false,
+    "video": "",
+    "image": "letters/q.jpg"
+  },
+  {
+    "id": "letter-Y",
+    "label": "Y",
+    "title": "Letter Y",
+    "description": "Extend your thumb and pinky finger out while curling the other fingers in.",
+    "category": "Alphabet",
+    "recognition": false,
+    "video": "",
+    "image": "letters/y.jpg"
+  },
+  {
+    "id": "letter-T",
+    "label": "T",
+    "title": "Letter T",
+    "description": "Make a fist with your thumb tucked between your index and middle fingers.",
+    "category": "Alphabet",
+    "recognition": false,
+    "video": "",
+    "image": "letters/t.jpg"
+  },
+  {
+    "id": "letter-NG",
+    "label": "NG",
+    "title": "Ng (Filipino)",
+    "description": "A Filipino-specific sign for the Ng digraph. Study the hand shape carefully and practice the position.",
+    "category": "Alphabet",
+    "recognition": false,
+    "video": "",
+    "image": "letters/enye.jpg"
+  },
+  {
+    "id": "word-GOOD MORNING",
+    "label": "GOOD MORNING",
+    "title": "Good Morning",
+    "description": "Combine a greeting wave with a rising sun motion, moving your open hand upward from waist to chest level.",
+    "category": "Greetings",
+    "recognition": true,
+    "video": "clips/0/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-GOOD AFTERNOON",
+    "label": "GOOD AFTERNOON",
+    "title": "Good Afternoon",
+    "description": "Sign 'good' then sweep your flat hand outward at mid-body level to indicate the middle of the day.",
+    "category": "Greetings",
+    "recognition": true,
+    "video": "clips/1/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-GOOD EVENING",
+    "label": "GOOD EVENING",
+    "title": "Good Evening",
+    "description": "Sign 'good' then lower your curved hand downward, mimicking the setting sun.",
+    "category": "Greetings",
+    "recognition": true,
+    "video": "clips/2/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-HELLO",
+    "label": "HELLO",
+    "title": "Hello",
+    "description": "Place your flat hand at your forehead and extend it outward in a salute-like wave.",
+    "category": "Greetings",
+    "recognition": true,
+    "video": "clips/3/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-HOW ARE YOU",
+    "label": "HOW ARE YOU",
+    "title": "How Are You",
+    "description": "Point toward the other person then perform a questioning expression with both palms facing up.",
+    "category": "Greetings",
+    "recognition": true,
+    "video": "clips/4/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-IM FINE",
+    "label": "IM FINE",
+    "title": "I'm Fine",
+    "description": "Touch your chest with your fingertips then extend your hand outward with a thumbs-up motion.",
+    "category": "Greetings",
+    "recognition": true,
+    "video": "clips/5/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-NICE TO MEET YOU",
+    "label": "NICE TO MEET YOU",
+    "title": "Nice to Meet You",
+    "description": "Clasp both hands together in front of your chest, nodding slightly as you sign.",
+    "category": "Greetings",
+    "recognition": true,
+    "video": "clips/6/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-THANK YOU",
+    "label": "THANK YOU",
+    "title": "Thank You",
+    "description": "Touch your chin or lips with the fingertips of a flat hand, then extend your hand outward toward the person.",
+    "category": "Greetings",
+    "recognition": true,
+    "video": "clips/7/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-YOURE WELCOME",
+    "label": "YOURE WELCOME",
+    "title": "You're Welcome",
+    "description": "Sweep your open hand forward from your chest in a generous, welcoming gesture.",
+    "category": "Greetings",
+    "recognition": true,
+    "video": "clips/8/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-SEE YOU TOMORROW",
+    "label": "SEE YOU TOMORROW",
+    "title": "See You Tomorrow",
+    "description": "Point to your eyes, then toward the other person, then make the 'tomorrow' sign with your thumb arcing forward.",
+    "category": "Greetings",
+    "recognition": true,
+    "video": "clips/9/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-UNDERSTAND",
+    "label": "UNDERSTAND",
+    "title": "Understand",
+    "description": "Flick your index finger upward from a closed fist near your temple to indicate a thought clicking into place.",
+    "category": "Survival Signs",
+    "recognition": true,
+    "video": "clips/10/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-DON'T UNDERSTAND",
+    "label": "DON'T UNDERSTAND",
+    "title": "Don't Understand",
+    "description": "Sign 'understand' then shake your head and wave your hand in a dismissive 'no' motion.",
+    "category": "Survival Signs",
+    "recognition": true,
+    "video": "clips/11/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-KNOW",
+    "label": "KNOW",
+    "title": "Know",
+    "description": "Tap your temple with your fingertips to indicate knowledge stored in the mind.",
+    "category": "Survival Signs",
+    "recognition": true,
+    "video": "clips/12/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-DON'T KNOW",
+    "label": "DON'T KNOW",
+    "title": "Don't Know",
+    "description": "Tap your temple, then sweep your hand outward while shrugging your shoulders.",
+    "category": "Survival Signs",
+    "recognition": true,
+    "video": "clips/13/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-NO",
+    "label": "NO",
+    "title": "No",
+    "description": "Extend your index and middle fingers, then snap them shut against your thumb in a quick motion.",
+    "category": "Survival Signs",
+    "recognition": true,
+    "video": "clips/14/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-YES",
+    "label": "YES",
+    "title": "Yes",
+    "description": "Form a fist and nod it up and down, mimicking a head nodding.",
+    "category": "Survival Signs",
+    "recognition": true,
+    "video": "clips/15/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-WRONG",
+    "label": "WRONG",
+    "title": "Wrong",
+    "description": "Make a Y-handshape and tap it against your chin while tilting your head.",
+    "category": "Survival Signs",
+    "recognition": true,
+    "video": "clips/16/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-CORRECT",
+    "label": "CORRECT",
+    "title": "Correct",
+    "description": "Stack both index fingers on top of each other to show alignment and correctness.",
+    "category": "Survival Signs",
+    "recognition": true,
+    "video": "clips/17/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-SLOW",
+    "label": "SLOW",
+    "title": "Slow",
+    "description": "Drag your dominant hand slowly up the back of your non-dominant hand from fingertips to wrist.",
+    "category": "Survival Signs",
+    "recognition": true,
+    "video": "clips/18/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-FAST",
+    "label": "FAST",
+    "title": "Fast",
+    "description": "Snap your index finger forward quickly from an L-shape, indicating speed.",
+    "category": "Survival Signs",
+    "recognition": true,
+    "video": "clips/19/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-ONE",
+    "label": "ONE",
+    "title": "One",
+    "description": "Hold up your index finger with the other fingers closed into a fist.",
+    "category": "Numbers",
+    "recognition": true,
+    "video": "clips/20/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-TWO",
+    "label": "TWO",
+    "title": "Two",
+    "description": "Hold up your index and middle fingers with the other fingers closed.",
+    "category": "Numbers",
+    "recognition": true,
+    "video": "clips/21/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-THREE",
+    "label": "THREE",
+    "title": "Three",
+    "description": "Hold up your thumb, index, and middle fingers with the other fingers closed.",
+    "category": "Numbers",
+    "recognition": true,
+    "video": "clips/22/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-FOUR",
+    "label": "FOUR",
+    "title": "Four",
+    "description": "Hold up all four fingers extended with the thumb folded across the palm.",
+    "category": "Numbers",
+    "recognition": true,
+    "video": "clips/23/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-FIVE",
+    "label": "FIVE",
+    "title": "Five",
+    "description": "Open your hand fully with all five fingers spread apart.",
+    "category": "Numbers",
+    "recognition": true,
+    "video": "clips/24/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-SIX",
+    "label": "SIX",
+    "title": "Six",
+    "description": "Touch your thumb to your pinky finger while keeping the other three fingers extended.",
+    "category": "Numbers",
+    "recognition": true,
+    "video": "clips/25/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-SEVEN",
+    "label": "SEVEN",
+    "title": "Seven",
+    "description": "Touch your thumb to your ring finger while keeping the other three fingers extended.",
+    "category": "Numbers",
+    "recognition": true,
+    "video": "clips/26/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-EIGHT",
+    "label": "EIGHT",
+    "title": "Eight",
+    "description": "Touch your thumb to your middle finger while keeping the other three fingers extended.",
+    "category": "Numbers",
+    "recognition": true,
+    "video": "clips/27/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-NINE ",
+    "label": "NINE",
+    "title": "Nine",
+    "description": "Touch your thumb to your index finger while keeping the other three fingers extended.",
+    "category": "Numbers",
+    "recognition": true,
+    "video": "clips/28/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-TEN",
+    "label": "TEN",
+    "title": "Ten",
+    "description": "Hold up both fists with thumbs extended, or shake a thumbs-up hand side to side.",
+    "category": "Numbers",
+    "recognition": true,
+    "video": "clips/29/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-JANUARY",
+    "label": "JANUARY",
+    "title": "January",
+    "description": "Fingerspell J-A-N or use the month sign with your dominant hand showing a specific motion.",
+    "category": "Calendar & Days",
+    "recognition": true,
+    "video": "clips/30/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-FEBRUARY",
+    "label": "FEBRUARY",
+    "title": "February",
+    "description": "Fingerspell F-E-B or perform the month sign associated with February.",
+    "category": "Calendar & Days",
+    "recognition": true,
+    "video": "clips/31/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-MARCH",
+    "label": "MARCH",
+    "title": "March",
+    "description": "Fingerspell M-A-R or perform the marching movement associated with this month.",
+    "category": "Calendar & Days",
+    "recognition": true,
+    "video": "clips/32/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-APRIL",
+    "label": "APRIL",
+    "title": "April",
+    "description": "Fingerspell A-P-R or use the abbreviated month handshape.",
+    "category": "Calendar & Days",
+    "recognition": true,
+    "video": "clips/33/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-MAY",
+    "label": "MAY",
+    "title": "May",
+    "description": "Fingerspell M-A-Y using a fluid three-letter motion.",
+    "category": "Calendar & Days",
+    "recognition": true,
+    "video": "clips/34/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-JUNE",
+    "label": "JUNE",
+    "title": "June",
+    "description": "Fingerspell J-U-N-E with a smooth continuous motion.",
+    "category": "Calendar & Days",
+    "recognition": true,
+    "video": "clips/35/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-JULY",
+    "label": "JULY",
+    "title": "July",
+    "description": "Fingerspell J-U-L-Y starting with the J-hook motion.",
+    "category": "Calendar & Days",
+    "recognition": true,
+    "video": "clips/36/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-AUGUST",
+    "label": "AUGUST",
+    "title": "August",
+    "description": "Fingerspell A-U-G or use the abbreviated handshape for this month.",
+    "category": "Calendar & Days",
+    "recognition": true,
+    "video": "clips/37/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-SEPTEMBER",
+    "label": "SEPTEMBER",
+    "title": "September",
+    "description": "Fingerspell S-E-P or use the abbreviated month sign.",
+    "category": "Calendar & Days",
+    "recognition": true,
+    "video": "clips/38/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-OCTOBER",
+    "label": "OCTOBER",
+    "title": "October",
+    "description": "Fingerspell O-C-T or use the abbreviated handshape.",
+    "category": "Calendar & Days",
+    "recognition": true,
+    "video": "clips/39/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-NOVEMBER",
+    "label": "NOVEMBER",
+    "title": "November",
+    "description": "Fingerspell N-O-V or use the abbreviated month sign.",
+    "category": "Calendar & Days",
+    "recognition": true,
+    "video": "clips/40/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-DECEMBER",
+    "label": "DECEMBER",
+    "title": "December",
+    "description": "Fingerspell D-E-C or use the abbreviated handshape for this month.",
+    "category": "Calendar & Days",
+    "recognition": true,
+    "video": "clips/41/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-MONDAY",
+    "label": "MONDAY",
+    "title": "Monday",
+    "description": "Form an M-handshape and move it in a small circle in front of your body.",
+    "category": "Calendar & Days",
+    "recognition": true,
+    "video": "clips/42/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-TUESDAY",
+    "label": "TUESDAY",
+    "title": "Tuesday",
+    "description": "Form a T-handshape and move it in a small circle in front of your body.",
+    "category": "Calendar & Days",
+    "recognition": true,
+    "video": "clips/43/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-WEDNESDAY",
+    "label": "WEDNESDAY",
+    "title": "Wednesday",
+    "description": "Form a W-handshape and move it in a small circle in front of your body.",
+    "category": "Calendar & Days",
+    "recognition": true,
+    "video": "clips/44/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-THURSDAY",
+    "label": "THURSDAY",
+    "title": "Thursday",
+    "description": "Form a T-H-handshape and move it in a small circle, or use the FSL-specific day sign.",
+    "category": "Calendar & Days",
+    "recognition": true,
+    "video": "clips/45/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-FRIDAY",
+    "label": "FRIDAY",
+    "title": "Friday",
+    "description": "Form an F-handshape and move it in a small circle in front of your body.",
+    "category": "Calendar & Days",
+    "recognition": true,
+    "video": "clips/46/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-SATURDAY",
+    "label": "SATURDAY",
+    "title": "Saturday",
+    "description": "Form an S-handshape and move it in a small circle in front of your body.",
+    "category": "Calendar & Days",
+    "recognition": true,
+    "video": "clips/47/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-SUNDAY",
+    "label": "SUNDAY",
+    "title": "Sunday",
+    "description": "Hold both open hands up with palms facing outward and move them in outward arcs.",
+    "category": "Calendar & Days",
+    "recognition": true,
+    "video": "clips/48/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-TODAY",
+    "label": "TODAY",
+    "title": "Today",
+    "description": "Drop both flat hands down simultaneously to indicate the present moment.",
+    "category": "Calendar & Days",
+    "recognition": true,
+    "video": "clips/49/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-TOMORROW",
+    "label": "TOMORROW",
+    "title": "Tomorrow",
+    "description": "Place your thumb on your cheek and arc it forward to show the next day.",
+    "category": "Calendar & Days",
+    "recognition": true,
+    "video": "clips/50/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-YESTERDAY",
+    "label": "YESTERDAY",
+    "title": "Yesterday",
+    "description": "Place your thumb on your cheek and arc it backward over your shoulder.",
+    "category": "Calendar & Days",
+    "recognition": true,
+    "video": "clips/51/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-FATHER",
+    "label": "FATHER",
+    "title": "Father",
+    "description": "Place your open hand on your forehead with the thumb touching, fingers spread upward.",
+    "category": "Family & Relationships",
+    "recognition": true,
+    "video": "clips/52/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-MOTHER",
+    "label": "MOTHER",
+    "title": "Mother",
+    "description": "Place your open hand on your chin with the thumb touching, fingers spread downward.",
+    "category": "Family & Relationships",
+    "recognition": true,
+    "video": "clips/53/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-SON",
+    "label": "SON",
+    "title": "Son",
+    "description": "Sign 'boy' then bring your arms together as if cradling a baby.",
+    "category": "Family & Relationships",
+    "recognition": true,
+    "video": "clips/54/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-DAUGHTER",
+    "label": "DAUGHTER",
+    "title": "Daughter",
+    "description": "Sign 'girl' then bring your arms together as if cradling a baby.",
+    "category": "Family & Relationships",
+    "recognition": true,
+    "video": "clips/55/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-GRANDFATHER",
+    "label": "GRANDFATHER",
+    "title": "Grandfather",
+    "description": "Sign 'father' then arc your hand forward twice to indicate an older generation.",
+    "category": "Family & Relationships",
+    "recognition": true,
+    "video": "clips/56/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-GRANDMOTHER",
+    "label": "GRANDMOTHER",
+    "title": "Grandmother",
+    "description": "Sign 'mother' then arc your hand forward twice to indicate an older generation.",
+    "category": "Family & Relationships",
+    "recognition": true,
+    "video": "clips/57/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-UNCLE",
+    "label": "UNCLE",
+    "title": "Uncle",
+    "description": "Form a U-handshape near the side of your head and shake it slightly.",
+    "category": "Family & Relationships",
+    "recognition": true,
+    "video": "clips/58/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-AUNTIE",
+    "label": "AUNTIE",
+    "title": "Auntie",
+    "description": "Form an A-handshape near the side of your jaw and shake it slightly.",
+    "category": "Family & Relationships",
+    "recognition": true,
+    "video": "clips/59/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-COUSIN",
+    "label": "COUSIN",
+    "title": "Cousin",
+    "description": "Form a C-handshape near the side of your head and shake it slightly.",
+    "category": "Family & Relationships",
+    "recognition": true,
+    "video": "clips/60/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-PARENTS",
+    "label": "PARENTS",
+    "title": "Parents",
+    "description": "Touch your forehead (father) then your chin (mother) in a single fluid motion.",
+    "category": "Family & Relationships",
+    "recognition": true,
+    "video": "clips/61/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-BOY",
+    "label": "BOY",
+    "title": "Boy",
+    "description": "Grasp the brim of an imaginary cap at your forehead and bring your fingers together.",
+    "category": "Family & Relationships",
+    "recognition": true,
+    "video": "clips/62/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-GIRL",
+    "label": "GIRL",
+    "title": "Girl",
+    "description": "Trace your thumb down your cheek from your jaw to your chin.",
+    "category": "Family & Relationships",
+    "recognition": true,
+    "video": "clips/63/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-MAN",
+    "label": "MAN",
+    "title": "Man",
+    "description": "Start with the 'father' sign at the forehead then bring your hand down to your chest.",
+    "category": "Family & Relationships",
+    "recognition": true,
+    "video": "clips/64/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-WOMAN",
+    "label": "WOMAN",
+    "title": "Woman",
+    "description": "Start with the 'mother' sign at the chin then bring your hand down to your chest.",
+    "category": "Family & Relationships",
+    "recognition": true,
+    "video": "clips/65/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-DEAF",
+    "label": "DEAF",
+    "title": "Deaf",
+    "description": "Touch your index finger to your ear then to the corner of your mouth, indicating the ears and speech are closed.",
+    "category": "Family & Relationships",
+    "recognition": true,
+    "video": "clips/66/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-HARD OF HEARING",
+    "label": "HARD OF HEARING",
+    "title": "Hard of Hearing",
+    "description": "Form an H-handshape and move it slightly back and forth near your ear.",
+    "category": "Family & Relationships",
+    "recognition": true,
+    "video": "clips/67/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-WEELCHAIR PERSON",
+    "label": "WEELCHAIR PERSON",
+    "title": "Wheelchair Person",
+    "description": "Mime pushing wheelchair wheels forward with both fists in circular motions.",
+    "category": "Family & Relationships",
+    "recognition": true,
+    "video": "clips/68/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-BLIND",
+    "label": "BLIND",
+    "title": "Blind",
+    "description": "Bring two bent fingers toward your eyes as if blocking or covering them.",
+    "category": "Family & Relationships",
+    "recognition": true,
+    "video": "clips/69/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-DEAF BLIND",
+    "label": "DEAF BLIND",
+    "title": "Deaf-Blind",
+    "description": "Sign 'deaf' then 'blind' in a single connected motion.",
+    "category": "Family & Relationships",
+    "recognition": true,
+    "video": "clips/70/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-MARRIED",
+    "label": "MARRIED",
+    "title": "Married",
+    "description": "Clasp both hands together with interlocked fingers in front of your chest.",
+    "category": "Family & Relationships",
+    "recognition": true,
+    "video": "clips/71/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-BLUE",
+    "label": "BLUE",
+    "title": "Blue",
+    "description": "Form a B-handshape and shake your wrist side to side.",
+    "category": "Colors",
+    "recognition": true,
+    "video": "clips/72/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-GREEN",
+    "label": "GREEN",
+    "title": "Green",
+    "description": "Form a G-handshape and shake your wrist side to side.",
+    "category": "Colors",
+    "recognition": true,
+    "video": "clips/73/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-RED",
+    "label": "RED",
+    "title": "Red",
+    "description": "Brush your index finger downward across your lips, indicating the red color of lips.",
+    "category": "Colors",
+    "recognition": true,
+    "video": "clips/74/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-BROWN",
+    "label": "BROWN",
+    "title": "Brown",
+    "description": "Form a B-handshape and slide it down your cheek.",
+    "category": "Colors",
+    "recognition": true,
+    "video": "clips/75/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-BLACK",
+    "label": "BLACK",
+    "title": "Black",
+    "description": "Slide your index finger across your forehead from one side to the other.",
+    "category": "Colors",
+    "recognition": true,
+    "video": "clips/76/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-WHITE",
+    "label": "WHITE",
+    "title": "White",
+    "description": "Place your open hand on your chest then pull it away while bringing fingers to a point.",
+    "category": "Colors",
+    "recognition": true,
+    "video": "clips/77/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-YELLOW",
+    "label": "YELLOW",
+    "title": "Yellow",
+    "description": "Form a Y-handshape and shake your wrist side to side.",
+    "category": "Colors",
+    "recognition": true,
+    "video": "clips/78/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-ORANGE",
+    "label": "ORANGE",
+    "title": "Orange",
+    "description": "Squeeze your hand open and closed near your chin as if squeezing an orange.",
+    "category": "Colors",
+    "recognition": true,
+    "video": "clips/79/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-GRAY",
+    "label": "GRAY",
+    "title": "Gray",
+    "description": "Interlace your fingers and slide your hands back and forth through each other.",
+    "category": "Colors",
+    "recognition": true,
+    "video": "clips/80/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-PINK",
+    "label": "PINK",
+    "title": "Pink",
+    "description": "Form a P-handshape and brush it downward across your lips.",
+    "category": "Colors",
+    "recognition": true,
+    "video": "clips/81/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-VIOLET",
+    "label": "VIOLET",
+    "title": "Violet",
+    "description": "Form a V-handshape and shake your wrist side to side.",
+    "category": "Colors",
+    "recognition": true,
+    "video": "clips/82/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-LIGHT",
+    "label": "LIGHT",
+    "title": "Light",
+    "description": "Hold your fingers together pointing up then open them like a blooming flower, indicating brightness.",
+    "category": "Colors",
+    "recognition": true,
+    "video": "clips/83/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-DARK",
+    "label": "DARK",
+    "title": "Dark",
+    "description": "Cross both arms in front of your face moving them downward and outward to block light.",
+    "category": "Colors",
+    "recognition": true,
+    "video": "clips/84/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-BREAD",
+    "label": "BREAD",
+    "title": "Bread",
+    "description": "Slice your non-dominant hand with your dominant hand in a downward sawing motion.",
+    "category": "Food & Drinks",
+    "recognition": true,
+    "video": "clips/85/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-EGG",
+    "label": "EGG",
+    "title": "Egg",
+    "description": "Mime cracking an egg by bringing two H-handshapes together and breaking them apart.",
+    "category": "Food & Drinks",
+    "recognition": true,
+    "video": "clips/86/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-FISH",
+    "label": "FISH",
+    "title": "Fish",
+    "description": "Hold your flat hand horizontally and wave it side-to-side like a fish swimming.",
+    "category": "Food & Drinks",
+    "recognition": true,
+    "video": "clips/87/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-MEAT",
+    "label": "MEAT",
+    "title": "Meat",
+    "description": "Pinch the fleshy area between your thumb and index finger on your non-dominant hand.",
+    "category": "Food & Drinks",
+    "recognition": true,
+    "video": "clips/88/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-CHICKEN",
+    "label": "CHICKEN",
+    "title": "Chicken",
+    "description": "Form a beak shape with your fingers at your mouth then peck downward toward your non-dominant palm.",
+    "category": "Food & Drinks",
+    "recognition": true,
+    "video": "clips/89/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-SPAGHETTI",
+    "label": "SPAGHETTI",
+    "title": "Spaghetti",
+    "description": "Extend both pinky fingers and circle them around each other while pulling them apart.",
+    "category": "Food & Drinks",
+    "recognition": true,
+    "video": "clips/90/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-RICE",
+    "label": "RICE",
+    "title": "Rice",
+    "description": "Mime scooping rice with a spoon toward your mouth in a repeated motion.",
+    "category": "Food & Drinks",
+    "recognition": true,
+    "video": "clips/91/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-LONGANISA",
+    "label": "LONGANISA",
+    "title": "Longanisa",
+    "description": "Form a curved shape with your index finger and thumb indicating a sausage link.",
+    "category": "Food & Drinks",
+    "recognition": true,
+    "video": "clips/92/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-SHRIMP",
+    "label": "SHRIMP",
+    "title": "Shrimp",
+    "description": "Curve your index finger to mimic the curved shape of a shrimp.",
+    "category": "Food & Drinks",
+    "recognition": true,
+    "video": "clips/93/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-CRAB",
+    "label": "CRAB",
+    "title": "Crab",
+    "description": "Form claw shapes with both hands and open-close them like crab claws.",
+    "category": "Food & Drinks",
+    "recognition": true,
+    "video": "clips/94/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-HOT",
+    "label": "HOT",
+    "title": "Hot",
+    "description": "Curl your fingers in front of your mouth then twist your hand away as if removing hot food.",
+    "category": "Food & Drinks",
+    "recognition": true,
+    "video": "clips/95/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-COLD",
+    "label": "COLD",
+    "title": "Cold",
+    "description": "Pull your arms close to your body and shiver with your fists near your shoulders.",
+    "category": "Food & Drinks",
+    "recognition": true,
+    "video": "clips/96/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-JUICE",
+    "label": "JUICE",
+    "title": "Juice",
+    "description": "Form a J-handshape and mime drinking from a cup while tracing the J.",
+    "category": "Food & Drinks",
+    "recognition": true,
+    "video": "clips/97/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-MILK",
+    "label": "MILK",
+    "title": "Milk",
+    "description": "Open and close your fist repeatedly as if milking a cow.",
+    "category": "Food & Drinks",
+    "recognition": true,
+    "video": "clips/98/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-COFFEE",
+    "label": "COFFEE",
+    "title": "Coffee",
+    "description": "Stack your fists and grind them in a circular motion like a coffee grinder.",
+    "category": "Food & Drinks",
+    "recognition": true,
+    "video": "clips/99/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-TEA",
+    "label": "TEA",
+    "title": "Tea",
+    "description": "Hold your non-dominant hand as a cup and dip your dominant index-and-thumb pinch into it like a tea bag.",
+    "category": "Food & Drinks",
+    "recognition": true,
+    "video": "clips/100/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-BEER",
+    "label": "BEER",
+    "title": "Beer",
+    "description": "Form a B-handshape and slide it down the side of your mouth.",
+    "category": "Food & Drinks",
+    "recognition": true,
+    "video": "clips/101/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-WINE",
+    "label": "WINE",
+    "title": "Wine",
+    "description": "Form a W-handshape and circle it in front of your cheek.",
+    "category": "Food & Drinks",
+    "recognition": true,
+    "video": "clips/102/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-SUGAR",
+    "label": "SUGAR",
+    "title": "Sugar",
+    "description": "Brush your index and middle fingers downward across your chin twice.",
+    "category": "Food & Drinks",
+    "recognition": true,
+    "video": "clips/103/0.MOV",
+    "image": ""
+  },
+  {
+    "id": "word-NO SUGAR",
+    "label": "NO SUGAR",
+    "title": "No Sugar",
+    "description": "Sign 'sugar' then cross your forearms in a clear 'X' to negate it.",
+    "category": "Food & Drinks",
+    "recognition": true,
+    "video": "clips/104/0.MOV",
+    "image": ""
+  }
+]

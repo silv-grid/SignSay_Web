@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.SignSay" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowBackground">#101510</item>
+        <item name="android:colorAccent">#90D5AD</item>
+    </style>
+</resources>
