@@ -1,6 +1,16 @@
 # SignSay
 
-A Filipino Sign Language learning web app with alphabet lessons, everyday-word demonstrations, camera practice and a personal progress record. It runs locally in a browser. The reference library works without an account, database or AI service.
+A Filipino Sign Language learning project with a web app and a native Android companion. Browse alphabet references, watch everyday-word demonstrations and keep a personal practice record. The reference library works without an account, database or AI service.
+
+## Android app
+
+The Android app opens from its own icon and bundles all 132 reference lessons for offline study. Search the library, watch demonstrations, bookmark signs and mark your own practice. Optional camera suggestions connect to a SignSay recognition server you configure yourself.
+
+<img src="docs/images/android/learn-phone.png" width="270" alt="SignSay's native Android library with search and lesson categories"> <img src="docs/images/android/learn-phone-dark.png" width="270" alt="The same Android learning library in its dark appearance">
+
+[Open the Android guide](android/README.md) for Android Studio setup, installation and everyday use. It runs on Android 8 or newer. The browser application below has its own lesson progression; progress does not sync between the two apps.
+
+## Web app
 
 ![SignSay lesson library](docs/screenshots/guide-desktop.png)
 

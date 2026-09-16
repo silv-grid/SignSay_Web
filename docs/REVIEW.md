@@ -51,3 +51,17 @@ The existing alphabet and word flow pages remain over 1,000 lines. They retain t
 - Interrupted assessments restart the assessment; completed study attempts and the current study position are preserved. Visual-only alphabet signs are excluded from model score averages. Study overrides do not grant assessed scores.
 - The web manifest offers a standalone launch presentation where supported, but there is no service worker or full offline guarantee.
 - No application was deployed and no repository was made public.
+
+## Native Android companion — September 17, 2026
+
+The `android/` application uses Kotlin, Compose and CameraX. It bundles the same 27 alphabet references and 105 word demonstrations, with local bookmarks and a self-reported practice checklist. It does not replace the existing web assessment flow or share its local progress.
+
+Validation: debug and unsigned release APKs build with JDK 21 and Android SDK 35; Android lint passes. Three JVM tests cover catalog filtering and endpoint rules. Three Android 15 emulator tests cover searching, opening, saving and returning to a lesson; insecure remote URL rejection; and actual local MOV playback, 30-frame CameraX capture, explicit-send gating, JPEG decoding and the Python response contract. The media test uses an emulated front camera and a local MockWebServer response, not a live model or physical signer. Model suggestions never mark the lesson practiced. An initial instrumentation launch ran before the restarted emulator finished booting and installed no tests; the completed boot run passed all three.
+
+The request implementation cancels the OkHttp call when practice is disposed or the app stops, and clears queued capture frames. Release builds require HTTPS; debug loopback URLs support local development. Tokens remain in process memory, app backups are disabled, redirects are disabled and responses are bounded to 64 KiB.
+
+Current captures in `docs/images/android/` come from the installed app: phone light/dark, 1.3 system font scale, and an expanded 1600×2560 emulator window at 240 dpi. The expanded capture verifies an Android window class, not a separate physical tablet. No physical-device signing accuracy or independent learning outcome is claimed.
+
+The companion Python model was evaluated separately on the 105 bundled reference clips: 60 top-1 matches, 94 top-5 matches, with five incorrect predictions above 0.75. This is not an independent signer evaluation. See SignSay_AI's model evaluation document for methodology and hashes. MediaPipe can send usage/performance metrics to Google; its landmark processing keeps input images local.
+
+For maintainers: from `android/`, use `./gradlew.bat testDebugUnitTest lintDebug assembleDebug assembleRelease`, then `connectedDebugAndroidTest` with a fully booted device/emulator. The camera test requires a front camera; the test fixture is never included in the app. Release signing and physical-device verification remain owner-specific release steps. No signing key or APK binary is committed.
