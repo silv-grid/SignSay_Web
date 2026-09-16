@@ -8,7 +8,7 @@ export async function POST(request: Request) {
     const body = await boundedJson(request);
     const expectedSign = signName(body.expectedSign);
     const frames = frameSequence(body.frames);
-    const data = await upstreamJson(url, JSON.stringify({frames,expectedSign,sessionId:crypto.randomUUID()}),"application/json",request);
+    const data = await upstreamJson(url, JSON.stringify({frames,expectedSign,sessionId:crypto.randomUUID()}),"application/json",request,process.env.SIGNSAY_ENGINE_TOKEN);
     return Response.json(resultFor(sequencePrediction(data),expectedSign));
   } catch(error) { return errorResponse(error); }
 }

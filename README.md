@@ -68,9 +68,10 @@ Copy `.env.example` to `.env.local` and configure the services you own or have a
 ROBOFLOW_API_KEY=
 ROBOFLOW_MODEL_URL=
 SIGNSAY_ENGINE_URL=
+SIGNSAY_ENGINE_TOKEN=
 ```
 
-`ROBOFLOW_API_KEY` enables the original alphabet model; its URL can be overridden. `SIGNSAY_ENGINE_URL` points to a compatible word-recognition engine. Neither credentials nor model weights are included. Restart the app after changing settings.
+`ROBOFLOW_API_KEY` enables the original alphabet model; its URL can be overridden. `SIGNSAY_ENGINE_URL` points to a compatible word-recognition engine. For the companion SignSay_AI service, set `SIGNSAY_ENGINE_TOKEN` to its `SIGNSAY_API_TOKEN` when token access is enabled. This token stays on the web server and is forwarded only to the word/hand engine, not the alphabet provider. Neither credentials nor model weights are included in this web repository. Restart the app after changing settings.
 
 The [recognition setup guide](docs/BACKEND_SETUP.md) explains the request contracts and data flow. Camera frames pass through the local Next.js server to the configured provider during an attempt. The app does not save frames or video in browser storage.
 

@@ -7,7 +7,7 @@ export async function POST(request: Request) {
     url.pathname = url.pathname.replace(/\/$/,"") + "/detect-hands";
     const body = await boundedJson(request,800000);
     imageFrame(body.frame);
-    const data = await upstreamJson(url,JSON.stringify({frame:body.frame}),"application/json",request);
+    const data = await upstreamJson(url,JSON.stringify({frame:body.frame}),"application/json",request,process.env.SIGNSAY_ENGINE_TOKEN);
     if (!isObject(data) || typeof data.hands_detected !== "boolean") throw new RecognitionError("Hand detection returned an invalid result.",502);
     return Response.json({hands_detected:data.hands_detected});
   } catch(error) { return errorResponse(error); }
