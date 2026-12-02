@@ -96,3 +96,23 @@ The [recognition setup guide](docs/BACKEND_SETUP.md) explains the request contra
 Useful starting points are `src/lib/constants/lessons.ts` and `word-lessons.ts` for learning material, `src/app/learner/guide` for the reference browser, `src/components/lessons` for the learning UI, and `src/app/api/ai` for recognition adapters. The [design notes](DESIGN.md) describe the interface conventions.
 
 To adapt the project, start with the lesson definitions and their matching local assets. Keep label names aligned with your recognizer, preserve existing source notices, and make any new scoring rules explicit to learners.
+
+## Screens
+
+### Android app
+| Learn | Dark appearance | Large text |
+| --- | --- | --- |
+| <img src="docs/images/android/learn-phone.png" width="220" alt="Library with search and lesson categories"> | <img src="docs/images/android/learn-phone-dark.png" width="220" alt="Library in dark appearance"> | <img src="docs/images/android/learn-phone-large-text.png" width="220" alt="Library with large text"> |
+
+| Camera review | Word demonstration | Saved lessons |
+| --- | --- | --- |
+| <img src="docs/images/android/camera-review.png" width="220" alt="Camera review screen"> | <img src="docs/images/android/word-demonstration.png" width="220" alt="Word demonstration"> | <img src="docs/images/android/saved-lessons.png" width="220" alt="Saved lessons"> |
+
+| Settings | Tablet |
+| --- | --- |
+| <img src="docs/images/android/settings.png" width="220" alt="Settings screen"> | <img src="docs/images/android/learn-tablet.png" width="320" alt="Learning library on a tablet"> |
+
+### Web app (phone)
+| Home | Lessons | Alphabet | Letter | Profile |
+| --- | --- | --- | --- | --- |
+| <img src="docs/screenshots/home-phone.png" width="150" alt="Learner home"> | <img src="docs/screenshots/lessons-phone.png" width="150" alt="Lesson selection"> | <img src="docs/screenshots/alphabet-phone.png" width="150" alt="Alphabet"> | <img src="docs/screenshots/letter-phone.png" width="150" alt="Letter practice"> | <img src="docs/screenshots/profile-phone.png" width="150" alt="Profile and progress"> |
